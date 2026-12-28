@@ -18,13 +18,13 @@ SIGNALAUSGANG
 
 ■ BEREIT
 
-Erzeuge zuerst unter Kodieren eine WAV. [Kodieren →](https://tapebytes.lucasciacca.com/de/encode/)
+Erzeuge beim Kodieren eine WAV-Datei oder öffne eine gespeicherte Datei. [Kodieren →](https://tapebytes.lucasciacca.com/de/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Daten R Referenz · 3 kHz
 
-Erzeuge zuerst unter Kodieren eine WAV. 00:00 / 00:00
+Erzeuge beim Kodieren eine WAV-Datei oder öffne eine gespeicherte Datei. 00:00 / 00:00
 
 L: Daten / R: 3-kHz-Referenz
 
@@ -58,7 +58,11 @@ Aufnahmepegel am Deck einstellen, ohne den roten Bereich zu erreichen.
 
 ## Auf Kassette aufnehmen
 
-Stopp beendet die Wiedergabe, einschließlich des Kalibriertons.
+Keine WAV-Datei geladen.
+
+WAV öffnen
+
+Drücke REC am Kassettendeck. Der Ton startet nach 3 Sekunden.
 
 Anschlüsse prüfen
 

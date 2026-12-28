@@ -16,6 +16,8 @@ Dateien aus einer TapeBytes-WAV oder vom Kassettendeck wiederherstellen. Alles l
 
 Audioeingang
 
+Wenn dein Gerät fehlt, klicke auf Aktualisieren und erlaube den Mikrofonzugriff.
+
 Playback
 
 Eingang auswählen und Monitor aktivieren. Die Aufnahme startet separat.
@@ -94,7 +96,7 @@ Halte linken und rechten Kanal getrennt. Gleiche die Abtastraten von Ein- und Au
 
 Konstante Bandgeschwindigkeitsabweichung automatisch korrigieren
 
-Nutzt den anfänglichen Pilotton; mit Abweichungen bis ±5% getestet. Keine kontinuierliche Nachführung von Gleichlaufschwankungen. Dateien werden nur bei gültigen Blöcken, Archiv-CRC und Datei-Hashes angeboten.
+Die globale Geschwindigkeitskorrektur nutzt den Startton und wurde mit Abweichungen bis ±5 % getestet. Bei fehlenden FSK-Blöcken sucht TapeBytes deren Kopfzeilen und verfolgt auch ohne Startton die Geschwindigkeitsschwankungen. Jede Datei muss alle Integritätsprüfungen bestehen.
 
 Zur Geschwindigkeitskorrektur muss der anfängliche Pilot in den ersten 60 Sekunden liegen. TVBLK003-Blöcke können später gefunden werden. TVFSK001/002 bleiben lesbar.
 

@@ -14,15 +14,20 @@ Tus archivos se procesan en este navegador. Nunca se suben a un servidor.
 
 01 Codificar 02 Estudio 03 Decodificar
 
-01
-
 ## Elige archivos
 
-Arrastra los archivos aquí o haz clic para elegir archivos
+Añadir archivos
 
-Elige una carpeta
+Añadir una carpeta
 
-SELECCIONA ARCHIVOS PARA ESTIMAR LA DURACIÓN
+Arrastra los archivos aquí
+
+Tamaño total 0 B
+Archivos seleccionados 0
+
+Nombre Extensión Tamaño Quitar
+
+Carpeta vacía
 
 02
 
@@ -59,6 +64,12 @@ Texto de la introducción grabada
 “Este casete contiene archivos digitales. Para recuperarlos, visita tapebytes punto lucasciacca punto com.”
 
 La introducción indica el sitio de recuperación: tapebytes.lucasciacca.com. Inclúyela para poder identificar la grabación en el futuro.
+
+Prototipo C60 · datos estéreo
+
+Experimental. Usa un cable estéreo y captura en WAV sin pérdida. La velocidad es por canal.
+
+Modulación
 
 Capacidad y límites del formato
 

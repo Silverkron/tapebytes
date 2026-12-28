@@ -16,6 +16,8 @@ Récupérez les fichiers d’un WAV TapeBytes ou de votre lecteur de cassettes. 
 
 Entrée audio
 
+Si votre périphérique est absent, cliquez sur Actualiser et autorisez l’accès au microphone.
+
 Playback
 
 Choisissez une entrée et activez le moniteur. La capture démarre séparément.
@@ -94,7 +96,7 @@ Gardez les canaux gauche et droit séparés. Alignez les fréquences d’échant
 
 Corriger automatiquement l’écart constant de vitesse
 
-Utilise le signal pilote initial ; testé jusqu’à ±5% d’écart. Ne suit pas en continu le pleurage et le scintillement. Les fichiers ne sont proposés que si tous les blocs, le CRC et les empreintes sont valides.
+La correction globale utilise le signal initial et a été testée avec des écarts allant jusqu’à ±5 %. Si des blocs FSK manquent, TapeBytes recherche leurs en-têtes et suit les variations de vitesse même sans ce signal. Chaque fichier doit réussir tous les contrôles d’intégrité.
 
 Pour corriger la vitesse, le pilote initial doit être dans les 60 premières secondes. Les blocs TVBLK003 peuvent être trouvés après. TVFSK001/002 restent lisibles.
 

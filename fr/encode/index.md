@@ -14,15 +14,20 @@ Vos fichiers sont traités dans ce navigateur. Ils ne sont jamais envoyés en li
 
 01 Encoder 02 Studio 03 Décoder
 
-01
-
 ## Choisir les fichiers
 
-Déposez les fichiers ici ou cliquez pour choisir des fichiers
+Ajouter des fichiers
 
-Choisir un dossier
+Ajouter un dossier
 
-CHOISISSEZ DES FICHIERS POUR ESTIMER LA DURÉE
+Déposez les fichiers ici
+
+Taille totale 0 B
+Fichiers sélectionnés 0
+
+Nom Extension Taille Retirer
+
+Dossier vide
 
 02
 
@@ -59,6 +64,12 @@ Texte de l’introduction enregistrée
 “Cette cassette contient des fichiers numériques. Pour les récupérer, consultez tapebytes point lucasciacca point com.”
 
 L’introduction indique le site de récupération : tapebytes.lucasciacca.com. Incluez-la pour identifier l’enregistrement à l’avenir.
+
+Prototype C60 · données stéréo
+
+Expérimental. Utilisez un câble stéréo et une capture WAV sans perte. Le débit est indiqué par canal.
+
+Modulation
 
 Capacité et limites du format
 

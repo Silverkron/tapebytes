@@ -14,15 +14,20 @@ I file vengono elaborati in questo browser. Non vengono mai caricati su un serve
 
 01 Codifica 02 Studio 03 Decodifica
 
-01
-
 ## Scegli i file
 
-Trascina qui i file oppure fai clic per scegliere i file
+Aggiungi file
 
-Scegli una cartella
+Aggiungi una cartella
 
-SELEZIONA I FILE PER STIMARE LA DURATA
+Trascina qui i file
+
+Spazio totale 0 B
+File selezionati 0
+
+Nome Estensione Dimensione Rimuovi
+
+Cartella vuota
 
 02
 
@@ -59,6 +64,12 @@ Testo dell’introduzione registrata
 “Questa cassetta contiene file digitali. Per recuperarli, visita tapebytes punto lucasciacca punto com.”
 
 L’introduzione indica il sito per il recupero: tapebytes.lucasciacca.com. Includila per riconoscere il contenuto della registrazione anche in futuro.
+
+Prototipo C60 · dati stereo
+
+Sperimentale. Usa un cavo stereo e acquisisci in WAV senza perdita. La velocità è per canale.
+
+Modulazione
 
 Capacità e limiti del formato
 

@@ -16,6 +16,8 @@ Recover files from a TapeBytes WAV or your cassette deck. Everything happens in 
 
 Audio input
 
+If your device is missing, click Refresh and allow microphone access.
+
 Playback
 
 Choose an input, then enable the monitor. Capture starts separately.
@@ -94,7 +96,7 @@ Keep left and right channels separate. Match input and output sample rates in yo
 
 Correct constant tape-speed offset automatically
 
-Uses the initial pilot tone, within ±5% tested speed offset. This does not continuously track wow/flutter. Files are available only when every block, the archive CRC and all file hashes pass.
+Global speed correction uses the opening tone and has been tested with offsets up to ±5%. For missing FSK blocks, TapeBytes searches for their headers and tracks speed changes even without the tone. Every file must pass all integrity checks.
 
 The initial pilot should start within the first 60 seconds for speed correction. TVBLK003 blocks can be found later. TVFSK001/002 files remain readable.
 

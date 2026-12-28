@@ -56,15 +56,20 @@ Your files are processed in this browser. They are never uploaded.
 
 01 Encode 02 Studio 03 Decode
 
-01
-
 ## Choose files
 
-Drop files here or click to choose files
+Add files
 
-Choose a folder
+Add a folder
 
-SELECT FILES TO ESTIMATE DURATION
+Drop files here
+
+Total size 0 B
+Selected files 0
+
+Name Extension Size Remove
+
+Empty folder
 
 02
 
@@ -101,6 +106,12 @@ Read the recorded introduction
 “This cassette contains digital files. To recover them, visit tapebytes dot lucasciacca dot com.”
 
 The introduction identifies the recovery website: tapebytes.lucasciacca.com. Include it so the recording remains understandable later.
+
+C60 prototype · stereo data
+
+Experimental. Use a stereo cable and lossless WAV capture. Speed is per channel.
+
+Modulation
 
 Capacity and format limits
 
@@ -150,13 +161,13 @@ SIGNAL OUTPUT
 
 ■ READY
 
-Generate a WAV in Encode first. [Encode →](https://tapebytes.lucasciacca.com/encode/)
+Generate a WAV in Encode or open a saved one. [Encode →](https://tapebytes.lucasciacca.com/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Data R Reference · 3 kHz
 
-Generate a WAV in Encode first. 00:00 / 00:00
+Generate a WAV in Encode or open a saved one. 00:00 / 00:00
 
 L: data / R: 3 kHz reference
 
@@ -190,7 +201,11 @@ Set the recording level on your deck without reaching the red zone.
 
 ## Record to tape
 
-Stop ends playback, including the calibration tone.
+No WAV loaded.
+
+Open a WAV
+
+Press REC on the tape deck. Audio starts after 3 seconds.
 
 Connection checklist
 
@@ -228,6 +243,8 @@ Recover files from a TapeBytes WAV or your cassette deck. Everything happens in 
 ✓ All processing stays on this device CRC32 + SHA-256
 
 Audio input
+
+If your device is missing, click Refresh and allow microphone access.
 
 Playback
 
@@ -307,7 +324,7 @@ Keep left and right channels separate. Match input and output sample rates in yo
 
 Correct constant tape-speed offset automatically
 
-Uses the initial pilot tone, within ±5% tested speed offset. This does not continuously track wow/flutter. Files are available only when every block, the archive CRC and all file hashes pass.
+Global speed correction uses the opening tone and has been tested with offsets up to ±5%. For missing FSK blocks, TapeBytes searches for their headers and tracks speed changes even without the tone. Every file must pass all integrity checks.
 
 The initial pilot should start within the first 60 seconds for speed correction. TVBLK003 blocks can be found later. TVFSK001/002 files remain readable.
 
@@ -440,15 +457,20 @@ I file vengono elaborati in questo browser. Non vengono mai caricati su un serve
 
 01 Codifica 02 Studio 03 Decodifica
 
-01
-
 ## Scegli i file
 
-Trascina qui i file oppure fai clic per scegliere i file
+Aggiungi file
 
-Scegli una cartella
+Aggiungi una cartella
 
-SELEZIONA I FILE PER STIMARE LA DURATA
+Trascina qui i file
+
+Spazio totale 0 B
+File selezionati 0
+
+Nome Estensione Dimensione Rimuovi
+
+Cartella vuota
 
 02
 
@@ -485,6 +507,12 @@ Testo dell’introduzione registrata
 “Questa cassetta contiene file digitali. Per recuperarli, visita tapebytes punto lucasciacca punto com.”
 
 L’introduzione indica il sito per il recupero: tapebytes.lucasciacca.com. Includila per riconoscere il contenuto della registrazione anche in futuro.
+
+Prototipo C60 · dati stereo
+
+Sperimentale. Usa un cavo stereo e acquisisci in WAV senza perdita. La velocità è per canale.
+
+Modulazione
 
 Capacità e limiti del formato
 
@@ -534,13 +562,13 @@ USCITA DEL SEGNALE
 
 ■ PRONTO
 
-Genera prima un WAV in Codifica. [Codifica →](https://tapebytes.lucasciacca.com/it/encode/)
+Genera un WAV in Codifica o aprine uno salvato. [Codifica →](https://tapebytes.lucasciacca.com/it/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Dati R Riferimento · 3 kHz
 
-Genera prima un WAV in Codifica. 00:00 / 00:00
+Genera un WAV in Codifica o aprine uno salvato. 00:00 / 00:00
 
 S: dati / D: riferimento 3 kHz
 
@@ -574,7 +602,11 @@ Regola il livello sulla piastra senza raggiungere la zona rossa.
 
 ## Registra sul nastro
 
-Interrompi ferma la riproduzione, incluso il tono di calibrazione.
+Nessun WAV caricato.
+
+Apri un WAV
+
+Premi REC sul registratore. L’audio parte dopo 3 secondi.
 
 Controlla i collegamenti
 
@@ -612,6 +644,8 @@ Recupera i file da un WAV di TapeBytes o dal tuo registratore. Tutto avviene nel
 ✓ Tutto sul tuo dispositivo CRC32 + SHA-256
 
 Ingresso audio
+
+Se la scheda non compare, premi Aggiorna e consenti l’accesso al microfono.
 
 Playback
 
@@ -691,7 +725,7 @@ Mantieni separati i canali sinistro e destro. Allinea le frequenze di ingresso e
 
 Correggi automaticamente lo scostamento costante di velocità
 
-Usa il tono pilota iniziale; verificato con scostamenti entro ±5%. Non segue continuamente le oscillazioni di velocità (wow/flutter). I file sono disponibili solo quando tutti i blocchi, il CRC dell’archivio e gli hash dei file sono validi.
+La correzione globale usa il tono iniziale ed è stata provata con scostamenti fino a ±5%. Per i blocchi FSK mancanti, TapeBytes cerca le intestazioni e segue le variazioni di velocità anche senza tono. Ogni file deve superare tutti i controlli di integrità.
 
 Per correggere la velocità, il tono pilota iniziale deve trovarsi nei primi 60 secondi. I blocchi TVBLK003 possono essere trovati anche dopo. I file TVFSK001/002 restano leggibili.
 
@@ -824,15 +858,20 @@ Tus archivos se procesan en este navegador. Nunca se suben a un servidor.
 
 01 Codificar 02 Estudio 03 Decodificar
 
-01
-
 ## Elige archivos
 
-Arrastra los archivos aquí o haz clic para elegir archivos
+Añadir archivos
 
-Elige una carpeta
+Añadir una carpeta
 
-SELECCIONA ARCHIVOS PARA ESTIMAR LA DURACIÓN
+Arrastra los archivos aquí
+
+Tamaño total 0 B
+Archivos seleccionados 0
+
+Nombre Extensión Tamaño Quitar
+
+Carpeta vacía
 
 02
 
@@ -869,6 +908,12 @@ Texto de la introducción grabada
 “Este casete contiene archivos digitales. Para recuperarlos, visita tapebytes punto lucasciacca punto com.”
 
 La introducción indica el sitio de recuperación: tapebytes.lucasciacca.com. Inclúyela para poder identificar la grabación en el futuro.
+
+Prototipo C60 · datos estéreo
+
+Experimental. Usa un cable estéreo y captura en WAV sin pérdida. La velocidad es por canal.
+
+Modulación
 
 Capacidad y límites del formato
 
@@ -918,13 +963,13 @@ SALIDA DE SEÑAL
 
 ■ LISTO
 
-Primero genera un WAV en Codificar. [Codificar →](https://tapebytes.lucasciacca.com/es/encode/)
+Genera un WAV en Codificar o abre uno guardado. [Codificar →](https://tapebytes.lucasciacca.com/es/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Datos R Referencia · 3 kHz
 
-Primero genera un WAV en Codificar. 00:00 / 00:00
+Genera un WAV en Codificar o abre uno guardado. 00:00 / 00:00
 
 I: datos / D: referencia de 3 kHz
 
@@ -958,7 +1003,11 @@ Ajusta el nivel de grabación en la pletina sin llegar a la zona roja.
 
 ## Graba en cinta
 
-Interrumpir detiene la reproducción, incluido el tono de calibración.
+Ningún WAV cargado.
+
+Abrir un WAV
+
+Pulsa REC en la grabadora. El audio suena tras 3 segundos.
 
 Revisa las conexiones
 
@@ -996,6 +1045,8 @@ Recupera archivos de un WAV de TapeBytes o de tu grabadora. Todo sucede en el na
 ✓ Todo en tu dispositivo CRC32 + SHA-256
 
 Entrada de audio
+
+Si no aparece el dispositivo, pulsa Actualizar y permite el acceso al micrófono.
 
 Playback
 
@@ -1075,7 +1126,7 @@ Mantén separados los canales izquierdo y derecho. Iguala las frecuencias de mue
 
 Corregir automáticamente la desviación constante de velocidad
 
-Usa el tono piloto inicial; probado hasta ±5% de desviación. No sigue continuamente las fluctuaciones wow/flutter. Los archivos solo se ofrecen si todos los bloques, el CRC del archivo y los hashes son válidos.
+La corrección global usa el tono inicial y se ha probado con desviaciones de hasta ±5 %. Si faltan bloques FSK, TapeBytes busca sus cabeceras y sigue las variaciones de velocidad incluso sin el tono. Cada archivo debe superar todos los controles de integridad.
 
 Para corregir la velocidad, el piloto inicial debe estar en los primeros 60 segundos. Los bloques TVBLK003 pueden encontrarse después. TVFSK001/002 siguen siendo legibles.
 
@@ -1208,15 +1259,20 @@ Deine Dateien werden in diesem Browser verarbeitet. Sie werden niemals hochgelad
 
 01 Kodieren 02 Studio 03 Dekodieren
 
-01
-
 ## Dateien wählen
 
-Dateien hier ablegen oder klicken, um Dateien auszuwählen
+Dateien hinzufügen
 
-Ordner auswählen
+Ordner hinzufügen
 
-DATEIEN FÜR EINE DAUERSCHÄTZUNG WÄHLEN
+Dateien hier ablegen
+
+Gesamtgröße 0 B
+Ausgewählte Dateien 0
+
+Name Endung Größe Entfernen
+
+Leerer Ordner
 
 02
 
@@ -1253,6 +1309,12 @@ Text der aufgezeichneten Einleitung
 “Diese Kassette enthält digitale Dateien. Zum Wiederherstellen besuche tapebytes Punkt lucasciacca Punkt com.”
 
 Die Ansage nennt die Website zur Wiederherstellung: tapebytes.lucasciacca.com. Sie hilft, die Aufnahme später zuzuordnen.
+
+C60-Prototyp · Stereodaten
+
+Experimentell. Verwende ein Stereokabel und zeichne verlustfrei als WAV auf. Die Bitrate gilt pro Kanal.
+
+Modulation
 
 Kapazität und Formatgrenzen
 
@@ -1302,13 +1364,13 @@ SIGNALAUSGANG
 
 ■ BEREIT
 
-Erzeuge zuerst unter Kodieren eine WAV. [Kodieren →](https://tapebytes.lucasciacca.com/de/encode/)
+Erzeuge beim Kodieren eine WAV-Datei oder öffne eine gespeicherte Datei. [Kodieren →](https://tapebytes.lucasciacca.com/de/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Daten R Referenz · 3 kHz
 
-Erzeuge zuerst unter Kodieren eine WAV. 00:00 / 00:00
+Erzeuge beim Kodieren eine WAV-Datei oder öffne eine gespeicherte Datei. 00:00 / 00:00
 
 L: Daten / R: 3-kHz-Referenz
 
@@ -1342,7 +1404,11 @@ Aufnahmepegel am Deck einstellen, ohne den roten Bereich zu erreichen.
 
 ## Auf Kassette aufnehmen
 
-Stopp beendet die Wiedergabe, einschließlich des Kalibriertons.
+Keine WAV-Datei geladen.
+
+WAV öffnen
+
+Drücke REC am Kassettendeck. Der Ton startet nach 3 Sekunden.
 
 Anschlüsse prüfen
 
@@ -1380,6 +1446,8 @@ Dateien aus einer TapeBytes-WAV oder vom Kassettendeck wiederherstellen. Alles l
 ✓ Alles bleibt auf diesem Gerät CRC32 + SHA-256
 
 Audioeingang
+
+Wenn dein Gerät fehlt, klicke auf Aktualisieren und erlaube den Mikrofonzugriff.
 
 Playback
 
@@ -1459,7 +1527,7 @@ Halte linken und rechten Kanal getrennt. Gleiche die Abtastraten von Ein- und Au
 
 Konstante Bandgeschwindigkeitsabweichung automatisch korrigieren
 
-Nutzt den anfänglichen Pilotton; mit Abweichungen bis ±5% getestet. Keine kontinuierliche Nachführung von Gleichlaufschwankungen. Dateien werden nur bei gültigen Blöcken, Archiv-CRC und Datei-Hashes angeboten.
+Die globale Geschwindigkeitskorrektur nutzt den Startton und wurde mit Abweichungen bis ±5 % getestet. Bei fehlenden FSK-Blöcken sucht TapeBytes deren Kopfzeilen und verfolgt auch ohne Startton die Geschwindigkeitsschwankungen. Jede Datei muss alle Integritätsprüfungen bestehen.
 
 Zur Geschwindigkeitskorrektur muss der anfängliche Pilot in den ersten 60 Sekunden liegen. TVBLK003-Blöcke können später gefunden werden. TVFSK001/002 bleiben lesbar.
 
@@ -1592,15 +1660,20 @@ Vos fichiers sont traités dans ce navigateur. Ils ne sont jamais envoyés en li
 
 01 Encoder 02 Studio 03 Décoder
 
-01
-
 ## Choisir les fichiers
 
-Déposez les fichiers ici ou cliquez pour choisir des fichiers
+Ajouter des fichiers
 
-Choisir un dossier
+Ajouter un dossier
 
-CHOISISSEZ DES FICHIERS POUR ESTIMER LA DURÉE
+Déposez les fichiers ici
+
+Taille totale 0 B
+Fichiers sélectionnés 0
+
+Nom Extension Taille Retirer
+
+Dossier vide
 
 02
 
@@ -1637,6 +1710,12 @@ Texte de l’introduction enregistrée
 “Cette cassette contient des fichiers numériques. Pour les récupérer, consultez tapebytes point lucasciacca point com.”
 
 L’introduction indique le site de récupération : tapebytes.lucasciacca.com. Incluez-la pour identifier l’enregistrement à l’avenir.
+
+Prototype C60 · données stéréo
+
+Expérimental. Utilisez un câble stéréo et une capture WAV sans perte. Le débit est indiqué par canal.
+
+Modulation
 
 Capacité et limites du format
 
@@ -1686,13 +1765,13 @@ SORTIE DU SIGNAL
 
 ■ PRÊT
 
-Générez d’abord un WAV dans Encoder. [Encoder →](https://tapebytes.lucasciacca.com/fr/encode/)
+Générez un WAV dans Encodage ou ouvrez un fichier enregistré. [Encoder →](https://tapebytes.lucasciacca.com/fr/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Données R Référence · 3 kHz
 
-Générez d’abord un WAV dans Encoder. 00:00 / 00:00
+Générez un WAV dans Encodage ou ouvrez un fichier enregistré. 00:00 / 00:00
 
 G : données / D : référence 3 kHz
 
@@ -1726,7 +1805,11 @@ Réglez le niveau sur la platine sans atteindre la zone rouge.
 
 ## Enregistrer sur cassette
 
-Arrêter interrompt la lecture, y compris le signal de calibration.
+Aucun WAV chargé.
+
+Ouvrir un WAV
+
+Appuyez sur REC sur la platine. Le son démarre après 3 secondes.
 
 Vérifier les branchements
 
@@ -1764,6 +1847,8 @@ Récupérez les fichiers d’un WAV TapeBytes ou de votre lecteur de cassettes. 
 ✓ Tout reste sur cet appareil CRC32 + SHA-256
 
 Entrée audio
+
+Si votre périphérique est absent, cliquez sur Actualiser et autorisez l’accès au microphone.
 
 Playback
 
@@ -1843,7 +1928,7 @@ Gardez les canaux gauche et droit séparés. Alignez les fréquences d’échant
 
 Corriger automatiquement l’écart constant de vitesse
 
-Utilise le signal pilote initial ; testé jusqu’à ±5% d’écart. Ne suit pas en continu le pleurage et le scintillement. Les fichiers ne sont proposés que si tous les blocs, le CRC et les empreintes sont valides.
+La correction globale utilise le signal initial et a été testée avec des écarts allant jusqu’à ±5 %. Si des blocs FSK manquent, TapeBytes recherche leurs en-têtes et suit les variations de vitesse même sans ce signal. Chaque fichier doit réussir tous les contrôles d’intégrité.
 
 Pour corriger la vitesse, le pilote initial doit être dans les 60 premières secondes. Les blocs TVBLK003 peuvent être trouvés après. TVFSK001/002 restent lisibles.
 

@@ -14,15 +14,20 @@ Deine Dateien werden in diesem Browser verarbeitet. Sie werden niemals hochgelad
 
 01 Kodieren 02 Studio 03 Dekodieren
 
-01
-
 ## Dateien wählen
 
-Dateien hier ablegen oder klicken, um Dateien auszuwählen
+Dateien hinzufügen
 
-Ordner auswählen
+Ordner hinzufügen
 
-DATEIEN FÜR EINE DAUERSCHÄTZUNG WÄHLEN
+Dateien hier ablegen
+
+Gesamtgröße 0 B
+Ausgewählte Dateien 0
+
+Name Endung Größe Entfernen
+
+Leerer Ordner
 
 02
 
@@ -59,6 +64,12 @@ Text der aufgezeichneten Einleitung
 “Diese Kassette enthält digitale Dateien. Zum Wiederherstellen besuche tapebytes Punkt lucasciacca Punkt com.”
 
 Die Ansage nennt die Website zur Wiederherstellung: tapebytes.lucasciacca.com. Sie hilft, die Aufnahme später zuzuordnen.
+
+C60-Prototyp · Stereodaten
+
+Experimentell. Verwende ein Stereokabel und zeichne verlustfrei als WAV auf. Die Bitrate gilt pro Kanal.
+
+Modulation
 
 Kapazität und Formatgrenzen
 

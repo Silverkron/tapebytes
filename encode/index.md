@@ -14,15 +14,20 @@ Your files are processed in this browser. They are never uploaded.
 
 01 Encode 02 Studio 03 Decode
 
-01
-
 ## Choose files
 
-Drop files here or click to choose files
+Add files
 
-Choose a folder
+Add a folder
 
-SELECT FILES TO ESTIMATE DURATION
+Drop files here
+
+Total size 0 B
+Selected files 0
+
+Name Extension Size Remove
+
+Empty folder
 
 02
 
@@ -59,6 +64,12 @@ Read the recorded introduction
 “This cassette contains digital files. To recover them, visit tapebytes dot lucasciacca dot com.”
 
 The introduction identifies the recovery website: tapebytes.lucasciacca.com. Include it so the recording remains understandable later.
+
+C60 prototype · stereo data
+
+Experimental. Use a stereo cable and lossless WAV capture. Speed is per channel.
+
+Modulation
 
 Capacity and format limits
 

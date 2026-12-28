@@ -18,13 +18,13 @@ SORTIE DU SIGNAL
 
 ■ PRÊT
 
-Générez d’abord un WAV dans Encoder. [Encoder →](https://tapebytes.lucasciacca.com/fr/encode/)
+Générez un WAV dans Encodage ou ouvrez un fichier enregistré. [Encoder →](https://tapebytes.lucasciacca.com/fr/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Données R Référence · 3 kHz
 
-Générez d’abord un WAV dans Encoder. 00:00 / 00:00
+Générez un WAV dans Encodage ou ouvrez un fichier enregistré. 00:00 / 00:00
 
 G : données / D : référence 3 kHz
 
@@ -58,7 +58,11 @@ Réglez le niveau sur la platine sans atteindre la zone rouge.
 
 ## Enregistrer sur cassette
 
-Arrêter interrompt la lecture, y compris le signal de calibration.
+Aucun WAV chargé.
+
+Ouvrir un WAV
+
+Appuyez sur REC sur la platine. Le son démarre après 3 secondes.
 
 Vérifier les branchements
 

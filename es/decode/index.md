@@ -16,6 +16,8 @@ Recupera archivos de un WAV de TapeBytes o de tu grabadora. Todo sucede en el na
 
 Entrada de audio
 
+Si no aparece el dispositivo, pulsa Actualizar y permite el acceso al micrófono.
+
 Playback
 
 Elige una entrada y activa el monitor. La captura se inicia por separado.
@@ -94,7 +96,7 @@ Mantén separados los canales izquierdo y derecho. Iguala las frecuencias de mue
 
 Corregir automáticamente la desviación constante de velocidad
 
-Usa el tono piloto inicial; probado hasta ±5% de desviación. No sigue continuamente las fluctuaciones wow/flutter. Los archivos solo se ofrecen si todos los bloques, el CRC del archivo y los hashes son válidos.
+La corrección global usa el tono inicial y se ha probado con desviaciones de hasta ±5 %. Si faltan bloques FSK, TapeBytes busca sus cabeceras y sigue las variaciones de velocidad incluso sin el tono. Cada archivo debe superar todos los controles de integridad.
 
 Para corregir la velocidad, el piloto inicial debe estar en los primeros 60 segundos. Los bloques TVBLK003 pueden encontrarse después. TVFSK001/002 siguen siendo legibles.
 

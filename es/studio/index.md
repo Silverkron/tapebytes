@@ -18,13 +18,13 @@ SALIDA DE SEÑAL
 
 ■ LISTO
 
-Primero genera un WAV en Codificar. [Codificar →](https://tapebytes.lucasciacca.com/es/encode/)
+Genera un WAV en Codificar o abre uno guardado. [Codificar →](https://tapebytes.lucasciacca.com/es/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Datos R Referencia · 3 kHz
 
-Primero genera un WAV en Codificar. 00:00 / 00:00
+Genera un WAV en Codificar o abre uno guardado. 00:00 / 00:00
 
 I: datos / D: referencia de 3 kHz
 
@@ -58,7 +58,11 @@ Ajusta el nivel de grabación en la pletina sin llegar a la zona roja.
 
 ## Graba en cinta
 
-Interrumpir detiene la reproducción, incluido el tono de calibración.
+Ningún WAV cargado.
+
+Abrir un WAV
+
+Pulsa REC en la grabadora. El audio suena tras 3 segundos.
 
 Revisa las conexiones
 

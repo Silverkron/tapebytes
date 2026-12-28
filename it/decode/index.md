@@ -16,6 +16,8 @@ Recupera i file da un WAV di TapeBytes o dal tuo registratore. Tutto avviene nel
 
 Ingresso audio
 
+Se la scheda non compare, premi Aggiorna e consenti l’accesso al microfono.
+
 Playback
 
 Scegli un ingresso e abilita il monitor. L’acquisizione si avvia separatamente.
@@ -94,7 +96,7 @@ Mantieni separati i canali sinistro e destro. Allinea le frequenze di ingresso e
 
 Correggi automaticamente lo scostamento costante di velocità
 
-Usa il tono pilota iniziale; verificato con scostamenti entro ±5%. Non segue continuamente le oscillazioni di velocità (wow/flutter). I file sono disponibili solo quando tutti i blocchi, il CRC dell’archivio e gli hash dei file sono validi.
+La correzione globale usa il tono iniziale ed è stata provata con scostamenti fino a ±5%. Per i blocchi FSK mancanti, TapeBytes cerca le intestazioni e segue le variazioni di velocità anche senza tono. Ogni file deve superare tutti i controlli di integrità.
 
 Per correggere la velocità, il tono pilota iniziale deve trovarsi nei primi 60 secondi. I blocchi TVBLK003 possono essere trovati anche dopo. I file TVFSK001/002 restano leggibili.
 

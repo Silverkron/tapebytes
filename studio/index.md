@@ -18,13 +18,13 @@ SIGNAL OUTPUT
 
 ■ READY
 
-Generate a WAV in Encode first. [Encode →](https://tapebytes.lucasciacca.com/encode/)
+Generate a WAV in Encode or open a saved one. [Encode →](https://tapebytes.lucasciacca.com/encode/)
 
 TAPEBYTES STEREO / PCM
 
 L Data R Reference · 3 kHz
 
-Generate a WAV in Encode first. 00:00 / 00:00
+Generate a WAV in Encode or open a saved one. 00:00 / 00:00
 
 L: data / R: 3 kHz reference
 
@@ -58,7 +58,11 @@ Set the recording level on your deck without reaching the red zone.
 
 ## Record to tape
 
-Stop ends playback, including the calibration tone.
+No WAV loaded.
+
+Open a WAV
+
+Press REC on the tape deck. Audio starts after 3 seconds.
 
 Connection checklist
 
