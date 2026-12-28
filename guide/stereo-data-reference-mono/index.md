@@ -4,61 +4,57 @@ Source: https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/
 
 Stereo data, a 3 kHz reference or mono: cassette channel modes — TapeBytes
 
-Compare TapeBytes cassette channel modes, see what is recorded on left and right, and choose a setup for more capacity or reliable timing.
+See what travels on the left and right in mono, stereo with reference and stereo data, and why one channel can go quiet.
 
 [Technical guides](https://tapebytes.lucasciacca.com/guide/)
 
 # Stereo data, a 3 kHz reference or mono: cassette channel modes
 
-TapeBytes can record data on the left with a 3 kHz timing reference on the right, place data blocks on both stereo channels, or use one isolated channel in mono. The best setting depends on your recording path and whether you want a separate reference, more room for data, or support for a mono device.
+A quiet channel can be part of the WAV or a symptom of a connection problem. See what TapeBytes sends on the left and right and how to tell those cases apart.
 
 ## On this page
 
-- [What TapeBytes puts on the left and right channels](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-1)
-- [Keep the recording path in stereo](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-2)
-- [How one, two or more copies use the two channels](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-3)
-- [Why the right channel sometimes goes quiet in stereo data mode](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-4)
-- [Which channel mode to try first](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-5)
+- [What travels on the left and right?](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-1)
+- [How can I check that both channels reach the deck?](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-2)
+- [Where do the two copies go?](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-3)
+- [When can TapeBytes keep both channels busier?](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-4)
+- [How do I tell if a quiet channel is a fault?](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/#section-5)
 
-## What TapeBytes puts on the left and right channels
+## What travels on the left and right?
 
-Stereo with the reference enabled is the default choice for a new recording. It gives the decoder a continuous pilot alongside the data. Stereo with the reference disabled allocates both channels to blocks of the same archive. Mono carries the archive as a single data stream, which suits a mono deck or an interface that reports only one usable input.
+In Mono, TapeBytes uses one audio channel for data. In Stereo with Reference tone, the files travel on the left and the right plays a steady 3,000 Hz tone that helps track tape speed.
 
-Channel layout, modulation and copy count are separate choices. The channel layout decides where the signals go. The FSK or 4-FSK profile determines which tones represent symbols and how quickly they are sent. Copy count determines how often the archive’s blocks are written. A stereo WAV says that the file contains two channels, while the options used for recording determine what each channel actually contains.
-
-Use the same mode for the first decode attempt. A file captured in stereo might contain a pilot, two streams of data blocks or a useful signal on only one side. Automatic input detection follows the number of channels the device reports. You still choose how to interpret the recording.
+In Stereo data, both channels carry file contents. TapeBytes splits the data into numbered pieces called blocks and can send two different blocks at the same time.
 
 | Mode | Left channel | Right channel | Typical reason to choose it |
 | --- | --- | --- | --- |
-| Stereo with reference | Data | Continuous 3 kHz pilot | Preserve a separate timing reference |
+| Stereo with reference | Data | Steady tone at 3,000 Hz | Follow changes in tape speed |
 | Stereo data | Data blocks | Other blocks from the same archive | Use both tracks for payload |
 | Mono | One data stream | No second recorded stream | Use one isolated audio channel |
 
-## Keep the recording path in stereo
+## How can I check that both channels reach the deck?
 
-For a recording, connect the computer or interface line output to the deck’s line input. For recovery, connect the deck’s line output to a stereo input or to two separately mapped inputs on an interface. Check that the input device reports two channels and that left and right remain distinguishable in the captured WAV. A stereo plug by itself does not establish that the operating system, interface or adapter actually delivers two separate tracks.
+Use the deck’s line input and output. For capture, use a stereo input or two interface inputs mapped separately to left and right. A single stereo-looking connector can still feed a mono mix.
 
-Disable mono summing in the hardware and operating system. Adding two data channels together overlaps symbols that may carry different tones at the same time. Adding the pilot to the data can also interfere with tone detection. A valid mono recovery attempt starts from a genuine single-channel recording or an isolated track exported from an existing stereo capture.
+Use the two meters or open the captured WAV and compare the tracks. Playback in Decode listens to the left. To test just the right, first save that track as a mono WAV. In Mono mode, TapeBytes reads the left channel of a stereo WAV.
 
-TapeBytes preserves both channels when capturing a stereo input. The playback monitor listens to the left channel, so hearing only the data side during monitoring is consistent with a stereo capture. Inspect the two meters or the recorded stereo waveform when you need to diagnose the routing. In Mono, Decode reads the left channel of a stereo file. If you mean to test the right track in isolation, extract it as a mono WAV first.
+![For recording, computer LINE OUT connects to deck LINE IN. For capture, deck LINE OUT connects to computer LINE IN. Left and right stay separate.](https://tapebytes.lucasciacca.com/guide-figures/stereo-connections-en.webp)
 
-## How one, two or more copies use the two channels
+Follow the arrows for the operation you need. The signal travels in opposite directions during recording and capture. Left stays left and right stays right.
 
-With one copy in stereo data mode, the codec places successive blocks on alternating channels and writes pairs in parallel when possible. For an archive containing multiple blocks, each intact channel may supply only part of the archive. Keep both channels for the complete read. A single-block archive uses one data slot, so a quiet second track can be expected.
+## Where do the two copies go?
 
-With two copies, corresponding blocks are placed on opposite channels and at different times. That arrangement lets the decoder combine validated blocks from either track and from either recording of a block. It can also let a complete isolated channel supply the whole archive. The channel still has to contain a readable copy of every block and the associated headers.
+With one copy, imagine three blocks A, B and C. TapeBytes can write A and B together, one on the left and one on the right. C still has to go on by itself, so one track can be quiet for that stretch.
 
-Three and five copies use pairs of rounds plus one extra round. Extra copies occupy tape time. They help when an earlier copy of a block was lost but another copy survives. In reference mode, all data copies remain on the left. The right signal provides timing assistance and contains no second recording of those blocks. For capacity estimates, select both the channel mode and copy count in Encode before comparing durations.
+With two copies in Stereo data, each block returns on the opposite channel at a different time. TapeBytes can collect usable blocks from both tracks. When the right is reserved for a reference tone, all data copies stay on the left.
 
-## Why the right channel sometimes goes quiet in stereo data mode
+## When can TapeBytes keep both channels busier?
 
-When three blocks A, B and C remain, the original stereo layout can write A and B together, then use a slot for C alone on one channel. With two copies, C can appear alone first on one track and later on the other. The unused track in those intervals is a consequence of the layout. Header gaps and the start or end of the signal can also account for short quiet periods.
+With three blocks of similar length left to record and two copies of each, TapeBytes can pair them in three time intervals. The chart labels name the layouts. TVBLK004 is the earlier layout and TVBLK005 is the crossed layout. A₁ and A₂ are the two copies of the same block.
 
-TapeBytes uses the newer crossed layout, TVBLK005, when placing the final three blocks across three paired slots shortens the recording. The superscripts in the table identify the first and second copies. The first and second copies of a block still use different channels and time slots. One channel may stop earlier within a pair if it carries the shorter final block.
+In the chart example the crossed layout takes 25.90 seconds instead of 30.70. When one block in a pair ends sooner, its channel can still be quiet until the next pair.
 
-You can reproduce the layout comparison with a packed archive of 2,828 bytes, FSK 1,200 bit/s, two copies and no voice introduction. The planner yields approximately 30.70 seconds for TVBLK004 and 25.90 seconds for TVBLK005. At 2,200 packed bytes with the same settings, the last block is short enough that the original paired layout is selected, yielding approximately 22.32 seconds. These are durations of generated signals. Actual recovery also depends on the tape, deck and capture path.
-
-| Slot | Left | Right |
+| Interval | Left | Right |
 | --- | --- | --- |
 | 1 | A₁ | B₁ |
 | 2 | B₂ | C₁ |
@@ -66,19 +62,13 @@ You can reproduce the layout comparison with a packed archive of 2,828 bytes, FS
 
 ![Two stereo schedules for the same three blocks. TVBLK004 leaves one channel idle in each final slot and takes 30.70 seconds overall. TVBLK005 crosses the copies in three paired slots and takes 25.90 seconds.](https://tapebytes.lucasciacca.com/guide-figures/stereo-en.webp)
 
-Both schedules come from the codec for a 2,828-byte archive with two copies at 1,200 bit/s per channel. Blocks A, B and C retain both copies. Only this specific example saves 4.80 seconds.
+Follow each color across the two tracks to find both copies of a block. Compare the durations at the top right of the two layouts.
 
-## Which channel mode to try first
+## How do I tell if a quiet channel is a fault?
 
-For a first hardware check, use a small file and the default stereo reference setting. Generate the signal, verify the generated WAV, then record and capture it. This separates a software or configuration issue from an interruption introduced by the recording path. Switch to stereo data if both channels are clean and you want to measure how much more payload fits. Use Mono when you can intentionally record and retrieve only one data channel.
+Compare the original WAV with the capture. A pause in the original can come from the way blocks are arranged. If a channel drops out only in the capture, check the connections and verify that the interface gives you two separate inputs.
 
-During recovery, verify what was actually recorded before changing modes. If the selected 3 kHz pilot is missing or invalid, TapeBytes can fall back to reading the available data channels. Returning a verified archive still depends on the recorded blocks. A mono downmix, a disconnected right input or a tape side that was recorded without a requested reference can all present missing reference symptoms.
-
-Before committing a long cassette side, run a short trial using the chosen mode and copy count. Measure the encoded duration, inspect the captured channels and wait for the full file verification. If a quiet interval appears in the original WAV as well as the capture, the layout may explain it. If it appears only in the capture, check the selected input, cabling, deck and recording level.
-
-- Choose stereo with reference to preserve a dedicated timing track.
-- Choose stereo data when both tracks are available for blocks and the estimated duration matters.
-- Choose mono for a single isolated track. Preserve a stereo original when experimenting with recovery.
+Before recording a whole side, use a small file and test recovery on your deck in the mode you plan to use.
 
 ## Sources
 
@@ -88,9 +78,9 @@ Before committing a long cassette side, run a short trial using the chosen mode 
 
 ## Related guides
 
-- [Cassette wow and flutter: recovering the data clock](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/)
+- [How tape speed affects data recovery](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/)
 - [How much data can a C60 or C90 cassette hold?](https://tapebytes.lucasciacca.com/guide/cassette-data-storage-capacity/)
 - [How to decode a cassette WAV back into digital files](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/)
-- [Cassette data recovery with copies, CRC32, SHA-256 and Reed–Solomon](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/)
+- [How TapeBytes recovers and verifies cassette data](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/)
 
 [Estimate capacity in Encode](https://tapebytes.lucasciacca.com/encode/)

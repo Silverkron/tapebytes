@@ -10,7 +10,7 @@ Recupera file da un WAV registrato o dall’ingresso stereo. TapeBytes segue le 
 
 # Recupera file dall’audio della cassetta.
 
-Recupera i file da un WAV di TapeBytes o dal tuo registratore. Tutto avviene nel browser.
+Apri un WAV oppure acquisisci il suono mentre la piastra riproduce il nastro. TapeBytes verifica i file prima del download.
 
 ✓ Tutto sul tuo dispositivo CRC32 + SHA-256
 
@@ -26,15 +26,15 @@ Canali audio Stereo
 
 Mono
 
-Stereo/Mono viene selezionato dai canali dichiarati dall’ingresso quando lo abiliti. Puoi modificarlo manualmente. Il rilevamento non identifica il contenuto audio né la presenza del tono di riferimento.
+TapeBytes propone Mono o Stereo in base ai canali che il dispositivo fornisce. Puoi cambiare la scelta e indicare se hai registrato il tono di riferimento.
 
 Tono di riferimento
 
-Riferimento attivo: dati a sinistra, riferimento a 3 kHz a destra. Disattivalo per usare entrambi i canali per i dati. Con due copie, i blocchi si incrociano tra i canali in momenti diversi; la capacità è simile a quella di un canale dati.
+I dati sono a sinistra. Il tono continuo a destra aiuta a seguire la velocità del nastro. Per usare entrambi i canali per i dati, disattiva Tono di riferimento.
 
 Collegamenti e funzionamento
 
-Ingresso mono: collega un singolo canale isolato, mai la somma S + D. Dati stereo ×1 richiede entrambi i canali; con ×2 ogni canale completo contiene tutti i blocchi. La correzione con riferimento richiede stereo. Senza, puoi leggere il canale dati sinistro disattivando la correzione. La nuova modalità dati stereo va ancora verificata sulla piastra.
+Per Mono usa una sola traccia isolata. In Dati stereo, con una copia servono entrambe le tracce. Con due copie, una traccia intera può bastare se tutti i suoi blocchi sono leggibili. Per usare il tono di riferimento servono entrambi i canali.
 
 01 / INGRESSO CASSETTA
 
@@ -58,7 +58,7 @@ Auto stop
 
 ⓘ
 
-Dopo almeno 0,25 s di segnale sopra −36 dBFS, arresta e decodifica quando tutti i canali acquisiti restano sotto −42 dBFS per il tempo scelto (1 s di default). Non si attiva durante l’attesa iniziale. Rumore elevato può impedirne l’arresto; usa Interrompi e decodifica.
+Dopo aver rilevato un segnale, TapeBytes aspetta che tutti i canali restino abbastanza silenziosi per il tempo scelto. Poi ferma l’acquisizione e avvia la lettura. Se il rumore impedisce l’arresto, usa «Interrompi e decodifica».
 
 Attesa senza segnale
 
@@ -68,23 +68,23 @@ OPPURE / FILE WAV
 
 ## Da un file audio
 
-Hai già una registrazione? Apri il WAV di TapeBytes per recuperare i file.
+Scegli il WAV generato da TapeBytes o quello che hai acquisito dalla piastra.
 
 Scegli un file WAV Rilevamento automatico del profilo · canali audio separati
 
-Genera un WAV in Codifica per verificarlo qui senza registrare una cassetta.
+Usa questo pulsante per provare l’ultimo WAV generato in Codifica, prima di registrarlo su nastro.
 
 ## Verificati prima del download
 
-I file recuperati compariranno qui sotto, solo dopo aver superato tutti i controlli di integrità.
+TapeBytes controlla i pezzi che legge dall’audio e verifica il contenuto dei file ricostruiti. Quando i controlli riescono, puoi scaricare i file qui sotto.
 
 ✓ CRC32 + SHA-256
 
 Impostazioni di recupero e dettagli del formato
 
-Il WAV acquisito conserva automaticamente i due canali se l’ingresso è stereo, anche con la correzione disattivata. Collega L all’ingresso 1 e R all’ingresso 2. Il visualizzatore mostra entrambi i canali; Playback ascolta solo L.
+Per acquisire lo stereo, collega il sinistro all’ingresso 1 e il destro all’ingresso 2. TapeBytes salva entrambi se il dispositivo li fornisce separati. L’ascolto di controllo riproduce il sinistro.
 
-Attivo di default per registrazioni dati + riferimento. Disattivalo per registrazioni dati stereo o vecchie registrazioni mono. L’audio viene conservato; Playback ascolta solo il sinistro.
+Lascia attivo il tono di riferimento quando è stato registrato a destra. Per Dati stereo o per una registrazione Mono, disattivalo.
 
 Verifica ingresso e filtri
 
@@ -96,8 +96,8 @@ Mantieni separati i canali sinistro e destro. Allinea le frequenze di ingresso e
 
 Correggi automaticamente lo scostamento costante di velocità
 
-La correzione globale usa il tono iniziale ed è stata provata con scostamenti fino a ±5%. Per i blocchi FSK mancanti, TapeBytes cerca le intestazioni e segue le variazioni di velocità anche senza tono. Ogni file deve superare tutti i controlli di integrità.
+Il tono iniziale aiuta a correggere uno scarto medio di velocità. Nelle prove software questa correzione ha funzionato fino a ±5%. Per i pezzi FSK mancanti, TapeBytes può riprovare seguendo i toni dei dati.
 
-Il tono iniziale può correggere uno scarto costante nei primi 60 secondi. Il decoder trova blocchi TVBLK003–005 anche più avanti nella registrazione. La correzione adattiva può rileggere i blocchi anche senza il tono.
+Il tono di apertura aiuta a misurare lo scarto medio di velocità. Se mancano dati, TapeBytes può riprovare spostando il punto in cui legge i toni.
 
 File recuperati VERIFICATO

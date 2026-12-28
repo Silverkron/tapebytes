@@ -10,7 +10,7 @@ Apri un WAV salvato o usa quello generato in Codifica. Scegli l’uscita, calibr
 
 # Studio di registrazione.
 
-TapeBytes riproduce il segnale. Premi REC sul registratore a cassette per registrarlo.
+Apri un WAV o usa quello appena generato. Regola il livello, poi premi REC sulla piastra e avvia la riproduzione da qui.
 
 USCITA DEL SEGNALE
 
@@ -32,7 +32,7 @@ Forma d’onda e posizione di riproduzione
 
 Spettro di uscita in tempo reale
 
-Gli indicatori mostrano l’uscita digitale effettiva. Controlla il livello di registrazione sull’indicatore del registratore.
+Gli indicatori seguono l’audio in uscita dal browser. Controlla sulla piastra quanto segnale arriva al nastro.
 
 01
 
@@ -68,14 +68,14 @@ Controlla i collegamenti
 
 - Collega l’uscita del computer all’ingresso LINE IN del registratore.
 - Seleziona un’uscita e riproduci il tono di calibrazione.
-- Imposta il livello del registratore sotto la soglia di saturazione; disattiva Dolby e riduzione del rumore.
+- Regola il livello in modo che l’indicatore della piastra non vada in rosso. Disattiva Dolby e gli altri sistemi di riduzione del rumore.
 - Premi REC sul registratore, poi avvia il conto alla rovescia.
 
 Mantieni separati i canali sinistro e destro. Allinea le frequenze di ingresso e uscita nelle impostazioni audio ed evita di mescolare il monitoraggio diretto con la riproduzione. Con Fast Track Pro, imposta Mix su PB durante la registrazione.
 
 ## Dopo la registrazione
 
-Riavvolgi la cassetta e acquisisci entrambi i canali in Decodifica. Conserva gli originali fino alla verifica del recupero.
+Riavvolgi la cassetta e acquisisci l’audio in Decodifica. Se hai registrato in stereo, acquisisci entrambi i canali. Conserva gli originali fino alla verifica.
 
 [Verifica la registrazione in Decodifica →](https://tapebytes.lucasciacca.com/it/decode/)
 

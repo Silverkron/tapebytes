@@ -10,22 +10,40 @@ HANDBUCH / VOR DER AUFNAHME
 
 # Daten auf Audiokassetten speichern
 
-[Technische Anleitungen auf Englisch lesen](https://tapebytes.lucasciacca.com/guide/)
+## Technische Anleitungen
+
+- [Wie TapeBytes eine Datei in Audio für Kassette umwandelt](https://tapebytes.lucasciacca.com/de/guide/dateien-in-kassettenaudio-umwandeln/) Verfolge eine Textdatei bis zur WAV-Aufnahme und probiere aus, wie du die Originaldatei wiederherstellst.
+
+- [Was WAV und PCM im Kassettenaudio speichern](https://tapebytes.lucasciacca.com/de/guide/wav-und-pcm-format/) Lerne, was 48 kHz und 16 Bit bedeuten und warum die Beispiel-WAV-Datei größer als der übertragene Text ist.
+
+- [Wie du Dateien aus einer Kassetten-WAV wiederherstellst](https://tapebytes.lucasciacca.com/de/guide/kassetten-wav-dekodieren/) Probiere die Beispiel-WAV-Datei aus und erfahre, wie TapeBytes die Dateien prüft und fehlende Blöcke meldet.
+
+- [Wie viele Daten passen auf eine C60 oder C90?](https://tapebytes.lucasciacca.com/de/guide/datenkapazitaet-kassette-c60-c90/) Schätze die Datenmenge pro Seite ab und vergleiche Mono, Stereodaten und Aufnahmen mit zwei Kopien.
+
+- [Wie FSK und 4-FSK im Kassettenaudio funktionieren](https://tapebytes.lucasciacca.com/de/guide/fsk-und-4fsk-modulation/) Verfolge eine Bitfolge und sieh, wie vier Töne mehr Daten übertragen können als zwei.
+
+- [Wie die Bandgeschwindigkeit die Wiederherstellung beeinflusst](https://tapebytes.lucasciacca.com/de/guide/bandgeschwindigkeit-wow-flutter/) Sieh, wie eine kleine Geschwindigkeitsabweichung die Datentöne verschiebt und wie TapeBytes die Leseposition korrigiert.
+
+- [Kassettenkanäle: Stereodaten, Referenzton und Mono](https://tapebytes.lucasciacca.com/de/guide/stereodaten-referenzton-mono/) Sieh, was auf den Kanälen liegt und wie du eine geplante Pause von einem Anschlussproblem unterscheidest.
+
+- [Wie TapeBytes Kassettendaten wiederherstellt und prüft](https://tapebytes.lucasciacca.com/de/guide/kopien-crc-reed-solomon/) Erfahre, wann eine zweite Kopie hilft, wie TapeBytes Dateien prüft und wann Reed–Solomon fehlende Blöcke ersetzt.
+
+- [Wie der C60-Prototyp mit Stereo-DQPSK funktioniert](https://tapebytes.lucasciacca.com/de/guide/c60-prototyp-dqpsk-stereo/) Verstehe die Schätzung von 4,28 MB für den C60-Prototyp und prüfe sie mit einer Aufnahme auf deinem Deck.
 
 ## Deine erste vollständige Hin- und Rückwandlung
 
-- Unter Codieren Dateien, Modulation und Redundanz wählen. Die rechte Referenz ist standardmäßig aktiv.
-- Stereo-WAV erzeugen: Daten links, 3-kHz-Referenz rechts. Die Sprachansage ist optional.
-- Verwende im Studio das erzeugte WAV oder öffne eine gespeicherte Datei. Stelle den Pegel ein, drücke REC am Deck und starte den Countdown.
-- Erfasse unter Dekodieren beide Kanäle oder öffne die WAV-Aufnahme. Wähle den zur Aufnahme passenden Kanalmodus und lade die geprüften Dateien herunter.
+- Wähle unter Kodieren eine kleine Datei aus. Für den ersten Versuch kannst du die Voreinstellungen verwenden.
+- Erzeuge die WAV-Datei. Prüfe vor der Aufnahme, ob sich die Datei daraus wiederherstellen lässt.
+- Stelle im Studio den Pegel ein. Drücke REC am Deck, starte die Wiedergabe und lass sie bis zum Ende laufen.
+- Spule zurück. Zeichne unter Dekodieren den Ton vom Deck auf oder öffne eine bereits aufgezeichnete WAV-Datei. Lade die Datei nach der Prüfung herunter.
 
-### Aufnahmeformate für FSK und 4-FSK
+### Wie das Audiosignal die Dateien überträgt
 
-TapeBytes liest TVFSK001/002 und TVBLK003–005. Der Stereo-Datenmodus nutzt beide Kanäle. TVBLK005 verteilt die letzten Kopien über Kreuz, wenn das die Aufnahme verkürzt. Jedes wiederhergestellte Archiv und jede Datei werden auf Integrität geprüft.
+TapeBytes stellt Dateien durch Töne dar und speichert das Signal in einer WAV-Datei. Beim Wiederherstellen liest es die Töne, fügt die Abschnitte zusammen und prüft die Dateien.
 
-Referenz aktiv: Daten links, 3-kHz-Referenz rechts. Deaktivieren, um beide Kanäle für Daten zu nutzen. Bei zwei Kopien wechseln die Blöcke zeitversetzt den Kanal; die Kapazität entspricht ungefähr einem Datenkanal.
+Die Daten liegen links. Der Dauerton rechts hilft, die Bandgeschwindigkeit zu verfolgen. Schalte den Referenzton aus, wenn du beide Kanäle für Daten nutzen willst.
 
-Mono-Eingang: einen isolierten Kanal anschließen, niemals L + R mischen. Stereodaten ×1 benötigen beide Kanäle; bei ×2 enthält jeder vollständige Kanal alle Blöcke. Referenzkorrektur erfordert Stereo. Der linke Datenkanal kann ohne Korrektur gelesen werden. Der neue Stereodatenmodus muss noch am Kassettendeck geprüft werden.
+Verwende für Mono eine einzelne, getrennte Spur. Mit einer Kopie der Stereodaten brauchst du beide Spuren. Bei zwei Kopien kann eine vollständige Spur genügen, wenn alle ihre Blöcke lesbar sind. Für den Referenzton brauchst du beide Kanäle.
 
 ### Lokale Verarbeitung
 
@@ -33,11 +51,11 @@ Dateien und Audio bleiben in diesem Tab. Keine Konten oder Datei-Uploads. Die We
 
 ## Dateien bei schwankender Bandgeschwindigkeit wiederherstellen
 
-Eine separate 3-kHz-Referenz hilft bei der Nachführung der Bandgeschwindigkeit. Ohne sie kann der FSK-Decoder fehlende Blöcke mit adaptiver Zeitkorrektur erneut lesen, benachbarte Startphasen testen und fehlende Header suchen.
+Ein Deck kann das Band etwas schneller oder langsamer abspielen. Ein Dauerton rechts hilft TapeBytes, den Änderungen zu folgen. Ohne diesen Ton kann TapeBytes das richtige Tempo in den Datentönen suchen.
 
 ### Praktische Grenzen
 
-Höhere Datenraten brauchen ein saubereres Signal. Übersteuerung und Aussetzer können alle Kopien eines Blocks beschädigen. Prüfe eine Aufnahme mit deinem eigenen Deck, bevor du dich darauf verlässt.
+Ein Deck kann hohe Töne abschwächen oder das Signal kann an einer Bandstelle ausfallen. Beginne mit einer kurzen Aufnahme und prüfe die wiederhergestellte Datei, bevor du eine ganze Seite bespielst.
 
 ### Anschlüsse prüfen
 
@@ -45,7 +63,7 @@ Halte linken und rechten Kanal getrennt. Gleiche die Abtastraten von Ein- und Au
 
 ### Knacken oder fehlende Referenz?
 
-Knackgeräusche können durch die eingestellte Abtastrate des Audiointerfaces entstehen, besonders wenn Eingang, Ausgang und die Audio-Engine des Browsers nicht übereinstimmen. Unter macOS das Audio-MIDI-Setup öffnen, das Interface auswählen und Eingang sowie Ausgang auf 48.000 Hz (48 kHz) stellen. Diese Abtastrate verwendet TapeBytes für WAV-Dateien. Anschließend den Eingang in TapeBytes deaktivieren und wieder aktivieren, um die Audioverbindung neu aufzubauen. Diese Einstellung ist unabhängig von der Frequenz des Referenztons (3 kHz). Bei weiteren Störungen Pegel, Anschlüsse und Treiber prüfen und mit einer Aufnahme aus Audacity vergleichen. Die Referenz kann fehlende Audiosamples nicht wiederherstellen.
+Prüfe bei Knacken zuerst die Pegel und Anschlüsse. Prüfe dann, ob Eingang und Ausgang des Audiointerfaces auf 48 kHz stehen, also auf 48.000 Abtastwerte pro Sekunde. Unter macOS geht das in Audio-MIDI-Setup. Schalte danach den Eingang in TapeBytes aus und wieder ein und versuche eine neue Aufzeichnung.
 
 ### Animation und Barrierefreiheit
 
@@ -55,23 +73,23 @@ Die Ansage nennt die Website zur Wiederherstellung: tapebytes.lucasciacca.com. S
 
 ## Wie viele Daten passen auf eine Audiokassette?
 
-Eine C60 hat 30 Minuten pro Seite, eine C90 hat 45. Bei 4-FSK mit 2.400 bit/s pro Kanal und Daten auf beiden Kanälen fasst eine C90 pro Seite etwa 1,19 MB mit einer Kopie oder 595 kB mit zwei Kopien. Metadaten und die Sprachansage brauchen Platz. Verwende die Schätzung unter Kodieren für deine Dateien.
+Eine C60 bietet 30 Minuten pro Seite, eine C90 45. Bei zwei Datenkanälen mit je 2.400 bit/s schätzt TapeBytes für eine C90 etwa 1,19 MB Archivdaten pro Seite mit einer Kopie oder 595 kB mit zwei. Prüfe die Dauer mit deinen Dateien und Einstellungen unter Kodieren.
 
 [Kapazität unter Kodieren schätzen](https://tapebytes.lucasciacca.com/de/encode/)
 
 ## Welche Geräte brauche ich?
 
-Einen Stereo-Kassettenrekorder mit Line-Eingang und -Ausgang, passende Kabel und einen Computer mit Stereo-Audioeingang und -ausgang. Eine USB-Audioschnittstelle kann diese Anschlüsse bereitstellen. Erzeuge zunächst eine WAV-Datei und prüfe sie direkt unter Dekodieren, bevor du eine Kassette aufnimmst.
+Verbinde für einen Bandversuch ein Stereo-Kassettendeck mit Line-Ein- und -Ausgang mit dem Computer. Ein USB-Audiointerface kann diese Anschlüsse bereitstellen. Das Erzeugen und Dekodieren einer WAV-Datei kannst du auch ohne diese Geräte ausprobieren.
 
 ## Kann ich jede Kassettenaufnahme dekodieren?
 
 TapeBytes liest sein eigenes Datenformat einschließlich unterstützter älterer Versionen. Es ist kein allgemeiner Decoder für Commodore-, ZX-Spectrum- oder Kansas-City-Standard-Kassetten und kein Werkzeug zur Musikdigitalisierung. Beginne mit einer kleinen Datei und prüfe Aufnahme und Wiederherstellung mit deinen Geräten.
 
-## Experimentelles Stereo-DQPSK für C60
+## Der C60-Prototyp mit höherer Kapazität
 
-DQPSK bietet 4.800 oder 6.000 bit/s pro Kanal. Bei 6.000 bit/s ergibt die Softwareplanung rund 4,28 MB gepackte Daten für beide Seiten einer nominellen C60. Der Modus nutzt Pilotton und Reed–Solomon-Korrektur. Prüfe Kapazität und Wiederherstellung mit deinem Deck.
+Der C60-Prototyp nutzt beide Kanäle, um mehr Daten zu übertragen. Bei 6.000 bit/s pro Kanal schätzt die Software etwa 4,28 MB gepackte Daten für beide Seiten. Ein Bandversuch zeigt, wie viel du mit deinem Deck wiederherstellen kannst.
 
-Öffne unter Kodieren den C60-Prototyp und bereite die Dateien vor. Nimm jede heruntergeladene WAV-Datei auf der zugehörigen Seite auf und importiere die Aufnahmen in beliebiger Reihenfolge unter Dekodieren. TapeBytes prüft zuerst das gesamte Archiv.
+Öffne unter Kodieren den C60-Prototyp. Wenn du zwei WAV-Dateien herunterlädst, nimm die erste auf Seite A und die zweite auf Seite B auf. Du kannst beide Aufzeichnungen in beliebiger Reihenfolge unter Dekodieren öffnen. TapeBytes prüft den Inhalt, sobald alle nötigen Abschnitte vorliegen.
 
 [Kassettenaudio-Decoder öffnen](https://tapebytes.lucasciacca.com/de/decode/)
 [Technische Dokumentation auf Englisch lesen](https://github.com/Silverkron/tapebytes/blob/main/docs/README.md)

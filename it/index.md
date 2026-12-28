@@ -12,7 +12,7 @@ DATI SU MUSICASSETTA / NEL BROWSER
 
 File digitali su musicassetta.
 
-Codifica piccoli file in audio, registrali su musicassetta e recuperali con verifica dell’integrità. Esplora la registrazione analogica dei dati, direttamente nel browser.
+Trasforma un piccolo file in audio, registralo su musicassetta e riproduci il nastro per recuperarlo. Puoi provare l’intero passaggio nel browser anche senza una piastra.
 
 [▸ Codifica i file](https://tapebytes.lucasciacca.com/it/encode/) [↗ Recupera i file](https://tapebytes.lucasciacca.com/it/decode/)
 
@@ -28,10 +28,10 @@ ANTEPRIMA DECORATIVA · NON È UN SEGNALE IN TEMPO REALE
 
 Dai file al nastro, e ritorno 01 — 03
 
-[01 / Codifica Codifica Prepara i file e genera un vero segnale audio FSK con un’introduzione vocale. Apri lo strumento ↗](https://tapebytes.lucasciacca.com/it/encode/) [02 / Studio Studio Registra il segnale sulla tua cassetta. Apri lo strumento ↗](https://tapebytes.lucasciacca.com/it/studio/) [03 / Decodifica Decodifica Carica un WAV o acquisisci l’audio. Scarica i file solo dopo la verifica della loro integrità. Apri lo strumento ↗](https://tapebytes.lucasciacca.com/it/decode/)
+[01 / Codifica Codifica Scegli i file e genera il WAV da registrare. Puoi includere una breve introduzione parlata. Apri lo strumento ↗](https://tapebytes.lucasciacca.com/it/encode/) [02 / Studio Studio Registra il segnale sulla tua cassetta. Apri lo strumento ↗](https://tapebytes.lucasciacca.com/it/studio/) [03 / Decodifica Decodifica Apri un WAV o acquisisci l’audio dal registratore. Dopo i controlli, puoi scaricare i file recuperati. Apri lo strumento ↗](https://tapebytes.lucasciacca.com/it/decode/)
 
 ## Come salvare dati su musicassetta
 
-Prova a generare e decodificare un WAV nel browser, poi consulta i passaggi di registrazione, le stime di capacità e le opzioni di recupero.
+Inizia con un WAV di prova. Scopri poi come registrarlo su cassetta, stimare quanto spazio ti serve e verificare ciò che recuperi.
 
 [Leggi la guida per registrare su musicassetta](https://tapebytes.lucasciacca.com/it/guide/)

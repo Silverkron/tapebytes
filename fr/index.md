@@ -12,7 +12,7 @@ DONNÉES SUR CASSETTE / DANS LE NAVIGATEUR
 
 Des fichiers numériques sur cassette audio.
 
-Encodez de petits fichiers en audio, enregistrez-les sur cassette et récupérez-les avec vérification d’intégrité. Explorez le stockage analogique de données dans votre navigateur.
+Transformez un petit fichier en audio, enregistrez-le sur cassette et relisez la bande pour le récupérer. Vous pouvez essayer tout le parcours dans le navigateur, sans platine.
 
 [▸ Encoder des fichiers](https://tapebytes.lucasciacca.com/fr/encode/) [↗ Récupérer des fichiers](https://tapebytes.lucasciacca.com/fr/decode/)
 
@@ -28,10 +28,10 @@ APERÇU DÉCORATIF · AUCUN SIGNAL EN DIRECT
 
 Des fichiers à la bande, et retour 01 — 03
 
-[01 / Encoder Encoder Préparez vos fichiers et générez un véritable signal audio FSK avec une introduction parlée. Ouvrir l’outil ↗](https://tapebytes.lucasciacca.com/fr/encode/) [02 / Studio Studio Enregistrez le signal sur votre cassette. Ouvrir l’outil ↗](https://tapebytes.lucasciacca.com/fr/studio/) [03 / Décoder Décoder Chargez un WAV ou capturez du son. Téléchargez les fichiers uniquement après vérification de leur intégrité. Ouvrir l’outil ↗](https://tapebytes.lucasciacca.com/fr/decode/)
+[01 / Encoder Encoder Choisissez les fichiers et générez le WAV à enregistrer. Vous pouvez ajouter une courte introduction parlée. Ouvrir l’outil ↗](https://tapebytes.lucasciacca.com/fr/encode/) [02 / Studio Studio Enregistrez le signal sur votre cassette. Ouvrir l’outil ↗](https://tapebytes.lucasciacca.com/fr/studio/) [03 / Décoder Décoder Ouvrez un WAV ou capturez le son de la platine. Téléchargez les fichiers récupérés après leur vérification. Ouvrir l’outil ↗](https://tapebytes.lucasciacca.com/fr/decode/)
 
 ## Comment stocker des données sur cassette audio
 
-Essayez de générer puis décoder un WAV dans le navigateur. Le guide présente les étapes d’enregistrement, la capacité et les options de récupération.
+Commencez par un WAV de test. Voyez ensuite comment l’enregistrer sur cassette, estimer la place nécessaire et vérifier les fichiers récupérés.
 
 [Lire le guide d’enregistrement sur cassette](https://tapebytes.lucasciacca.com/fr/guide/)

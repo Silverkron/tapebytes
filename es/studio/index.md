@@ -10,7 +10,7 @@ Abre un WAV guardado o usa el generado en Codificar. Selecciona la salida, calib
 
 # Estudio de grabación.
 
-TapeBytes reproduce la señal. Pulsa REC en tu pletina para grabarla.
+Abre un WAV o usa el que acabas de generar. Ajusta el nivel, pulsa REC en la pletina e inicia aquí la reproducción.
 
 SALIDA DE SEÑAL
 
@@ -32,7 +32,7 @@ Forma de onda y posición de reproducción
 
 Espectro de salida en directo
 
-Los medidores muestran la salida digital real. Comprueba el nivel de grabación en el medidor de tu pletina.
+Estos medidores siguen la salida del navegador. Consulta el medidor de la pletina para ver el nivel de grabación.
 
 01
 
@@ -68,14 +68,14 @@ Revisa las conexiones
 
 - Conecta la salida del ordenador a LINE IN de la pletina.
 - Selecciona una salida y reproduce el tono de calibración.
-- Ajusta el nivel de la pletina por debajo de la saturación; desactiva Dolby y la reducción de ruido.
+- Ajusta el nivel para que el medidor de la pletina no entre en rojo. Desactiva Dolby y cualquier otro sistema de reducción de ruido.
 - Pulsa REC en la pletina y después inicia la cuenta atrás.
 
 Mantén separados los canales izquierdo y derecho. Iguala las frecuencias de muestreo de entrada y salida y evita mezclar la monitorización directa con la reproducción. En Fast Track Pro, ajusta Mix a PB al grabar.
 
 ## Después de grabar
 
-Rebobina y captura ambos canales en Decodificar. Conserva los originales hasta verificar la recuperación.
+Rebobina la cinta y captura el sonido en Decodificar. Si grabaste en estéreo, captura ambos canales. Conserva los originales hasta comprobar la recuperación.
 
 [Verificar la grabación en Decodificar →](https://tapebytes.lucasciacca.com/es/decode/)
 

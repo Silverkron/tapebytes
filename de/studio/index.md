@@ -10,7 +10,7 @@ WAV auf Kassette aufnehmen: Studio — TapeBytes
 
 # Aufnahmestudio.
 
-TapeBytes spielt das Signal ab. Drücke REC an deinem Kassettendeck, um es aufzunehmen.
+Öffne eine WAV-Datei oder verwende die gerade erzeugte. Stelle den Pegel ein, drücke REC am Deck und starte hier die Wiedergabe.
 
 SIGNALAUSGANG
 
@@ -32,7 +32,7 @@ Wellenform und Wiedergabeposition
 
 Live-Ausgangsspektrum
 
-Die Anzeigen zeigen das tatsächliche digitale Ausgangssignal. Prüfe den Aufnahmepegel an der Anzeige deines Kassettendecks.
+Diese Anzeigen folgen der Audioausgabe des Browsers. Prüfe am Deck, mit welchem Pegel das Signal auf Band aufgenommen wird.
 
 01
 
@@ -68,14 +68,14 @@ Anschlüsse prüfen
 
 - Verbinde den Computerausgang mit LINE IN am Kassettendeck.
 - Wähle einen Ausgang und spiele den Kalibrierton ab.
-- Stelle den Pegel am Deck unterhalb der Übersteuerungsgrenze ein; deaktiviere Dolby und Rauschunterdrückung.
+- Stelle den Pegel so ein, dass die Anzeige am Deck nicht in den roten Bereich kommt. Schalte Dolby und andere Rauschunterdrückung aus.
 - Drücke REC am Deck und starte dann den Countdown.
 
 Halte linken und rechten Kanal getrennt. Gleiche die Abtastraten von Ein- und Ausgang ab und vermeide eine Mischung aus Direktmonitoring und Wiedergabe. Stelle bei der Fast Track Pro während der Aufnahme Mix auf PB.
 
 ## Nach der Aufnahme
 
-Band zurückspulen und beide Kanäle unter Decodieren aufnehmen. Originaldateien bis zur erfolgreichen Prüfung behalten.
+Spule zurück und zeichne den Ton unter Dekodieren auf. Wenn du in Stereo aufgenommen hast, zeichne beide Kanäle auf. Bewahre die Originale bis zur Prüfung auf.
 
 [Aufnahme unter Dekodieren prüfen →](https://tapebytes.lucasciacca.com/de/decode/)
 

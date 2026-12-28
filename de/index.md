@@ -12,7 +12,7 @@ DATEN AUF KASSETTE / IM BROWSER
 
 Digitale Dateien auf Audiokassette.
 
-Kodiere kleine Dateien als Audio, zeichne sie auf Kassette auf und stelle sie mit Integritätsprüfung wieder her. Erkunde analoge Datenspeicherung direkt im Browser.
+Wandle eine kleine Datei in Audio um, nimm es auf Kassette auf und spiele das Band ab, um die Datei wiederherzustellen. Du kannst den gesamten Ablauf im Browser ohne Kassettendeck ausprobieren.
 
 [▸ Dateien kodieren](https://tapebytes.lucasciacca.com/de/encode/) [↗ Dateien wiederherstellen](https://tapebytes.lucasciacca.com/de/decode/)
 
@@ -28,10 +28,10 @@ DEKORATIVE VORSCHAU · KEIN LIVE-SIGNAL
 
 Von Dateien auf Band und zurück 01 — 03
 
-[01 / Kodieren Kodieren Bereite Dateien vor und erzeuge ein echtes FSK-Audiosignal mit gesprochener Einleitung. Werkzeug öffnen ↗](https://tapebytes.lucasciacca.com/de/encode/) [02 / Studio Studio Das Signal auf Kassette aufnehmen. Werkzeug öffnen ↗](https://tapebytes.lucasciacca.com/de/studio/) [03 / Dekodieren Dekodieren Lade eine WAV oder erfasse Audio. Lade Dateien erst herunter, wenn ihre Integrität geprüft wurde. Werkzeug öffnen ↗](https://tapebytes.lucasciacca.com/de/decode/)
+[01 / Kodieren Kodieren Wähle die Dateien aus und erzeuge eine WAV-Datei für die Aufnahme. Du kannst eine kurze gesprochene Einleitung hinzufügen. Werkzeug öffnen ↗](https://tapebytes.lucasciacca.com/de/encode/) [02 / Studio Studio Das Signal auf Kassette aufnehmen. Werkzeug öffnen ↗](https://tapebytes.lucasciacca.com/de/studio/) [03 / Dekodieren Dekodieren Öffne eine WAV-Datei oder zeichne den Ton vom Deck auf. Nach der Prüfung kannst du die wiederhergestellten Dateien herunterladen. Werkzeug öffnen ↗](https://tapebytes.lucasciacca.com/de/decode/)
 
 ## Daten auf Audiokassetten speichern
 
-Erzeuge und dekodiere ein WAV im Browser. Die Anleitung erklärt die Aufnahme, die Kapazität und die Wiederherstellung mit deinem Deck.
+Beginne mit einer Beispiel-WAV-Datei. Lerne dann, wie du sie auf Band aufnimmst, den Platzbedarf abschätzt und die wiederhergestellten Dateien prüfst.
 
 [Anleitung zur Kassettenaufnahme lesen](https://tapebytes.lucasciacca.com/de/guide/)

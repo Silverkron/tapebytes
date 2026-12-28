@@ -10,7 +10,7 @@ Converti file e cartelle in audio per musicassetta. Stima la capacità e genera 
 
 # Codifica file per la musicassetta.
 
-I file vengono elaborati in questo browser. Non vengono mai caricati su un server.
+Scegli i file, controlla quanto nastro serve e genera il WAV da registrare. I file restano sul tuo dispositivo.
 
 01 Codifica 02 Studio 03 Decodifica
 
@@ -33,15 +33,15 @@ File selezionati 0
 
 ## Imposta la cassetta
 
-Durata della cassetta
+Durata del lato
 
-Modulazione
+Profilo audio
 
 Ridondanza
 
 Come scegliere velocità e ridondanza
 
-Velocità maggiori richiedono un segnale più pulito. Ogni blocco di 1 KiB ha sincronizzazione e CRC. Con 2, 3 o 5 copie, Decodifica usa quelle valide; in modalità dati stereo le copie si incrociano tra i canali. Intestazioni, spazi di allineamento e copie sono inclusi nella stima.
+Il profilo decide quali toni sente il decoder e quanto tempo serve per inviare i file. Parti da un profilo lento se stai provando la piastra. Le copie occupano più nastro e danno una seconda occasione di leggere un pezzo danneggiato.
 
 Canali audio Stereo
 
@@ -51,11 +51,11 @@ Tono di riferimento Stereo · dati a sinistra, riferimento a destra
 
 Collegamenti e funzionamento
 
-Attivo di default. Sinistra: dati. Destra: riferimento continuo a 3 kHz per correggere le variazioni di velocità del nastro. Registra entrambi i canali separatamente. Capacità invariata; WAV di dimensioni doppie.
+Il canale sinistro porta i dati. Il destro porta un tono regolare a 3.000 Hz, che aiuta a seguire la velocità del nastro. Registra i due canali separati. Alla stessa durata, il WAV stereo occupa il doppio rispetto al mono.
 
-Ingresso mono: collega un singolo canale isolato, mai la somma S + D. Dati stereo ×1 richiede entrambi i canali; con ×2 ogni canale completo contiene tutti i blocchi. La correzione con riferimento richiede stereo. Senza, puoi leggere il canale dati sinistro disattivando la correzione. La nuova modalità dati stereo va ancora verificata sulla piastra.
+Per Mono usa una sola traccia isolata. In Dati stereo, con una copia servono entrambe le tracce. Con due copie, una traccia intera può bastare se tutti i suoi blocchi sono leggibili. Per usare il tono di riferimento servono entrambi i canali.
 
-Riferimento attivo: dati a sinistra, riferimento a 3 kHz a destra. Disattivalo per usare entrambi i canali per i dati. Con due copie, i blocchi si incrociano tra i canali in momenti diversi; la capacità è simile a quella di un canale dati.
+I dati sono a sinistra. Il tono continuo a destra aiuta a seguire la velocità del nastro. Per usare entrambi i canali per i dati, disattiva Tono di riferimento.
 
 Introduzione vocale Includi un’introduzione vocale in questa lingua
 
@@ -67,13 +67,13 @@ L’introduzione indica il sito per il recupero: tapebytes.lucasciacca.com. Incl
 
 Prototipo C60 · dati stereo
 
-Sperimentale. Usa un cavo stereo e acquisisci in WAV senza perdita. La velocità è per canale.
+Questa modalità sperimentale usa entrambi i canali. Registra e acquisisci in stereo con i canali separati. La velocità indicata vale per ciascun canale.
 
-Modulazione
+Profilo audio
 
 Capacità e limiti del formato
 
-La capacità è per lato e include voce, intestazioni, metadati e ridondanza. Aggiungere file modifica lo spazio dei metadati. Nessuna suddivisione automatica tra lati. La generazione usa la memoria del browser; il formato RIFF ha un limite di circa 4 GiB.
+La stima vale per un lato e comprende i nomi dei file, i toni necessari alla lettura, le copie e l’eventuale voce. Con i profili standard prepara un WAV per lato. La generazione usa la memoria del browser e il singolo WAV può arrivare a circa 4 GiB.
 
 La sessione di lavoro resta in questa scheda durante la navigazione. Ricaricando la pagina, i file selezionati e l’audio generato vengono rimossi.
 

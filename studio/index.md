@@ -10,7 +10,7 @@ Open a saved WAV or use one from Encode. Select the audio output, calibrate reco
 
 # Recording Studio.
 
-TapeBytes plays the signal. Press REC on your physical deck to record it.
+Open a WAV or use the one you just generated. Set the level, press REC on the deck and start playback here.
 
 SIGNAL OUTPUT
 
@@ -32,7 +32,7 @@ Waveform and playback position
 
 Live output spectrum
 
-The meters show the actual digital output. Check the recording level on your deck’s own meter.
+These meters follow the browser’s audio output. Check the deck’s meter to see the level going to tape.
 
 01
 
@@ -68,14 +68,14 @@ Connection checklist
 
 - Connect the computer output to the deck’s LINE IN.
 - Select an output and play the calibration tone.
-- Set the deck level below clipping; disable Dolby and noise reduction.
+- Set the level so the deck’s meter stays out of the red. Turn off Dolby and other noise reduction.
 - Press REC on the deck, then start the countdown.
 
 Keep left and right channels separate. Match input and output sample rates in your audio settings and avoid mixing direct monitoring into playback. With a Fast Track Pro, set Mix to PB while recording.
 
 ## After recording
 
-Rewind the tape and capture both channels in Decode. Keep the original files until recovery is verified.
+Rewind the tape and capture the audio in Decode. If you recorded in stereo, capture both channels. Keep the originals until recovery is verified.
 
 [Verify the recording in Decode →](https://tapebytes.lucasciacca.com/decode/)
 

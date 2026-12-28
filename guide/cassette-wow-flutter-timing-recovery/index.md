@@ -2,78 +2,72 @@
 
 Source: https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/
 
-Cassette wow and flutter: recovering the data clock — TapeBytes
+How tape speed affects data recovery — TapeBytes
 
-See how tape speed changes shift FSK symbols and how TapeBytes uses a 3 kHz pilot, adaptive timing and CRC checks to recover blocks.
+See how a small change in tape speed can disrupt data and how TapeBytes tries to recover it with or without a reference tone.
 
 [Technical guides](https://tapebytes.lucasciacca.com/guide/)
 
-# Cassette wow and flutter: recovering the data clock
+# How tape speed affects data recovery
 
-A cassette deck can play a data signal slightly faster or slower than it was recorded. Even a small time error can shift the decoder’s reading window into the next symbol. TapeBytes can correct timing from a continuous reference in stereo or estimate it from the recorded data when that reference is unavailable.
+Your deck plays the tape slightly faster than expected. You might barely hear it, yet TapeBytes can end up listening to the next tone. See how the app finds the recording’s timing again.
 
 ## On this page
 
-- [Constant speed error, wow and flutter](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-1)
-- [Why a tiny speed difference matters to FSK](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-2)
-- [What the opening tone and the 3 kHz reference do](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-3)
-- [How TapeBytes retries a block using the data tones](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-4)
-- [What a recovery result actually tells you](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-5)
-- [How to distinguish drift, clipping and dropouts](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-6)
+- [What changes when the tape runs faster?](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-1)
+- [How can 0.06% shift the reading by nearly five tones?](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-2)
+- [What does the reference tone measure?](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-3)
+- [How does TapeBytes realign without a continuous tone?](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-4)
+- [What does successful recovery look like?](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-5)
+- [How can I tell timing, level and signal loss apart?](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/#section-6)
 
-## Constant speed error, wow and flutter
+## What changes when the tape runs faster?
 
-A constant speed error stretches or compresses the whole signal. A deck running fast produces higher frequencies and shorter symbol intervals. The symbol rate and tones shift together. Wow and flutter are variations in speed over time. Wow describes slower fluctuations, while flutter describes faster ones. A single playback can have both kinds of fluctuation and a constant offset.
+The tones rise in pitch and each interval ends a little sooner. For example, a 3,000 Hz tone can come back at 3,001.8 Hz if playback is 0.06% faster.
 
-A steady reference tone makes the distinction easier to observe. If a nominal 3,000 Hz tone measures 3,001.8 Hz, the indicated instantaneous speed is about 0.06% high, assuming the capture clock and the original tone are accurate. If the measured frequency moves above and below that value during playback, its average gives only part of the picture. The local timing changes matter while the decoder is reading the symbols.
+The offset can also vary as the tape plays. A slow speed variation is called wow and a faster one is called flutter. Both the average speed and these local changes matter during decoding.
 
-Laboratory wow and flutter figures depend on measurement conventions such as weighting and the way peaks are reported. The frequency readout in TapeBytes is a diagnostic for its own reference track. Report it as an approximate observation of the capture, with the nominal frequency and conditions noted. A measurement tape or calibrated source serves a different purpose when you want to characterize the deck independently.
+## How can 0.06% shift the reading by nearly five tones?
 
-## Why a tiny speed difference matters to FSK
+In binary FSK, each brief tone interval carries one bit. That interval is called a symbol and lasts about 0.83 milliseconds at 1,200 bit/s. A 1 KiB block, or 1,024 bytes, takes about 6.83 seconds to send during its data portion.
 
-Binary FSK sends one bit per symbol. At 1,200 bit/s, each bit takes about 0.833 ms. A 1 KiB data block contains 8,192 bits, so transmitting its payload alone takes about 6.83 seconds. If the decoder that reads it assumes the nominal rate and playback runs 0.06% fast the whole time, the last bit arrives about 4.1 ms earlier than expected. That is nearly five nominal symbol intervals.
-
-This calculation describes a reader using a fixed clock for the entire payload. A decoder that reacquires timing or follows the incoming signal can limit the accumulated error. To reproduce the arithmetic, divide 8,192 by 1,200, then multiply the duration by 0.0006. To express the result as symbol intervals, multiply the time difference by 1,200. The calculation excludes the preamble and header and gives no measured failure threshold.
-
-The reading window matters because it can contain pieces of two adjacent tones when a boundary slips. If their energies are close, the strongest candidate can change as the window moves a few samples. The problem can look intermittent even when the average playback speed barely changes. The example uses binary FSK. At the same number of bits per second, 4-FSK carries two bits per symbol and uses fewer, longer symbol intervals.
+At 0.06% faster playback, the last tones arrive about 4.1 milliseconds early. For a reader that uses a fixed pace, that is nearly five symbols. The chart shows the difference growing over a single data block. To repeat the calculation, multiply 6.83 seconds by 0.0006 and convert the result to milliseconds.
 
 ![Line chart where a constant 0.06% speed offset grows from zero to 4.10 ms over a 6.83-second FSK block, equivalent to about five symbols.](https://tapebytes.lucasciacca.com/guide-figures/timing-en.webp)
 
-Calculated example for a 1 KiB payload at binary FSK 1,200 bit/s. The dashed line marks one symbol. The graph isolates a constant offset from the faster variations called wow and flutter.
+The line rises because the offset accumulates during reading. Use the dashed line, one symbol long, to compare it with the offset at the end of the block.
 
-## What the opening tone and the 3 kHz reference do
+## What does the reference tone measure?
 
-The opening tone provides one estimate of the overall speed difference. TapeBytes can rescale the captured signal using that estimate and then try the fixed timing path. A single ratio is useful when the whole recording is stretched by roughly the same amount. It cannot describe every local fluctuation on a tape.
+The opening tone helps TapeBytes estimate the average speed error and adjust the reading by one ratio. With Reference tone enabled in Stereo, TapeBytes also writes a continuous 3,000 Hz tone on the right, with data on the left.
 
-When the Stereo and Reference tone options are enabled on encode, TapeBytes writes data on the left and a continuous 3 kHz pilot on the right. During decode the pilot’s upward zero crossings mark cycles. Their spacing varies with the recording and playback path. After validating the pilot, TapeBytes uses the spacing between crossings to map samples from the data channel onto a corrected clock. Both channels must preserve the timing they shared on the tape.
+By measuring the continuous tone repeatedly, TapeBytes can follow changes during playback. Both channels must arrive separately and the tone must be readable. A Stereo data recording uses both channels for data.
 
-A pilot that is too weak, heavily distorted, interrupted, or mixed with the data can fail validation. Set the decoder to match the recording. Keep the two channels separate for a tape recorded with a pilot. For stereo data recorded with the reference switched off, select Stereo and leave the reference off during recovery. The data-derived timing path is available in that mode.
+## How does TapeBytes realign without a continuous tone?
 
-## How TapeBytes retries a block using the data tones
+When a block is missing, TapeBytes returns to the data tones and tries shifting the intervals in which it reads them. It looks for places where a tone stands out clearly and can adjust its position as the pace changes.
 
-If the fixed timing pass leaves gaps in the archive, the decoder can use the validated block header to refine the position of the first data symbol. It examines candidate positions by comparing the energies of the expected tones. The margin between the strongest tone and the runner-up provides a confidence score for each candidate window. A noise floor reduces the influence of near silence.
+A new reading must match the CRC, a check value recorded with the block. When the signal disappears from a stretch of tape, shifting the reading can still leave data missing.
 
-The tracking pass updates the read position over groups of 24 data symbols. It searches near the predicted position and penalizes sudden jumps. The resulting position can move gradually as the tape speeds up or slows down. If the block checksum fails, the decoder tries nearby starting phases, such as a shift of half a symbol, so an uncertain transition from the slow header to faster data does not rule out the whole block.
+![Across three tones for 0, 1, 0, a late reading crosses from the middle tone into the next. The adjusted window stays within the middle tone.](https://tapebytes.lucasciacca.com/guide-figures/timing-windows-en.webp)
 
-TapeBytes can also reread a damaged header using its alternating preamble and known format marker. After it has identified the archive layout, it can look near the expected positions of missing blocks. Every candidate data block still has to pass its CRC, and recovery finishes with the archive and per-file verification checks.
+The tape still carries all three tones. Moving the reading window back can let TapeBytes read the middle tone on its own.
 
-## What a recovery result actually tells you
+## What does successful recovery look like?
 
-In one TapeBytes development case, the first usable read found 115 of 116 unique blocks. There were two recorded copies, but the count referred to 116 distinct block positions in a single archive. Rereading the remaining block at nearby symbol phases made a CRC-valid read possible. The final archive contained all 116 blocks and passed file verification.
+In one development test, an initial reading found 115 of 116 distinct pieces. The recording held two copies of each. TapeBytes searched just before and after the expected position of the missing piece and obtained a valid reading.
 
-The case illustrates a timing error that a second pass could address. It gives no general recovery percentage. The other copy of a block can help when part of one copy is damaged, but both copies can be affected by the same recording fault. A tone that survives with correctable timing and a piece of tape whose signal is gone call for different remedies.
+The complete archive passed the final checks in that capture. Use the block count to follow the recovery attempts and verify the recovered file to establish whether the test succeeded.
 
-Record the modulation, copy count, channel mode and number of unique blocks for a repeatable comparison. Keep the generated WAV as a known baseline and keep the untouched capture so the same input can be retried. Compare verified output files with the originals. A similar-looking waveform or audible sequence of tones gives only a rough indication that the data survived.
+## How can I tell timing, level and signal loss apart?
 
-## How to distinguish drift, clipping and dropouts
+Compare the original WAV with the capture. A shifted reference tone suggests a change in speed. Flattened peaks suggest clipping, where the input level exceeds what the system can represent. A sudden level drop can indicate that part of the signal is missing.
 
-Check the generated WAV in Decode first. If it passes, compare it with a fresh capture taken from the deck. A steadily shifted pilot points toward a speed difference. A smoothly varying pilot points toward changing speed. Flat-topped waveforms suggest clipping. A sudden level collapse, broken pilot or long interruption suggests signal loss. These are diagnostic clues. More than one fault can be present at the same time.
+If the original WAV decodes, try another capture with separate channels and a level that leaves the peaks intact. Keep the original capture so you can compare results.
 
-Try a new capture with the levels set below clipping and both channels routed separately. If the signal still falls apart during playback, make a short test at a lower data rate and compare verified recoveries. More copies can give the decoder another instance of a damaged block. In a separate stereo pass, the right-channel pilot can help isolate timing from level or routing problems. Save both captures without applying normalization, noise reduction or a mono mix.
+![The same tone appears intact, with its peaks and troughs flattened by clipping, and with one flat stretch where the signal disappears.](https://tapebytes.lucasciacca.com/guide-figures/signal-damage-en.webp)
 
-- Start by checking whether the original generated WAV verifies before recording it.
-- Check the live monitor and the recorded left and right waveforms separately.
-- Judge a change in settings by verified files and unique blocks, not by whether the audio sounds steady.
+Compare the original with both faults. Clipping flattens the peaks. A dropout removes a whole stretch of the wave.
 
 ## Sources
 
@@ -87,6 +81,6 @@ Try a new capture with the levels set below clipping and both channels routed se
 - [How to decode a cassette WAV back into digital files](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/)
 - [FSK and 4-FSK modulation for cassette audio](https://tapebytes.lucasciacca.com/guide/fsk-vs-4fsk-audio/)
 - [Stereo data, a 3 kHz reference or mono: cassette channel modes](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/)
-- [Cassette data recovery with copies, CRC32, SHA-256 and Reed–Solomon](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/)
+- [How TapeBytes recovers and verifies cassette data](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/)
 
 [Open the cassette audio decoder](https://tapebytes.lucasciacca.com/decode/)

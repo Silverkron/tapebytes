@@ -12,38 +12,38 @@ MANUALE / PRIMA DI REGISTRARE
 
 ## Guide tecniche
 
-- [Come codificare file digitali in audio per musicassetta](https://tapebytes.lucasciacca.com/it/guide/codificare-file-in-audio/) Segui un file in TapeBytes, dai byte e metadati ai toni FSK e al WAV da registrare. Un esempio riproducibile mostra come verificare il recupero.
+- [Come TapeBytes trasforma un file in audio per cassetta](https://tapebytes.lucasciacca.com/it/guide/codificare-file-in-audio/) Segui un file di testo mentre TapeBytes lo trasforma in un WAV da registrare su cassetta. Scopri cosa trasportano i toni e prova a recuperare il file.
 
-- [Formato WAV e PCM: dai campioni digitali all’audio per cassetta](https://tapebytes.lucasciacca.com/it/guide/formato-wav-pcm/) Scopri come TapeBytes scrive il PCM in un WAV RIFF, cosa significano 48 kHz e 16 bit e come verificare le dimensioni con un file reale.
+- [Formato WAV e PCM: dai campioni digitali all’audio per cassetta](https://tapebytes.lucasciacca.com/it/guide/formato-wav-pcm/) Scopri che cosa significano 48 kHz e 16 bit e perché un piccolo file di testo produce un WAV molto più grande.
 
-- [Come si decodifica un WAV da musicassetta per tornare ai file](https://tapebytes.lucasciacca.com/it/guide/decodificare-wav-da-cassetta/) Scopri come TapeBytes trova le intestazioni, demodula i toni FSK, recupera i blocchi e verifica i file. Interpreta il risultato di una decodifica incompleta.
+- [Come si decodifica un WAV da musicassetta per tornare ai file](https://tapebytes.lucasciacca.com/it/guide/decodificare-wav-da-cassetta/) Prova a recuperare un file da un WAV. Scopri che cosa cerca TapeBytes nell’audio e cosa significa quando manca un blocco.
 
-- [Quanti dati contiene una musicassetta C60 o C90?](https://tapebytes.lucasciacca.com/it/guide/capacita-musicassetta-c60-c90/) Calcola quanti byte puoi registrare su una C60 o C90 con TapeBytes. Confronta capacità per lato, numero di copie e canali dati in 4-FSK.
+- [Quanti dati contiene una musicassetta C60 o C90?](https://tapebytes.lucasciacca.com/it/guide/capacita-musicassetta-c60-c90/) Stima quanti dati entrano su un lato o su tutta una C60 o C90 e come cambia il risultato con due canali o più copie.
 
-- [Come funzionano FSK e 4-FSK nell’audio per musicassetta](https://tapebytes.lucasciacca.com/it/guide/modulazione-fsk-4fsk-audio/) Scopri come FSK e 4-FSK trasformano i bit in toni. Confronta baud, bit/s e campioni PCM dei profili TapeBytes con un esempio di codifica di un byte.
+- [Come funzionano FSK e 4-FSK nell’audio per musicassetta](https://tapebytes.lucasciacca.com/it/guide/modulazione-fsk-4fsk-audio/) Segui una sequenza di bit trasformata in toni e scopri come FSK e 4-FSK cambiano la velocità dei dati sul nastro.
 
-- [Wow e flutter su musicassetta: come recuperare il clock dei dati](https://tapebytes.lucasciacca.com/it/guide/wow-flutter-recupero-timing/) Scopri come le variazioni di velocità spostano i simboli FSK e come TapeBytes recupera i blocchi con pilota a 3 kHz, timing adattivo e CRC.
+- [Perché la velocità del nastro conta per il recupero dei dati](https://tapebytes.lucasciacca.com/it/guide/wow-flutter-recupero-timing/) Scopri perché una lieve variazione della velocità del nastro può far perdere dati e come TapeBytes prova a recuperarli.
 
-- [Stereo dati, riferimento a 3 kHz o mono: i canali della musicassetta](https://tapebytes.lucasciacca.com/it/guide/canali-stereo-riferimento-mono/) Scopri cosa registrano i canali sinistro e destro in TapeBytes e quando scegliere stereo dati, riferimento a 3 kHz oppure mono.
+- [Stereo dati, riferimento a 3 kHz o mono: i canali della musicassetta](https://tapebytes.lucasciacca.com/it/guide/canali-stereo-riferimento-mono/) Scopri che cosa viaggia sui canali destro e sinistro in Mono, Stereo con riferimento e Dati stereo. Riconosci le pause previste.
 
-- [Dati su musicassetta: copie, CRC32, SHA-256 e Reed–Solomon](https://tapebytes.lucasciacca.com/it/guide/copie-crc-reed-solomon/) Scopri come TapeBytes verifica i blocchi con CRC32 e i file con SHA-256, quando usa le copie FSK e quando ricostruisce i blocchi con Reed–Solomon.
+- [Come TapeBytes recupera e verifica i dati su musicassetta](https://tapebytes.lucasciacca.com/it/guide/copie-crc-reed-solomon/) Scopri a cosa servono le copie, come TapeBytes verifica il file recuperato e quando Reed–Solomon può riparare pezzi mancanti.
 
-- [Come funziona il prototipo DQPSK stereo di TapeBytes per C60](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/) Scopri il prototipo C60 di TapeBytes: DQPSK stereo, toni pilota, riparazione Reed–Solomon e circa 4,28 MB di capacità calcolata.
+- [Come funziona il prototipo DQPSK stereo di TapeBytes per C60](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/) Scopri come funziona il prototipo C60 in DQPSK, perché stima circa 4,28 MB su una cassetta e come verificarlo sulla tua piastra.
 
 ## La tua prima conversione completa di andata e ritorno
 
-- In Codifica scegli file, modulazione e ridondanza. Il riferimento sul canale destro è già attivo.
-- Genera il WAV stereo: dati a sinistra, riferimento a 3 kHz a destra. L’introduzione vocale è facoltativa.
-- In Studio usa il WAV generato o aprine uno salvato. Calibra il livello, premi REC sulla piastra e avvia il conto alla rovescia.
-- In Decodifica acquisisci entrambi i canali oppure apri il WAV registrato. Imposta i canali in base alla registrazione e scarica i file dopo la verifica.
+- In Codifica scegli un file piccolo. Per la prima prova puoi lasciare le impostazioni già selezionate.
+- Genera il WAV. Usa «Verifica questo WAV» per controllare che il file si recuperi prima di registrarlo.
+- In Studio regola il livello. Premi REC sulla piastra, avvia la riproduzione e lasciala andare fino alla fine.
+- Riavvolgi la cassetta. In Decodifica acquisisci il suono della piastra o apri il WAV che hai già acquisito. Scarica il file una volta verificato.
 
-### Formati di registrazione FSK e 4-FSK
+### Come viaggiano i file nell’audio
 
-TapeBytes legge TVFSK001/002 e TVBLK003–005. La modalità dati stereo usa entrambi i canali. TVBLK005 incrocia le ultime copie quando accorcia la registrazione. Ogni archivio e file recuperato deve superare i controlli di integrità.
+TapeBytes trasforma i file in toni e li salva in un WAV. Durante il recupero legge quei toni, rimette insieme i dati e controlla i file prima di farteli scaricare.
 
-Riferimento attivo: dati a sinistra, riferimento a 3 kHz a destra. Disattivalo per usare entrambi i canali per i dati. Con due copie, i blocchi si incrociano tra i canali in momenti diversi; la capacità è simile a quella di un canale dati.
+I dati sono a sinistra. Il tono continuo a destra aiuta a seguire la velocità del nastro. Per usare entrambi i canali per i dati, disattiva Tono di riferimento.
 
-Ingresso mono: collega un singolo canale isolato, mai la somma S + D. Dati stereo ×1 richiede entrambi i canali; con ×2 ogni canale completo contiene tutti i blocchi. La correzione con riferimento richiede stereo. Senza, puoi leggere il canale dati sinistro disattivando la correzione. La nuova modalità dati stereo va ancora verificata sulla piastra.
+Per Mono usa una sola traccia isolata. In Dati stereo, con una copia servono entrambe le tracce. Con due copie, una traccia intera può bastare se tutti i suoi blocchi sono leggibili. Per usare il tono di riferimento servono entrambi i canali.
 
 ### Elaborazione locale
 
@@ -51,11 +51,11 @@ File e audio restano in questa scheda. Nessun account o caricamento dei file su 
 
 ## Recuperare i file quando cambia la velocità del nastro
 
-Il riferimento separato a 3 kHz aiuta a seguire la velocità del nastro. In sua assenza il decoder FSK può rileggere i blocchi mancanti con timing adattivo, provare fasi di partenza vicine e cercare le intestazioni perse.
+Una piastra può riprodurre il nastro leggermente più in fretta o più piano. Un tono continuo sul canale destro aiuta TapeBytes a seguire la velocità. In sua assenza, TapeBytes può cercare la posizione giusta nei toni dei dati.
 
 ### Limiti pratici
 
-Le velocità più alte richiedono un segnale più pulito. Saturazione e cadute di segnale possono danneggiare tutte le copie di un blocco. Verifica una registrazione della tua piastra prima di farci affidamento.
+Una piastra può attenuare i toni più acuti o perdere il segnale in un tratto di nastro. Parti da una registrazione breve e controlla il file recuperato prima di usare un lato intero.
 
 ### Controlla i collegamenti
 
@@ -63,7 +63,7 @@ Mantieni separati i canali sinistro e destro. Allinea le frequenze di ingresso e
 
 ### Scoppiettii o riferimento assente?
 
-Lo scoppiettio può dipendere dalla frequenza di campionamento impostata per la scheda audio, soprattutto se ingresso, uscita e motore audio del browser non sono allineati. Su macOS apri Configurazione MIDI Audio, seleziona la scheda e imposta ingresso e uscita a 48.000 Hz (48 kHz), la frequenza usata da TapeBytes per i WAV. Poi disabilita e riabilita l’ingresso in TapeBytes per ricreare il collegamento audio. Questa impostazione è distinta dalla frequenza del tono di riferimento (3 kHz). Se il problema persiste, controlla livelli, collegamenti e driver e confronta un’acquisizione con Audacity. Il riferimento non può ripristinare campioni audio mancanti.
+Se senti scoppiettii, controlla prima il livello e i collegamenti. Poi verifica che l’ingresso e l’uscita della scheda audio siano a 48 kHz, cioè 48.000 misure del segnale al secondo. Su macOS puoi farlo in Configurazione MIDI Audio. Dopo il cambio, spegni e riattiva l’ingresso in TapeBytes e prova un’altra cattura.
 
 ### Animazioni e accessibilità
 
@@ -73,23 +73,23 @@ L’introduzione indica il sito per il recupero: tapebytes.lucasciacca.com. Incl
 
 ## Quanti dati può contenere una musicassetta?
 
-Una C60 dura 30 minuti per lato e una C90 ne dura 45. Su una C90 con 4-FSK a 2.400 bit/s per canale, usando entrambi i canali per i dati, l’archivio può occupare circa 1,19 MB per lato con una copia o 595 kB con due. I metadati dei file e la voce riducono lo spazio disponibile. Usa la stima di Codifica per i tuoi file.
+Una C60 offre 30 minuti per lato e una C90 ne offre 45. Con due canali dati a 2.400 bit/s ciascuno, TapeBytes stima su una C90 circa 1,19 MB di archivio per lato con una copia, o 595 kB con due. Usa Codifica per vedere la durata dei tuoi file con le impostazioni scelte.
 
 [Stima la capacità in Codifica](https://tapebytes.lucasciacca.com/it/encode/)
 
 ## Quale attrezzatura serve?
 
-Un registratore stereo con ingresso e uscita di linea, cavi adatti e un computer con ingresso e uscita audio stereo. Puoi usare un’interfaccia audio USB per i collegamenti. Per una prima verifica del software, genera un WAV e verificalo direttamente in Decodifica prima di registrare una cassetta.
+Per una prova su nastro, usa un registratore stereo con ingresso e uscita di linea e collegalo al computer. Un’interfaccia audio USB può fornire queste porte. Puoi provare la generazione e il recupero del WAV anche senza questa attrezzatura.
 
 ## Posso decodificare qualsiasi registrazione su cassetta?
 
 TapeBytes legge il proprio formato dati, incluse le versioni precedenti supportate. Non è un decoder generico per nastri Commodore, ZX Spectrum o Kansas City Standard, né uno strumento per digitalizzare registrazioni musicali. Inizia con un piccolo file e verifica registrazione e recupero completi sulla tua attrezzatura.
 
-## DQPSK stereo sperimentale per C60
+## Il prototipo C60 per usare più spazio
 
-La modalità DQPSK offre 4.800 o 6.000 bit/s per canale. A 6.000 bit/s il calcolo del software stima circa 4,28 MB di dati impacchettati sui due lati di una C60 nominale. Usa toni pilota e correzione Reed–Solomon. Verifica capacità e recupero sulla tua piastra.
+Il prototipo C60 è una modalità sperimentale che usa entrambi i canali per trasmettere più dati. Alla velocità di 6.000 bit/s per canale, il software stima circa 4,28 MB impacchettati sui due lati. La prova sulla tua piastra serve per misurare quanto riesci a recuperare.
 
-In Codifica apri il prototipo C60 e prepara i file. Registra ogni WAV scaricato sul proprio lato, poi importa le catture in Decodifica nell’ordine che preferisci. I file vengono resi disponibili dopo la verifica dell’intero archivio.
+In Codifica apri il prototipo C60. Se scarichi due WAV, registra il primo sul lato A e il secondo sul lato B. Puoi aprire le catture dei due lati in Decodifica in qualsiasi ordine. TapeBytes verifica il contenuto quando ha tutti i pezzi necessari.
 
 [Apri il decoder per musicassetta](https://tapebytes.lucasciacca.com/it/decode/)
 [Consulta la documentazione tecnica](https://github.com/Silverkron/tapebytes/blob/main/docs/README.md)

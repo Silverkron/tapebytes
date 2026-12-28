@@ -10,7 +10,7 @@ Wandle Dateien und Ordner in Kassettenaudio um. Schätze die Bandkapazität und 
 
 # Dateien für Audiokassetten kodieren.
 
-Deine Dateien werden in diesem Browser verarbeitet. Sie werden niemals hochgeladen.
+Wähle die Dateien aus, prüfe, wie viel Band du brauchst, und erzeuge eine WAV-Datei für die Aufnahme. Deine Dateien bleiben auf deinem Gerät.
 
 01 Kodieren 02 Studio 03 Dekodieren
 
@@ -33,15 +33,15 @@ Ausgewählte Dateien 0
 
 ## Kassette einrichten
 
-Kassettenlänge
+Laufzeit der Seite
 
-Modulation
+Audioprofil
 
 Redundanz
 
 Geschwindigkeit und Redundanz wählen
 
-Höhere Raten benötigen ein saubereres Signal. Jeder 1-KiB-Block hat Synchronisation und CRC. Bei 2, 3 oder 5 Kopien werden gültige Blöcke verwendet; bei Stereodaten wechseln die Kopien den Kanal. Header, Ausrichtungspausen und Kopien sind in der Schätzung enthalten.
+Das Profil bestimmt, welche Töne die Dateien übertragen und wie lange das dauert. Teste das Deck zuerst mit einem langsameren Profil. Zusätzliche Kopien brauchen mehr Band und bieten eine weitere Chance, einen beschädigten Abschnitt zu lesen.
 
 Audiokanäle Stereo
 
@@ -51,11 +51,11 @@ Referenzton Stereo · Daten links, Referenz rechts
 
 Anschlüsse und Funktionsweise
 
-Standardmäßig aktiv. Daten links, kontinuierliche 3-kHz-Referenz rechts zur Korrektur der Bandgeschwindigkeit. Kanäle getrennt aufnehmen. Gleiche Kapazität; doppelte WAV-Größe.
+Der linke Kanal trägt die Daten. Ein Dauerton mit 3.000 Hz rechts hilft, die Bandgeschwindigkeit zu verfolgen. Nimm die Kanäle getrennt auf. Eine Stereo-WAV-Datei braucht bei gleicher Dauer doppelt so viel Speicherplatz wie Mono.
 
-Mono-Eingang: einen isolierten Kanal anschließen, niemals L + R mischen. Stereodaten ×1 benötigen beide Kanäle; bei ×2 enthält jeder vollständige Kanal alle Blöcke. Referenzkorrektur erfordert Stereo. Der linke Datenkanal kann ohne Korrektur gelesen werden. Der neue Stereodatenmodus muss noch am Kassettendeck geprüft werden.
+Verwende für Mono eine einzelne, getrennte Spur. Mit einer Kopie der Stereodaten brauchst du beide Spuren. Bei zwei Kopien kann eine vollständige Spur genügen, wenn alle ihre Blöcke lesbar sind. Für den Referenzton brauchst du beide Kanäle.
 
-Referenz aktiv: Daten links, 3-kHz-Referenz rechts. Deaktivieren, um beide Kanäle für Daten zu nutzen. Bei zwei Kopien wechseln die Blöcke zeitversetzt den Kanal; die Kapazität entspricht ungefähr einem Datenkanal.
+Die Daten liegen links. Der Dauerton rechts hilft, die Bandgeschwindigkeit zu verfolgen. Schalte den Referenzton aus, wenn du beide Kanäle für Daten nutzen willst.
 
 Gesprochene Einleitung Gesprochene Einleitung in dieser Sprache hinzufügen
 
@@ -67,13 +67,13 @@ Die Ansage nennt die Website zur Wiederherstellung: tapebytes.lucasciacca.com. S
 
 C60-Prototyp · Stereodaten
 
-Experimentell. Verwende ein Stereokabel und zeichne verlustfrei als WAV auf. Die Bitrate gilt pro Kanal.
+Dieser experimentelle Modus nutzt beide Kanäle. Nimm in Stereo auf und halte die Kanäle bei der Aufzeichnung getrennt. Die angegebene Datenrate gilt pro Kanal.
 
-Modulation
+Audioprofil
 
 Kapazität und Formatgrenzen
 
-Die Kapazität gilt pro Seite einschließlich Ansage, Header, Metadaten und Redundanz. Weitere Dateien benötigen zusätzliche Metadaten. Keine automatische Aufteilung auf Seiten. Die Erzeugung nutzt Browserspeicher; RIFF ist auf etwa 4 GiB begrenzt.
+Die Schätzung gilt für eine Seite. Dateinamen, Töne zum Einlesen, Kopien und eine optionale Ansage zählen mit. Erzeuge bei Standardprofilen eine WAV-Datei pro Seite. Das Erzeugen nutzt Browserspeicher. Eine WAV-Datei kann etwa 4 GiB groß werden.
 
 Deine Arbeitssitzung bleibt beim Navigieren in diesem Tab erhalten. Ein Neuladen löscht die ausgewählten Dateien und das erzeugte Audio.
 

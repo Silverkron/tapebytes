@@ -4,65 +4,69 @@ Source: https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/
 
 Come funziona il prototipo DQPSK stereo di TapeBytes per C60 — TapeBytes
 
-Scopri il prototipo C60 di TapeBytes: DQPSK stereo, toni pilota, riparazione Reed–Solomon e circa 4,28 MB di capacità calcolata.
+Scopri come funziona il prototipo C60 in DQPSK, perché stima circa 4,28 MB su una cassetta e come verificarlo sulla tua piastra.
 
 [Guide tecniche](https://tapebytes.lucasciacca.com/it/guide/)
 
 # Come funziona il prototipo DQPSK stereo di TapeBytes per C60
 
-Il prototipo C60 di TapeBytes invia dati a 4.800 o 6.000 bit/s per canale, variando la fase di più portanti in parallelo. A 6.000 bit/s il pianificatore indica circa 4,28 MB di archivio impacchettato sui due lati da 30 minuti. La capacità utilizzabile dipende dalla piastra, dal nastro e dal percorso di acquisizione.
+Il prototipo C60 è una modalità sperimentale di TapeBytes. Il pianificatore stima circa 4,28 MB sui due lati a 6.000 bit/s per canale. Qui vediamo come ottiene quella capacità e che cosa devi verificare sulla tua piastra.
 
 ## In questa guida
 
-- [Perché la modalità C60 è sperimentale](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-1)
-- [Come la fase differenziale trasporta dati su più toni](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-2)
-- [Come marcatori e piloti a 6 kHz allineano i pacchetti](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-3)
-- [Come controlli e parità affrontano le cadute di segnale](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-4)
-- [Come si impacchettano i file sui lati A e B](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-5)
-- [Quanto contiene una C60 nominale secondo il pianificatore](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-6)
-- [Una prova stereo ripetibile su cassetta](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-7)
+- [Che cosa provo con il prototipo C60?](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-1)
+- [Come può un tono trasportare dati senza cambiare frequenza?](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-2)
+- [Come trova il punto da cui iniziare a leggere?](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-3)
+- [Che cosa succede se un tratto del nastro è rovinato?](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-4)
+- [Che cosa contiene il WAV di ciascun lato?](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-5)
+- [Quanto entra davvero su una C60?](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-6)
+- [Come confronto le due velocità sulla mia piastra?](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/#section-7)
 
-## Perché la modalità C60 è sperimentale
+## Che cosa provo con il prototipo C60?
 
-Il prototipo è un formato di registrazione separato, disponibile in Codifica. Trasmette l’archivio su entrambe le tracce stereo, con un pilota di sincronismo dentro ognuna. Il codificatore genera un WAV per un lato oppure divide un archivio più grande fra due WAV. La modalità serve a confrontare sul nastro velocità e recuperabilità con i profili FSK standard.
+Nella modalità standard, TapeBytes sceglie in ogni intervallo quale tono riprodurre. Il prototipo usa diversi toni insieme, sia a sinistra sia a destra. Questo permette di trasmettere più dati nello stesso tempo.
 
-Le velocità più alte chiedono più qualità al percorso audio. Il ricevitore deve separare varie portanti trasmesse insieme e distinguerne i cambiamenti di fase. Una prova diretta in software verifica il collegamento fra modem, struttura dei frame, riparazione e controlli dei file. Il passaggio sulla piastra è una prova separata. Per misurare la differenza, confronta le due velocità sullo stesso nastro e con lo stesso percorso di acquisizione.
+Puoi verificare un WAV generato direttamente in Decodifica. Per capire se la tua attrezzatura conserva il segnale, serve anche una prova separata su nastro, con registrazione e acquisizione stereo.
 
-## Come la fase differenziale trasporta dati su più toni
+## Come può un tono trasportare dati senza cambiare frequenza?
 
-In DQPSK ogni portante rappresenta due bit come uno di quattro cambiamenti di fase rispetto al simbolo precedente sulla stessa frequenza. Le scelte corrispondono a 0°, +90°, −90° e 180°. Un simbolo iniziale fornisce la fase di partenza. Durante la trasmissione, il ricevitore confronta le fasi successive della stessa portante. Uno spostamento di fase comune a due simboli consecutivi incide meno sulla loro differenza.
+Un tono ripete la stessa oscillazione. La fase dice in quale punto dell’oscillazione ci troviamo. Immagina una lancetta che gira. Anticiparla di un quarto di giro cambia la sua posizione di 90 gradi, anche se continua a girare alla stessa velocità.
 
-TapeBytes trasmette 16 portanti dati a 4.800 bit/s per canale e 20 a 6.000 bit/s per canale. Un simbolo dura 320 campioni a 48 kHz, cioè 150 intervalli di simbolo al secondo. Alla velocità maggiore, 20 portanti × 2 bit × 150 intervalli al secondo fanno 6.000 bit/s su un canale, prima dell’overhead dei frame. Entrambe le tracce usano lo stesso schema in parallelo. I 48 kHz riguardano il campionamento delle forme d’onda. I bit/s riguardano invece quanti bit rappresentano le portanti.
+Nel prototipo, una coppia di bit sceglie uno di quattro cambiamenti da un intervallo al successivo. TapeBytes legge la differenza fra due fasi consecutive. Questa è la modulazione differenziale di fase a quattro stati, abbreviata DQPSK.
 
-Dei 320 campioni per intervallo, 256 sono la parte usata per l’analisi in frequenza e 64 formano un prefisso ciclico, una copia della coda messa all’inizio. Il prefisso lascia un margine per piccoli errori nell’inizio della finestra di analisi e per una propagazione limitata del segnale nel tempo. Quando cambia la velocità del nastro, restano importanti sia l’aggancio iniziale sia il pilota.
+Alla velocità più alta lavorano 20 toni dati per canale. Ognuno porta due bit per intervallo, a 150 intervalli al secondo. Il conto dà 20 × 2 × 150 = 6.000 bit al secondo per canale prima degli altri segnali necessari alla lettura.
 
-## Come marcatori e piloti a 6 kHz allineano i pacchetti
+![Due curve dello stesso tono mostrano un picco che nella seconda curva arriva un quarto di ciclo prima.](https://tapebytes.lucasciacca.com/guide-figures/phase-shift-it.webp)
 
-All’inizio di ogni pacchetto, due impulsi del pilota separati da una pausa formano un marcatore di acquisizione. Il ricevitore cerca entrambi gli impulsi, stima i tempi e comincia a leggere le finestre dei simboli successivi. La prima ricerca del formato copre fino ai primi 60 secondi della cattura. Se c’è un lungo tratto vuoto iniziale, ritaglialo su una copia del WAV acquisito, in modo che l’inizio della registrazione ricada nella finestra di ricerca.
+Confronta i due punti colorati. Un anticipo di 90° sposta il picco di un quarto di ciclo. Il numero di oscillazioni nello stesso tempo rimane uguale.
 
-Un pilota a 6 kHz accompagna le portanti dati su ciascun canale. La sua fase aiuta a correggere piccoli scarti di posizione durante la lettura del pacchetto. Ogni canale ha i propri marcatori e il proprio pilota, così il decoder elabora le tracce separatamente. La modalità FSK con riferimento, invece, riserva il canale destro al pilota a 3 kHz. Per il prototipo mantieni separati sinistra e destra anche durante la cattura.
+## Come trova il punto da cui iniziare a leggere?
 
-La saturazione può deformare il segnale composto perché più portanti si possono sommare fino a produrre un picco elevato. La perdita delle frequenze alte o un’interruzione del pilota possono impedire al ricevitore di mantenere l’allineamento. Questi effetti dipendono da piastra, nastro e acquisizione. Il pilota offre informazioni di timing finché la registrazione lo conserva.
+Ogni pacchetto, cioè un tratto di segnale che trasporta un blocco, comincia con due brevi impulsi separati da una pausa. Questi marcatori aiutano TapeBytes a trovare l’inizio dei dati.
 
-## Come controlli e parità affrontano le cadute di segnale
+Durante il pacchetto, un tono pilota a 6.000 Hz aiuta a seguire piccoli cambiamenti nella velocità. Ciascun canale ha il proprio pilota insieme ai propri dati. Mantieni separati sinistra e destra e controlla che i picchi non vengano appiattiti dal livello di registrazione.
 
-Un frame dati o di riparazione ha un’area di blocco da 1.024 byte e un’intestazione da 32 byte. L’intestazione indica lato, gruppo e posizione. Il decoder controlla separatamente intestazione e contenuto. Se il contenuto fallisce il CRC ma l’intestazione è valida, sa dove si trova il blocco mancante e può trattarlo come una cancellazione.
+![Picchi all’inizio di un pacchetto generato. Due gruppi di impulsi sono separati da una pausa, poi iniziano insieme dati e pilota.](https://tapebytes.lucasciacca.com/guide-figures/packet-start-it.webp)
 
-Il prototipo aggiunge otto blocchi di riparazione Reed–Solomon a ogni gruppo di massimo 64 blocchi dati. In un gruppo pieno, 64 blocchi validi su 72 possono fornire le informazioni per ricostruire i dati mancanti. Il codificatore alterna i blocchi di massimo quattro gruppi per distribuire i danni di un breve tratto di nastro. Se la caduta è più lunga, può superare il budget di uno o più gruppi. Perdere un intero canale stereo in genere elimina più blocchi di quanti la parità possa sostituire.
+I due impulsi indicano dove cercare l’inizio dei dati. I picchi azzurri mostrano l’inizio del pacchetto, quando il pilota accompagna i toni dei dati.
 
-Dopo la riparazione, il decoder verifica di nuovo i byte del lato. Quando sono disponibili tutti i lati, verifica la corrispondenza di identificatori, posizioni e lunghezze, controlla il digest dell’archivio ricomposto e verifica ogni file estratto. Sono controlli dello stesso percorso di recupero che rende disponibili i file.
+## Che cosa succede se un tratto del nastro è rovinato?
 
-## Come si impacchettano i file sui lati A e B
+Il prototipo aggiunge otto blocchi di riparazione per ogni gruppo di massimo 64 blocchi dati. Sono informazioni calcolate a partire dal contenuto del gruppo con un metodo chiamato Reed–Solomon.
 
-In preparazione, TapeBytes confronta i byte originali di ciascun file con gzip e Brotli quando il browser supporta queste operazioni. Usa la rappresentazione che occupa meno spazio nell’archivio. I file molto ripetitivi possono ridursi di parecchio. Un’immagine o un archivio già compresso possono rimanere invariati. La dimensione impacchettata mostrata include il manifesto dei file ed è il valore usato per pianificare i lati.
+In un gruppo pieno, 64 blocchi validi su 72 possono bastare a ricostruire quelli mancanti. Una lunga interruzione, o un intero canale perso, può superare il margine di riparazione. I file si possono scaricare solo quando i controlli finali riescono.
 
-Se l’archivio impacchettato rientra in un lato, Codifica offre il lato A. Per un archivio più grande che rientra nella capacità complessiva, divide i dati fra lato A e lato B. Ogni lato porta il digest dell’archivio, il proprio identificatore e la propria posizione. Puoi importare i due lati in qualsiasi ordine. Il primo lato verificato resta nella sessione corrente mentre TapeBytes aspetta l’altro. Conserva entrambe le catture e importa i lati nella stessa sessione. Per leggere un file impacchettato con Brotli serve un browser in grado di decomprimerlo.
+## Che cosa contiene il WAV di ciascun lato?
 
-## Quanto contiene una C60 nominale secondo il pianificatore
+TapeBytes prepara i file insieme in un archivio, cioè un pacchetto che contiene i dati e i dettagli per ricostruirli. Se il browser lo permette, prova gzip e Brotli, due metodi di compressione senza perdita, e usa una versione compressa solo se occupa meno spazio.
 
-Una C60 offre 1.800 secondi nominali per lato. A 6.000 bit/s per canale, la modulazione potrebbe rappresentare 5,4 milioni di byte sui due lati se ogni simbolo portasse solo dati utili. Il pianificatore tiene conto di marcatori, intestazioni dei frame, allineamento, riparazioni e spazio per l’intestazione di ogni lato. Rimangono 2.140.120 byte di archivio impacchettato per lato, cioè 4.280.240 sui due lati. Il manifesto dei file occupa parte di questo budget.
+Se l’archivio entra in un lato, scarichi il WAV del lato A. Se richiede entrambi, scarichi due WAV e registri ciascuno sul proprio lato. In Decodifica puoi aprire le due catture in qualsiasi ordine.
 
-Come verifica, un archivio impacchettato da quattro milioni di byte viene diviso in due porzioni da due milioni a 6.000 bit/s. Il WAV di ogni lato dura circa 1.682,61 secondi, ovvero 28 minuti e 2,61 secondi, con intestazioni e riparazioni incluse. A 4.800 bit/s il budget complessivo è più basso e quel pacchetto supera lo spazio disponibile. Qui i byte sono espressi in base decimale e i tempi sono nominali. Dimensione dell’archivio, durata utilizzabile e qualità della registrazione sul nastro sono vincoli distinti.
+## Quanto entra davvero su una C60?
+
+Su una C60 nominale ci sono 30 minuti per lato. Usando entrambi i canali a 6.000 bit/s, il pianificatore stima circa 2,14 MB impacchettati per lato, pari a circa 4,28 MB sui due lati. La stima tiene conto del tempo usato per segnali di allineamento e riparazione.
+
+Il grafico confronta le due velocità disponibili per lo stesso lato. I file originali possono avere una dimensione diversa dall’archivio, perché alcuni si comprimono e ogni file richiede informazioni per ricostruirlo.
 
 | Velocità per canale | Byte impacchettati per lato C60 | Byte impacchettati sui due lati |
 | --- | --- | --- |
@@ -71,15 +75,13 @@ Come verifica, un archivio impacchettato da quattro milioni di byte viene diviso
 
 ![Due barre mostrano il budget di archivio impacchettato per lato C60. Il profilo da 4.800 bit/s offre circa 1,743 MB, quello da 6.000 bit/s circa 2,140 MB.](https://tapebytes.lucasciacca.com/guide-figures/dqpsk-it.webp)
 
-Il pianificatore stima 1.742.808 o 2.140.120 byte per lato da 30 minuti dopo aver sottratto l’intestazione di volume da 40 byte. Il calcolo riguarda il WAV generato. La resa fisica va verificata sulla piastra.
+Confronta la quantità di dati impacchettati che il software stima su uno stesso lato di 30 minuti alle due velocità. Il grafico usa un MB pari a un milione di byte.
 
-## Una prova stereo ripetibile su cassetta
+## Come confronto le due velocità sulla mia piastra?
 
-In Codifica apri Prototipo C60 · dati stereo. Scegli Prepara il file di prova da 2 MB per generare il campione deterministico, oppure prepara un file piccolo che puoi scartare. Imposta durata della cassetta e velocità e annota dimensione originale, dimensione impacchettata e durata prevista. Genera i WAV dei lati previsti e decodificali direttamente come prima prova del percorso software.
+In Codifica apri il prototipo C60 e inizia con un file piccolo. Genera un WAV, controllalo in Decodifica, poi registralo sul nastro. Acquisisci l’audio riprodotto mantenendo separati i canali e apri il WAV catturato in Decodifica.
 
-Registra ogni WAV sul lato corrispondente con un collegamento stereo via cavo. Verifica prima i livelli su un campione breve e mantieni le tracce separate. Acquisisci la riproduzione in WAV PCM stereo non elaborato. Per l’importazione diretta, usa 48 kHz e 16 bit, come nei WAV del prototipo. Poi apri la cattura in Decodifica, nella scheda Da file, e importa il lato rimanente se richiesto. Confronta il file estratto con l’originale, byte per byte o controllandone il digest SHA-256 calcolato a parte.
-
-Annota piastra, nastro, instradamento di ingresso e uscita, velocità, durata dei lati, blocchi riparati ed esito della verifica finale. Se il primo tentativo fallisce, riprova con la velocità più bassa, cambiando una sola impostazione alla volta. Nel repository ci sono test software che eliminano deliberatamente alcuni frame e simulano variazioni di velocità. Le tue acquisizioni dal nastro mostrano quanto regge la tua configurazione.
+Ripeti la prova a 4.800 e a 6.000 bit/s usando gli stessi collegamenti e livelli. Confronta durata e file recuperati. Il calcolo della capacità descrive quanto può entrare nel WAV generato, mentre la prova mostra che cosa puoi recuperare dal tuo nastro.
 
 ## Fonti
 
@@ -92,9 +94,9 @@ Annota piastra, nastro, instradamento di ingresso e uscita, velocità, durata de
 
 - [Quanti dati contiene una musicassetta C60 o C90?](https://tapebytes.lucasciacca.com/it/guide/capacita-musicassetta-c60-c90/)
 - [Come funzionano FSK e 4-FSK nell’audio per musicassetta](https://tapebytes.lucasciacca.com/it/guide/modulazione-fsk-4fsk-audio/)
-- [Wow e flutter su musicassetta: come recuperare il clock dei dati](https://tapebytes.lucasciacca.com/it/guide/wow-flutter-recupero-timing/)
+- [Perché la velocità del nastro conta per il recupero dei dati](https://tapebytes.lucasciacca.com/it/guide/wow-flutter-recupero-timing/)
 - [Stereo dati, riferimento a 3 kHz o mono: i canali della musicassetta](https://tapebytes.lucasciacca.com/it/guide/canali-stereo-riferimento-mono/)
-- [Dati su musicassetta: copie, CRC32, SHA-256 e Reed–Solomon](https://tapebytes.lucasciacca.com/it/guide/copie-crc-reed-solomon/)
+- [Come TapeBytes recupera e verifica i dati su musicassetta](https://tapebytes.lucasciacca.com/it/guide/copie-crc-reed-solomon/)
 - [Formato WAV e PCM: dai campioni digitali all’audio per cassetta](https://tapebytes.lucasciacca.com/it/guide/formato-wav-pcm/)
 
 [Stima la capacità in Codifica](https://tapebytes.lucasciacca.com/it/encode/)

@@ -12,7 +12,7 @@ CASSETTE DATA STORAGE / IN YOUR BROWSER
 
 Digital files on cassette tape.
 
-Encode small files as audio, record them on a music cassette and recover them with integrity checks. Explore analog data storage, directly in your browser.
+Turn a small file into audio, record it on a cassette and play the tape back to recover it. You can try the whole process in your browser without a deck.
 
 [▸ Encode files](https://tapebytes.lucasciacca.com/encode/) [↗ Recover files](https://tapebytes.lucasciacca.com/decode/)
 
@@ -28,10 +28,10 @@ DECORATIVE PREVIEW · NOT A LIVE SIGNAL
 
 From files to tape, and back 01 — 03
 
-[01 / Encode Encode Prepare files and generate a real FSK audio signal with a spoken introduction. Open tool ↗](https://tapebytes.lucasciacca.com/encode/) [02 / Studio Studio Record the signal onto your cassette. Open tool ↗](https://tapebytes.lucasciacca.com/studio/) [03 / Decode Decode Load a WAV or capture audio. Download files only after their integrity is verified. Open tool ↗](https://tapebytes.lucasciacca.com/decode/)
+[01 / Encode Encode Choose your files and generate a WAV to record. You can include a short spoken introduction. Open tool ↗](https://tapebytes.lucasciacca.com/encode/) [02 / Studio Studio Record the signal onto your cassette. Open tool ↗](https://tapebytes.lucasciacca.com/studio/) [03 / Decode Decode Open a WAV or capture audio from the deck. Download the recovered files once TapeBytes has checked them. Open tool ↗](https://tapebytes.lucasciacca.com/decode/)
 
 ## How to store data on cassette tapes
 
-Try a WAV round trip in your browser, then find the recording steps, tape capacity estimates and recovery options for your deck.
+Start with a sample WAV. Then learn how to record it on tape, estimate how much room you need and check what you recover.
 
 [Read the cassette recording guide](https://tapebytes.lucasciacca.com/guide/)

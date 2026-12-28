@@ -606,7 +606,7 @@ html[data-page=studio] main .studio-record #studio-record-hint{flex:1 1 155px;ma
 .guide-library{margin-block:var(--space-section)}
 .guide-library>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:16px;padding:0;list-style:none}
 .guide-library li{padding:var(--panel-padding)}
-.guide-library a{font:650 16px/1.45 var(--font-ui)}
+.guide-library a{display:block;font:650 16px/1.45 var(--font-ui)}
 .guide-library p{margin:8px 0 0;color:var(--muted)}
 .guide-heading{max-width:76ch;margin-block-end:var(--space-section)}
 .guide-heading .text-link{display:inline-block;margin-block-end:16px}

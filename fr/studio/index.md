@@ -10,7 +10,7 @@ Ouvrez un WAV existant ou utilisez celui généré dans Encodage. Choisissez la 
 
 # Studio d’enregistrement.
 
-TapeBytes lit le signal. Appuyez sur REC sur votre platine cassette pour l’enregistrer.
+Ouvrez un WAV ou utilisez celui que vous venez de générer. Réglez le niveau, appuyez sur REC sur la platine et lancez la lecture ici.
 
 SORTIE DU SIGNAL
 
@@ -32,7 +32,7 @@ Forme d’onde et position de lecture
 
 Spectre de sortie en direct
 
-Les indicateurs affichent la sortie numérique réelle. Vérifiez le niveau d’enregistrement sur le vumètre de votre platine.
+Ces indicateurs suivent la sortie du navigateur. Vérifiez le niveau d’enregistrement sur la platine.
 
 01
 
@@ -68,14 +68,14 @@ Vérifier les branchements
 
 - Reliez la sortie de l’ordinateur à l’entrée LINE IN de la platine.
 - Choisissez une sortie et lancez le signal d’étalonnage.
-- Réglez le niveau de la platine sous le seuil de saturation ; désactivez Dolby et la réduction de bruit.
+- Réglez le niveau pour que l’indicateur de la platine reste hors du rouge. Désactivez Dolby et les autres systèmes de réduction du bruit.
 - Appuyez sur REC sur la platine, puis lancez le compte à rebours.
 
 Gardez les canaux gauche et droit séparés. Alignez les fréquences d’échantillonnage d’entrée et de sortie et évitez de mélanger l’écoute directe à la lecture. Avec la Fast Track Pro, réglez Mix sur PB pendant l’enregistrement.
 
 ## Après l’enregistrement
 
-Rembobinez et capturez les deux canaux dans Décodage. Conservez les originaux jusqu’à la vérification des fichiers.
+Rembobinez la cassette et capturez le son dans Décodage. Si l’enregistrement est stéréo, capturez les deux canaux. Gardez les originaux jusqu’à la vérification.
 
 [Vérifier l’enregistrement dans Décoder →](https://tapebytes.lucasciacca.com/fr/decode/)
 

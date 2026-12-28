@@ -10,7 +10,7 @@ Convertissez des fichiers et dossiers en audio pour cassette. Estimez la capacit
 
 # Encoder des fichiers pour cassette.
 
-Vos fichiers sont traités dans ce navigateur. Ils ne sont jamais envoyés en ligne.
+Choisissez vos fichiers, vérifiez la durée de bande nécessaire et générez le WAV à enregistrer. Vos fichiers restent sur votre appareil.
 
 01 Encoder 02 Studio 03 Décoder
 
@@ -33,15 +33,15 @@ Fichiers sélectionnés 0
 
 ## Configurer la cassette
 
-Durée de la cassette
+Durée de la face
 
-Modulation
+Profil audio
 
 Redondance
 
 Choisir la vitesse et la redondance
 
-Les débits élevés nécessitent un signal plus propre. Chaque bloc de 1 Kio dispose de synchronisation et de CRC. Avec 2, 3 ou 5 copies, les blocs valides sont récupérés ; en données stéréo les copies changent de canal. En-têtes, alignement et copies sont inclus dans l’estimation.
+Le profil détermine les sons qui transportent vos fichiers et leur durée. Pour essayer votre platine, commencez par un profil lent. Les copies prennent plus de bande et donnent une autre chance de lire une partie endommagée.
 
 Canaux audio Stéréo
 
@@ -51,11 +51,11 @@ Signal de référence Stéréo · données à gauche, référence à droite
 
 Branchements et fonctionnement
 
-Activé par défaut. Données à gauche, référence continue de 3 kHz à droite pour corriger la vitesse. Enregistrez les canaux séparément. Capacité inchangée ; WAV deux fois plus volumineux.
+Les données passent à gauche. Un son continu à 3 000 Hz à droite aide à suivre la vitesse de la bande. Enregistrez les deux canaux séparément. À durée égale, un WAV stéréo occupe deux fois plus de place qu’en mono.
 
-Entrée mono : connectez un canal isolé, jamais la somme G + D. Les données stéréo ×1 nécessitent les deux canaux ; avec ×2 chaque canal complet contient tous les blocs. La correction par référence nécessite la stéréo. Le canal gauche peut être lu sans correction. Le nouveau mode de données stéréo doit encore être testé sur la platine.
+En Mono, utilisez une seule piste isolée. Avec une copie des données en stéréo, gardez les deux pistes. Avec deux copies, une piste complète peut suffire si tous ses blocs sont lisibles. Conservez les deux canaux pour utiliser le son de référence.
 
-Référence activée : données à gauche, référence à 3 kHz à droite. Désactivez-la pour utiliser les deux canaux pour les données. Avec deux copies, les blocs changent de canal à des moments différents ; la capacité est proche de celle d’un canal de données.
+Les données passent à gauche. Le son continu à droite aide à suivre la vitesse de la bande. Pour transmettre les données sur les deux canaux, désactivez le son de référence.
 
 Introduction vocale Inclure une introduction parlée dans cette langue
 
@@ -67,13 +67,13 @@ L’introduction indique le site de récupération : tapebytes.lucasciacca.com. 
 
 Prototype C60 · données stéréo
 
-Expérimental. Utilisez un câble stéréo et une capture WAV sans perte. Le débit est indiqué par canal.
+Ce mode expérimental utilise les deux canaux. Enregistrez et capturez en stéréo en gardant les canaux séparés. Le débit indiqué vaut pour chaque canal.
 
-Modulation
+Profil audio
 
 Capacité et limites du format
 
-La capacité par face inclut voix, en-têtes, métadonnées et redondance. Ajouter des fichiers modifie les métadonnées. Aucune répartition automatique entre faces. La génération utilise la mémoire du navigateur ; RIFF est limité à environ 4 GiB.
+L’estimation couvre une face et inclut les noms, les sons nécessaires à la lecture, les copies et l’introduction parlée éventuelle. Avec les profils standard, préparez un WAV par face. La génération utilise la mémoire du navigateur et chaque WAV peut atteindre environ 4 Gio.
 
 Votre session de travail reste dans cet onglet pendant la navigation. Recharger la page efface les fichiers sélectionnés et l’audio généré.
 

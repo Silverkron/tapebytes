@@ -10,7 +10,7 @@ Convert files and folders to cassette audio. Estimate tape capacity and generate
 
 # Encode files for cassette tape.
 
-Your files are processed in this browser. They are never uploaded.
+Choose your files, check how much tape you need and generate a WAV to record. Your files stay on your device.
 
 01 Encode 02 Studio 03 Decode
 
@@ -33,15 +33,15 @@ Selected files 0
 
 ## Set up the tape
 
-Cassette length
+Side length
 
-Modulation
+Audio profile
 
 Redundancy
 
 Choosing speed and redundancy
 
-Higher rates require a cleaner signal. Each 1 KiB block has synchronization and CRC. With 2, 3 or 5 copies, Decode uses valid copies; in stereo-data mode copies cross channels. Headers, padding and all copies are included in the estimate.
+The profile determines which tones carry your files and how long they take to send. Start with a slower profile when testing a deck. Extra copies use more tape and give you another chance to read a damaged piece.
 
 Audio channels Stereo
 
@@ -51,11 +51,11 @@ Reference tone Stereo · data on the left, reference on the right
 
 Connections and operation
 
-Enabled by default. Left carries data; right carries a continuous 3 kHz reference to correct tape speed variations. Record both channels separately. File capacity is unchanged; the WAV is twice as large.
+The left channel carries the data. A steady 3,000 Hz tone on the right helps track tape speed. Record the channels separately. For the same duration, a stereo WAV takes twice the disk space of mono.
 
-Mono input: connect one isolated channel, never a sum of L + R. Stereo data with ×1 needs both channels; with ×2, either complete channel contains all blocks. Reference correction requires stereo. Without it, the left data channel can be read with correction disabled. Hardware validation is still required for the new stereo-data mode.
+For Mono, use one isolated track. In Stereo data with one copy, keep both tracks. With two copies, one complete track can be enough if you can read all its blocks. Keep both channels when using a reference tone.
 
-Reference enabled: data on the left, 3 kHz reference on the right. Disable it to store data on both channels. With two copies, blocks cross channels at different times; capacity is similar to one data channel.
+Data goes on the left. The steady tone on the right helps track tape speed. To use both channels for data, turn off Reference tone.
 
 Spoken introduction Include a spoken introduction in this language
 
@@ -67,13 +67,13 @@ The introduction identifies the recovery website: tapebytes.lucasciacca.com. Inc
 
 C60 prototype · stereo data
 
-Experimental. Use a stereo cable and lossless WAV capture. Speed is per channel.
+This experimental mode uses both channels. Record and capture in stereo with the channels kept separate. The stated rate is for each channel.
 
-Modulation
+Audio profile
 
 Capacity and format limits
 
-Capacity is per side and includes the introduction, headers, metadata and redundancy. Adding files changes metadata overhead. No automatic splitting across sides. WAV generation uses browser memory; the RIFF format is limited to about 4 GiB.
+The estimate covers one side and includes file names, tones needed for reading, copies and any spoken opening. With standard profiles, prepare one WAV per side. Generation uses browser memory and a WAV can be up to about 4 GiB.
 
 Your working session stays in this tab as you navigate. Reloading clears selected files and generated audio.
 

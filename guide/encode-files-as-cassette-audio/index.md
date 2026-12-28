@@ -2,79 +2,77 @@
 
 Source: https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/
 
-How to encode digital files as cassette audio — TapeBytes
+How TapeBytes turns a file into audio for cassette — TapeBytes
 
-Follow a file through TapeBytes from bytes and metadata to FSK tones and a recordable WAV, then verify the result with a small reproducible example.
+Follow a small text file as TapeBytes turns it into a WAV for cassette. Learn what the tones carry and try recovering the original file.
 
 [Technical guides](https://tapebytes.lucasciacca.com/guide/)
 
-# How to encode digital files as cassette audio
+# How TapeBytes turns a file into audio for cassette
 
-TapeBytes packages file bytes into an archive, divides the archive into numbered blocks and maps the bits to audio tones. It writes the resulting samples to a WAV you can play into a cassette deck. A compatible decoder reads the tones and reconstructs the original file.
+You start with a text file and get a WAV that sounds like a series of beeps. Play that audio into a cassette deck and the tape can carry the information needed to recover the file. This guide follows the same small example all the way through, so you can also try it without a cassette deck.
 
 ## On this page
 
-- [From selected files to an archive](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-1)
-- [How the archive becomes numbered blocks](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-2)
-- [How bytes become audio tones](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-3)
-- [Where the encoder places the copies](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-4)
-- [From the generated signal to a recordable WAV](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-5)
-- [Reproduce the example with the downloadable WAV](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-6)
+- [What happens to the original file?](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-1)
+- [Why split the archive into numbered blocks?](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-2)
+- [How does a 0 or a 1 become a sound?](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-3)
+- [What changes with more than one copy?](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-4)
+- [Why does a 15-byte file produce four seconds of WAV?](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-5)
+- [How can I check that the file comes back?](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/#section-6)
 
 ## Check the example
 
 [Download the original text](https://tapebytes.lucasciacca.com/examples/tapebytes-demo.txt)
 [Download the sample WAV](https://tapebytes.lucasciacca.com/examples/tapebytes-demo.wav)
 
-## From selected files to an archive
+## What happens to the original file?
 
-The input can be text, an image or another file type. The encoder reads the file as a sequence of bytes. It builds a manifest with the file name or relative path, type, byte count and SHA-256 digest. The archive starts with a four-byte field containing the length of the UTF-8 manifest, followed by that manifest and the original file bytes in the same order as the entries.
+The example starts with tapebytes-demo.txt. It contains the words “TapeBytes demo” followed by a line break. The file is 15 bytes long. A byte is a unit of digital data made up of eight bits, and each bit is either a 0 or a 1. In this example, each character, including the space and the line break, takes one byte.
 
-The manifest tells the decoder where each file begins and how long it is. A saved path also lets it keep track of files that share a name in different folders. SHA-256 gives the decoder a value to compare with the hash of the recovered bytes. Someone who can rewrite a complete archive can also replace that value. Keep the original file or a separately trusted hash if you need an independent comparison.
+TapeBytes needs to carry both the contents and the name so it can give you back the same file. It puts the original bytes and details such as the file name and length into one package called an archive. The example archive takes 156 bytes, of which 15 are the original text.
 
-In the standard FSK workflow, TapeBytes writes those bytes directly into the archive. A file that is already compressed, such as a ZIP or JPEG, is carried in its existing representation. Generating a WAV does not decompress it. The separate experimental DQPSK workflow can choose a lossless compressed representation for individual files before transmission.
+## Why split the archive into numbered blocks?
 
-## How the archive becomes numbered blocks
+If a worn spot on the tape makes a short stretch of audio unreadable, it helps to know exactly which part went missing. TapeBytes sends the archive in numbered chunks called blocks. A block can carry up to 1,024 bytes from the archive, so this example fits into one block.
 
-The FSK transport divides a single archive into blocks of up to 1,024 bytes. Each block carries a 40-byte header with information such as the modulation profile, archive length, block index and copy number. Checksums cover the header and the block payload. The archive also has a CRC, so the decoder can check the result after assembling the set of blocks.
+A short, recognizable pattern marks the start of each block. Next comes the header, a small set of instructions that says which block it is and how to read it. TapeBytes also sends a check value called CRC32. When reading the block back, it calculates the value from the recovered data and rejects the block if the values differ.
 
-Ahead of each header is a 50 ms gap and a 32-symbol alternating preamble. The preamble and header are sent at 300 bits per second. Together with the gap, they take about 1.223 seconds per block even when the data that follows uses a faster profile. A short final block still needs a complete header. These costs explain why doubling the payload bit rate does not halve every recording.
+![Scaled bar for a full block. The opening takes 1.223 seconds and the 1,024 data bytes take 3.413 seconds.](https://tapebytes.lucasciacca.com/guide-figures/block-anatomy-en.webp)
 
-A damaged spot can affect only some blocks. Later copies have their own headers and describe the same archive, so a valid copy can fill a missing position. A complete block set can also be assembled from different copies on different channels.
+The purple segment comes before the data. A shorter block still needs it. Here the blue segment shows a full block at 2,400 bit/s.
 
-## How bytes become audio tones
+## How does a 0 or a 1 become a sound?
 
-With binary FSK, each transmitted symbol carries one bit. In TapeBytes the two tones are 1,200 and 2,400 Hz for bits 0 and 1. The FSK 1,200 profile sends 1,200 symbols per second. At 48 kHz one symbol lasts 40 samples, so each byte takes eight symbols and 320 samples.
+TapeBytes plays a lower tone for 0 and a higher tone for 1. In the example, those tones have frequencies of 1,200 and 2,400 hertz (Hz). For the sequence 0, 1, 0, you would hear a low tone, a high tone and a low tone in that order. On playback TapeBytes measures the tones in short, consecutive intervals to read the bits back.
 
-The 4-FSK 2,400 profile uses 1,200, 2,400, 3,600 and 4,800 Hz for the pairs 00, 01, 10 and 11. It still sends 1,200 symbols per second, but each symbol carries two bits. A byte therefore takes four symbols and 160 samples. For example, hexadecimal A6 is binary 10100110, so this profile emits the pairs 10, 10, 01 and 10 in order.
+This way of carrying data by changing the tone frequency is called frequency-shift keying (FSK). The example sends 1,200 bits per second during the data portion. The two numbers in hertz describe the pitches of the tones. The number in bits per second describes how quickly TapeBytes sends the data.
 
-The tones have frequencies measured in hertz, while the symbols are counted per second and the payload rate is counted in bits per second. The encoder creates sample values for each tone and places them consecutively in the chosen channel. The higher tone frequencies also have to survive the frequency response of your deck and tape.
+![Three equal intervals for bits 0, 1, 0. Each outer interval contains one cycle and the middle interval contains two.](https://tapebytes.lucasciacca.com/guide-figures/binary-tones-en.webp)
 
-![Flowchart from the 15-byte fixture through a 156-byte archive and one CRC-protected block to FSK and a 4.013-second mono WAV.](https://tapebytes.lucasciacca.com/guide-figures/encode-audio-en.webp)
+Read from left to right. The middle tone completes two cycles in the same time that the lower tone completes one.
 
-The downloadable example uses one block at 1,200 bit/s. The 1,200 and 2,400 Hz labels are the two tone frequencies. PCM records the generated waveform at 48 kHz.
+## What changes with more than one copy?
 
-## Where the encoder places the copies
+The example uses a single audio channel (Mono) and sends each block once. If you ask TapeBytes to send two copies and a worn spot damages one, the app can use the other copy of the same block if it passes the check. Recording a second copy takes more time.
 
-Mono puts the archive on one data channel. Stereo with the reference enabled places the data on the left and a continuous 3 kHz timing tone on the right. Stereo data uses both channels for different data blocks. That last mode can put two blocks on tape at once, provided your playback and recording connections really keep left and right separate.
+A stereo connection carries two separate audio channels, left and right. In Stereo data mode, TapeBytes can send different blocks on the two channels at the same time. To use that mode, the connection and the deck need to keep both channels separate.
 
-When stereo data uses two copies, their usual paired layout moves each block to the opposite channel at a different time. TapeBytes can also cross the last three blocks when that schedule is shorter. The change is signaled by format TVBLK005. TVBLK004 describes the original paired layout. The decoder uses the reported format to interpret the slot positions, including when it searches for an unreadable header.
+## Why does a 15-byte file produce four seconds of WAV?
 
-The copy count is a choice about available recovery opportunities. Additional copies take more recording time. The capacity estimate uses the selected profile, channel mode, copies, file metadata, block overhead and any enabled spoken introduction.
+A WAV file tells an audio player how to play a sound. TapeBytes creates the sound from the tones and saves the signal level at regular intervals. Each of those values is an audio sample. In this WAV, each second contains 48,000 samples (48 kHz), and TapeBytes uses 16 bits to store each value. That way of representing sound is called pulse-code modulation (PCM).
 
-## From the generated signal to a recordable WAV
+The WAV stores samples for the whole signal, including the opening timing tone, the block header and the data tones. That is why the 15-byte file produces about four seconds of audio. To record it, play the WAV into the cassette deck’s line input and let it run to the end.
 
-TapeBytes writes the signal as 16-bit PCM at 48,000 samples per second per channel. A WAV header describes the sample representation and number of channels. The bytes of the original document or image are carried by the sequence of tones inside that audio. Playing it feeds an ordinary audio signal to a deck through its line input.
+![Six steps with arrows from the 15-byte text file through the 156-byte archive and one block to two tones, audio samples and a four-second mono WAV.](https://tapebytes.lucasciacca.com/guide-figures/encode-audio-en.webp)
 
-The spoken introduction is optional. It can identify a recording when you listen back, but it takes time on the same side of the cassette. The standard FSK waveform also has an opening timing tone, separate from the optional continuous right-channel reference. Leave room for the cassette leader and record the full WAV so that the last blocks are present.
+Follow the arrows from the original text to the WAV. The 15 and 156 bytes describe the file and the archive. The last box shows the duration of the resulting audio.
 
-## Reproduce the example with the downloadable WAV
+## How can I check that the file comes back?
 
-The sample file tapebytes-demo.txt contains the fourteen ASCII characters TapeBytes demo followed by one line feed, hexadecimal 0A. The original is 15 bytes. With Mono, FSK 1,200, one copy, and no spoken introduction, the bundled example encodes a 156-byte archive in a single data block. Its WAV contains 192,640 sample frames and lasts about 4.013 seconds.
+Select “Download the sample WAV” at the top of this page. In Decode, set the audio mode to Mono, open the From file tab and select that WAV. TapeBytes reads the tones, rebuilds the archive and checks the recovered file before offering it for download.
 
-The WAV is 385,324 bytes. Most of it represents time on the audio line, including the opening timing signal, synchronization and payload tones. The recovered 15 bytes have SHA-256 b7879a4bab18d3ad683ad0d185d1084d7b46549200f2a313dd2e6e713176f4fb. Compare the digest before and after the round trip, as well as opening the extracted file.
-
-First import the example WAV in Decode with Mono selected, or generate it from the supplied text file and use Verify the generated WAV. Then record it onto a cassette and decode a separate capture from the deck. A successful result on the generated WAV checks the encoder and decoder together. The second test measures what your physical recording path preserves.
+Check that the result is named tapebytes-demo.txt and contains “TapeBytes demo” followed by a line break. The sample text file at the top of the guide is the original. This test checks the generated audio. To test a cassette deck, record the WAV, capture the audio as it plays back from tape and run the same check on that capture.
 
 ## Sources
 

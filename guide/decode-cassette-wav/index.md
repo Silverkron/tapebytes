@@ -4,77 +4,71 @@ Source: https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/
 
 How to decode a cassette WAV back into digital files — TapeBytes
 
-See how TapeBytes finds headers, demodulates FSK, recovers missing blocks and verifies a file. Learn how to interpret an incomplete cassette decode.
+Try recovering a file from a WAV. See what TapeBytes looks for in the audio and what it means when one block is missing.
 
 [Technical guides](https://tapebytes.lucasciacca.com/guide/)
 
 # How to decode a cassette WAV back into digital files
 
-TapeBytes reads a cassette recording as audio samples, locates blocks and identifies the tones that represent data. It accepts a block after checking its CRC. When all the blocks are present, it checks the assembled archive and verifies the SHA-256 hash of each file before offering it for download.
+You have a WAV that sounds like a series of beeps. Follow TapeBytes as it turns that sound back into a file, and learn what to check when recovery stops short.
 
 ## On this page
 
-- [Start with an intact capture and the right channels](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-1)
-- [Find the block boundaries and read the header](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-2)
-- [Read the tones at the right moment](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-3)
-- [Merge valid block copies without counting duplicates](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-4)
-- [Assemble the archive and check each file](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-5)
-- [Try a clean decode, then diagnose a missing block](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-6)
+- [Which WAV should I open?](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-1)
+- [How does TapeBytes find the start of the data?](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-2)
+- [How do the tones become bytes again?](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-3)
+- [What does 115 out of 116 blocks mean?](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-4)
+- [When can I download the recovered file?](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-5)
+- [What can I check if recovery stops short?](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/#section-6)
 
 ## Check the example
 
 [Download the original text](https://tapebytes.lucasciacca.com/examples/tapebytes-demo.txt)
 [Download the sample WAV](https://tapebytes.lucasciacca.com/examples/tapebytes-demo.wav)
 
-## Start with an intact capture and the right channels
+## Which WAV should I open?
 
-The main FSK decoding path uses one or two PCM channels at 48 kHz. You can import the WAV you originally generated or a WAV captured from a cassette deck’s line output. When the source is a tape, the digitized audio can differ substantially from the generated samples. Background noise, level changes and small speed variations can be present even when the file is eventually recovered byte for byte.
+For a first test, download the sample WAV above. In Decode, choose Mono and open it under From file. It is the same example used in the encoding guide. The expected result is tapebytes-demo.txt, a 15-byte file.
 
-Keep both channels separate if the recording is stereo. In data-plus-reference mode, the left channel carries the blocks and the right must preserve the continuous 3 kHz timing tone for dedicated reference correction. In stereo data mode both channels can contain blocks. For the mono example supplied here, select Mono and use the audio channel in the file. The experimental DQPSK transport has its own decoder and can assemble separately captured sides.
+To test a cassette, use a WAV captured while the deck plays the tape. For stereo recordings, keep left and right separate. The right channel may carry data or a reference tone, a steady sound that helps TapeBytes follow the tape speed.
 
-## Find the block boundaries and read the header
+## How does TapeBytes find the start of the data?
 
-For the current FSK block formats, the encoder sends a short synchronization pattern and a header at 300 bits per second. The decoder scans the samples at candidate phases for a format marker such as TVBLK003, TVBLK004 or TVBLK005. The marker is followed by fields that identify the modulation profile, archive length, block index, expected payload length and copy number.
+TapeBytes looks for a short pattern of tones before each block, or numbered piece of the package it must recover. That pattern is called a preamble. Next comes the header, which identifies the block and tells TapeBytes how to read the tones that follow.
 
-The decoder validates the header CRC and checks whether those fields are consistent. An apparent marker discovered in noise does not identify a usable block by itself. A validated header gives the decoder the approximate beginning of the data and tells it which tones and symbol duration to expect in the faster payload.
+The header has a check value called a CRC. TapeBytes calculates it again from what it just read and discards a reading if the values differ. When the first search misses a header, the positions of known blocks can narrow down where to look next.
 
-When the ordinary scan misses a header, TapeBytes can use neighboring headers that it has already validated to estimate the missing slot’s position. It searches nearby and still requires the recovered header to pass validation before reading the block data. The expected position is a search hint.
+## How do the tones become bytes again?
 
-## Read the tones at the right moment
+In the sample WAV, a low tone represents 0 and a high tone represents 1. TapeBytes examines short intervals to decide which tone is present in each one. Every eight bits it recovers make one byte.
 
-A frequency detector evaluates the signal around a candidate symbol boundary. Binary FSK uses two tones, corresponding to one bit per symbol. Four-tone FSK uses four possible tones, so a recognized symbol gives two bits. The decoder combines the detected symbols in sequence to build bytes.
+On tape those intervals can become slightly longer or shorter. TapeBytes can follow a recorded reference tone or try to realign its reading using the data tones themselves. It accepts a new reading if the resulting bytes pass the block check.
 
-When a usable right-channel reference is enabled, TapeBytes can correct the data channel’s timing by resampling it using intervals measured on the reference. For recordings without reference correction, the normal reading path can use an opening tone to estimate a constant overall speed offset if that option is enabled. It begins with fixed symbol timing and checks the resulting block.
+## What does 115 out of 116 blocks mean?
 
-If a block does not validate, the decoder has a separate timing recovery path that estimates nearby symbol boundaries from the data tones themselves. It can try nearby starting phases and reread the block. The recovered bytes still have to match the CRC in the block header. These retries can correct some timing errors when enough of the signal is present. Clipped or missing audio can put a block beyond recovery.
+The count shows how many distinct pieces of the archive TapeBytes has recovered. Even with two copies on tape, block seven fills a single position. If the first copy is damaged, TapeBytes can use the next copy that passes the check.
 
-## Merge valid block copies without counting duplicates
+At 115 out of 116, one piece is still missing. Reading an extra copy of a block already accepted leaves the count at 115. The copy that matters is the one for the missing position.
 
-Blocks belong to an archive group identified by fields including the format, archive length, expected archive CRC, profile and number of copies. Within a group, each block index occupies exactly one position. If the first copy fails the payload CRC, TapeBytes can use a valid copy encountered later on the same channel or the opposite stereo channel.
+![A and C are readable in the first copy. A and B are readable in the second. The result contains A, B and C once each.](https://tapebytes.lucasciacca.com/guide-figures/missing-block-en.webp)
 
-The progress number counts unique block indexes recovered from that group. For example, 115 out of 116 means one block position is still missing, even if the whole recording was made with two copies. Finding another copy of a block already accepted leaves that count unchanged.
+Count the columns, which represent distinct positions. The second copy supplies B and completes the set. It also supplies A, which was already valid.
 
-The current FSK transport selects a readable copy for each block. CRC checking can reject changed bytes, and copying gives the decoder more than one chance to read them. In the experimental DQPSK transport, Reed–Solomon repair can additionally reconstruct some missing blocks using separate repair data.
+## When can I download the recovered file?
 
-![Decoder flowchart: PCM capture, preamble, block header, tone and timing recovery, block CRC, archive and file verification.](https://tapebytes.lucasciacca.com/guide-figures/decode-audio-en.webp)
+Once TapeBytes has all the blocks, it puts them in order and checks the archive. The archive is the package containing the original files and the details needed to separate them, such as their names and sizes.
 
-The preamble and header locate the data symbols. The decoder accepts a valid copy of each block, then verifies the assembled archive and the SHA-256 of each file.
+TapeBytes uses SHA-256 to calculate a fingerprint of each file’s contents and compares it with the one saved during encoding. When the checks agree, you can download the file. The example contains “TapeBytes demo” followed by a line break.
 
-## Assemble the archive and check each file
+![Diagram from reading the audio to finding blocks, selecting a valid copy and checking the file.](https://tapebytes.lucasciacca.com/guide-figures/decode-audio-en.webp)
 
-After collecting every block, TapeBytes places the bytes in block-index order, trims the result to the archive length and checks its CRC. The manifest then tells the application the names, types, sizes and SHA-256 hashes of the files. It extracts the specified number of bytes and computes a fresh hash for every file.
+Follow the path from capture to file. The CRC checks a block. TapeBytes checks the SHA-256 fingerprint after rebuilding the file.
 
-For the bundled mono example, the expected recovered file is tapebytes-demo.txt, 15 bytes. Its SHA-256 is b7879a4bab18d3ad683ad0d185d1084d7b46549200f2a313dd2e6e713176f4fb. An independently computed matching hash gives you a comparison between the recovered file and the original. The hash describes file content rather than what the audio waveform looks like.
+## What can I check if recovery stops short?
 
-If you want to check the file independently after download, calculate its hash with a local tool. On macOS, for example, use shasum -a 256 tapebytes-demo.txt. On Linux, sha256sum tapebytes-demo.txt is commonly available. Compare the 64 hexadecimal characters with the expected digest.
+Try the WAV generated by TapeBytes first. If it decodes correctly, try the capture from the deck. Check that the recording runs to the end, that the required channels are separate and that the level has not flattened the peaks of the signal.
 
-## Try a clean decode, then diagnose a missing block
-
-Import the bundled WAV in Decode in Mono mode and download the recovered text. Compare its hash with the value above. Repeat the test using audio captured from an actual cassette. Keeping the generated WAV as well as the separate capture makes it possible to isolate an encoding problem from a playback or recording problem.
-
-A second software test can show exactly what duplication does. Generate 2,304 bytes with the byte at index i equal to i modulo 256, save them as blocks.bin with type application/octet-stream, and encode using stereo data, FSK 1,200 and two copies without a spoken introduction. In the current codec this produces a 2,453-byte archive with three blocks. Mute the first block’s payload in the first copy while preserving its header and the other channel. A valid second copy still gives three recovered blocks. Mute both payload copies of that block instead and the decoder reports two out of three.
-
-For a real incomplete capture, check whether you recorded the complete WAV and retained both channels. Then check level, clipping, tape speed and channel settings. Compare with a fresh capture before editing the signal. If the original WAV works but the capture loses blocks across repeated attempts, a lower data rate or another copy is a reasonable setting for a new recording.
+Keep both WAVs so you can compare them. If a new capture still misses the same blocks, make a short test recording at a slower data rate or with an extra copy. Compare the block counts and verify the recovered file.
 
 ## Sources
 
@@ -85,9 +79,9 @@ For a real incomplete capture, check whether you recorded the complete WAV and r
 
 ## Related guides
 
-- [How to encode digital files as cassette audio](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/)
+- [How TapeBytes turns a file into audio for cassette](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/)
 - [WAV and PCM explained: from digital samples to a cassette signal](https://tapebytes.lucasciacca.com/guide/wav-pcm-format/)
-- [Cassette wow and flutter: recovering the data clock](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/)
-- [Cassette data recovery with copies, CRC32, SHA-256 and Reed–Solomon](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/)
+- [How tape speed affects data recovery](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/)
+- [How TapeBytes recovers and verifies cassette data](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/)
 
 [Open the cassette audio decoder](https://tapebytes.lucasciacca.com/decode/)

@@ -10,7 +10,7 @@ Recupera archivos desde un WAV grabado o una entrada estéreo. TapeBytes sigue l
 
 # Recupera archivos del audio de casete.
 
-Recupera archivos de un WAV de TapeBytes o de tu grabadora. Todo sucede en el navegador.
+Abre un WAV o captura el sonido mientras la pletina reproduce la cinta. TapeBytes comprueba los archivos antes de la descarga.
 
 ✓ Todo en tu dispositivo CRC32 + SHA-256
 
@@ -26,15 +26,15 @@ Canales de audio Estéreo
 
 Mono
 
-Estéreo/Mono se selecciona según los canales declarados al activar la entrada. Puedes cambiarlo manualmente. No identifica el contenido ni la presencia del tono de referencia.
+TapeBytes propone Mono o Estéreo según los canales del dispositivo. Puedes cambiar la opción e indicar si grabaste un tono de referencia.
 
 Tono de referencia
 
-Referencia activada: datos a la izquierda, referencia de 3 kHz a la derecha. Desactívala para usar ambos canales para datos. Con dos copias, los bloques se cruzan entre canales en momentos distintos; la capacidad es similar a un canal de datos.
+Los datos van a la izquierda. El tono continuo de la derecha ayuda a seguir la velocidad de la cinta. Para usar los dos canales para datos, desactiva el tono de referencia.
 
 Conexiones y funcionamiento
 
-Entrada mono: conecta un canal aislado, nunca la suma I + D. Los datos estéreo ×1 necesitan ambos canales; con ×2 cada canal completo contiene todos los bloques. La corrección por referencia requiere estéreo. Puedes leer el canal izquierdo desactivando la corrección. El nuevo modo de datos estéreo aún requiere pruebas en la pletina.
+Para Mono, usa una sola pista aislada. Con una copia de datos en estéreo necesitas ambas pistas. Con dos, una pista completa puede bastar si todos sus bloques se leen. Para usar el tono de referencia, conserva los dos canales.
 
 01 / ENTRADA DE CINTA
 
@@ -58,7 +58,7 @@ Auto stop
 
 ⓘ
 
-Tras al menos 0,25 s por encima de −36 dBFS, detiene y decodifica cuando todos los canales quedan por debajo de −42 dBFS durante el tiempo elegido (1 s por defecto). No se activa en el silencio inicial. El ruido alto puede impedir la parada; usa Detener y decodificar.
+Tras detectar una señal, TapeBytes espera a que todos los canales permanezcan en silencio durante el tiempo elegido. Entonces detiene la captura y decodifica. Si el ruido impide que se detenga, para la captura manualmente.
 
 Espera sin señal
 
@@ -68,23 +68,23 @@ O / ARCHIVO WAV
 
 ## Desde un archivo de audio
 
-¿Ya tienes una grabación? Abre el WAV de TapeBytes para recuperar los archivos.
+Elige el WAV generado por TapeBytes o el que has capturado de la pletina.
 
 Elige un archivo WAV Detección automática del perfil · canales de audio separados
 
-Genera un WAV en Codificar para verificarlo aquí sin grabar una cinta.
+Usa este botón para comprobar el último WAV de Codificación antes de grabarlo en cinta.
 
 ## Verificados antes de descargar
 
-Los archivos recuperados aparecerán debajo tras superar todos los controles de integridad.
+TapeBytes comprueba los fragmentos que lee del audio y el contenido de los archivos reconstruidos. Si se completan las comprobaciones, aquí puedes descargarlos.
 
 ✓ CRC32 + SHA-256
 
 Ajustes de recuperación y detalles del formato
 
-El WAV conserva ambos canales de una entrada estéreo, aunque la corrección esté desactivada. Conecta L a la entrada 1 y R a la entrada 2. El visualizador muestra ambos canales; Playback reproduce solo L.
+Para capturar en estéreo, conecta el canal izquierdo a la entrada 1 y el derecho a la 2. TapeBytes guarda ambos si el dispositivo los entrega por separado. La escucha de control reproduce el izquierdo.
 
-Activada por defecto para datos + referencia. Desactívala para datos estéreo o grabaciones mono antiguas. El audio se conserva; Playback escucha solo el canal izquierdo.
+Deja activado el tono de referencia si lo grabaste en el canal derecho. Desactívalo para una grabación mono o de datos en estéreo.
 
 Verificar entrada y filtros
 
@@ -96,8 +96,8 @@ Mantén separados los canales izquierdo y derecho. Iguala las frecuencias de mue
 
 Corregir automáticamente la desviación constante de velocidad
 
-La corrección global usa el tono inicial y se ha probado con desviaciones de hasta ±5 %. Si faltan bloques FSK, TapeBytes busca sus cabeceras y sigue las variaciones de velocidad incluso sin el tono. Cada archivo debe superar todos los controles de integridad.
+El tono inicial ayuda a corregir una diferencia media de velocidad. En pruebas de software, la corrección funcionó hasta ±5 %. Si faltan fragmentos FSK, TapeBytes puede seguir los tonos de datos y volver a intentarlo.
 
-El tono inicial permite corregir un desvío constante en los primeros 60 segundos. El decodificador puede encontrar bloques TVBLK003–005 más adelante. La sincronización adaptativa también puede releer bloques sin ese tono.
+El tono inicial ayuda a medir la diferencia media de velocidad. Si faltan fragmentos, TapeBytes puede cambiar el punto de lectura de los tonos y volver a intentarlo.
 
 Archivos recuperados VERIFICADO

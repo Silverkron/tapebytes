@@ -10,22 +10,40 @@ MANUEL / AVANT D’ENREGISTRER
 
 # Comment stocker des données sur cassette audio
 
-[Lire les guides techniques en anglais](https://tapebytes.lucasciacca.com/guide/)
+## Guides techniques
+
+- [Comment TapeBytes transforme un fichier en audio pour cassette](https://tapebytes.lucasciacca.com/fr/guide/convertir-fichiers-en-audio/) Suivez un petit fichier texte jusqu’au WAV à enregistrer, puis essayez de récupérer son contenu d’origine.
+
+- [Ce que WAV et PCM stockent pour l’audio sur cassette](https://tapebytes.lucasciacca.com/fr/guide/format-wav-pcm/) Découvrez ce que signifient 48 kHz et 16 bits et pourquoi le WAV de test pèse plus que le texte qu’il transporte.
+
+- [Comment récupérer des fichiers depuis un WAV de cassette](https://tapebytes.lucasciacca.com/fr/guide/decoder-wav-cassette/) Essayez le WAV de test et voyez ce que TapeBytes vérifie avant la récupération et lorsqu’un bloc manque.
+
+- [Combien de données tiennent sur une cassette C60 ou C90 ?](https://tapebytes.lucasciacca.com/fr/guide/capacite-de-stockage-cassette/) Estimez la capacité par face et comparez la place disponible en mono, en stéréo et avec deux copies.
+
+- [Comment fonctionnent la FSK et la 4-FSK sur cassette](https://tapebytes.lucasciacca.com/fr/guide/modulation-fsk-4fsk/) Suivez une suite de bits et voyez comment quatre sons permettent de transmettre plus de données que deux.
+
+- [Pourquoi la vitesse de la bande compte pour la récupération](https://tapebytes.lucasciacca.com/fr/guide/vitesse-bande-wow-flutter/) Voyez comment un petit écart de vitesse décale la lecture des sons et comment TapeBytes tente de la recaler.
+
+- [Canaux de la cassette : données stéréo, référence et mono](https://tapebytes.lucasciacca.com/fr/guide/canaux-stereo-reference-mono/) Découvrez ce que chaque canal transporte et comment distinguer une pause prévue d’un problème de branchement.
+
+- [Comment TapeBytes récupère et vérifie les données sur cassette](https://tapebytes.lucasciacca.com/fr/guide/copies-crc-reed-solomon/) Découvrez quand une copie aide, comment le fichier est vérifié et quand Reed–Solomon peut le réparer.
+
+- [Comment fonctionne le prototype C60 en DQPSK stéréo](https://tapebytes.lucasciacca.com/fr/guide/prototype-c60-dqpsk-stereo/) Découvrez pourquoi le prototype C60 estime 4,28 Mo et comment comparer cette capacité à ce que votre platine restitue.
 
 ## Votre premier aller-retour complet
 
-- Dans Encodage, choisissez fichiers, modulation et redondance. La référence droite est activée par défaut.
-- Générez le WAV stéréo : données à gauche, référence 3 kHz à droite. L’introduction parlée est facultative.
-- Dans Studio, utilisez le WAV généré ou ouvrez un WAV existant. Réglez le niveau, appuyez sur REC sur la platine et lancez le compte à rebours.
-- Dans Décodage, capturez les deux canaux ou ouvrez le WAV enregistré. Choisissez le mode de canal adapté, puis téléchargez les fichiers vérifiés.
+- Dans Encoder, choisissez un petit fichier. Pour le premier essai, vous pouvez garder les réglages proposés.
+- Générez le WAV. Vérifiez que vous pouvez récupérer le fichier avant de l’enregistrer sur cassette.
+- Dans Studio, réglez le niveau. Appuyez sur REC sur la platine, lancez la lecture et laissez-la aller jusqu’au bout.
+- Rembobinez la cassette. Dans Décoder, capturez le son de la platine ou ouvrez le WAV déjà capturé. Téléchargez le fichier après vérification.
 
-### Formats d’enregistrement FSK et 4-FSK
+### Comment l’audio transporte les fichiers
 
-TapeBytes lit TVFSK001/002 et TVBLK003–005. Le mode données stéréo utilise les deux canaux. TVBLK005 croise les dernières copies lorsque cela raccourcit l’enregistrement. Chaque archive et chaque fichier récupérés sont vérifiés.
+TapeBytes représente les fichiers par des sons et les enregistre dans un WAV. À la récupération, il lit les sons, rassemble les fragments et vérifie les fichiers.
 
-Référence activée : données à gauche, référence à 3 kHz à droite. Désactivez-la pour utiliser les deux canaux pour les données. Avec deux copies, les blocs changent de canal à des moments différents ; la capacité est proche de celle d’un canal de données.
+Les données passent à gauche. Le son continu à droite aide à suivre la vitesse de la bande. Pour transmettre les données sur les deux canaux, désactivez le son de référence.
 
-Entrée mono : connectez un canal isolé, jamais la somme G + D. Les données stéréo ×1 nécessitent les deux canaux ; avec ×2 chaque canal complet contient tous les blocs. La correction par référence nécessite la stéréo. Le canal gauche peut être lu sans correction. Le nouveau mode de données stéréo doit encore être testé sur la platine.
+En Mono, utilisez une seule piste isolée. Avec une copie des données en stéréo, gardez les deux pistes. Avec deux copies, une piste complète peut suffire si tous ses blocs sont lisibles. Conservez les deux canaux pour utiliser le son de référence.
 
 ### Traitement local
 
@@ -33,11 +51,11 @@ Les fichiers et l’audio restent dans cet onglet. Aucun compte ni envoi de fich
 
 ## Récupérer les fichiers quand la vitesse de la bande varie
 
-La référence séparée à 3 kHz permet de suivre la vitesse de la bande. Sans elle, le décodeur FSK peut relire les blocs avec un suivi temporel adaptatif, essayer des phases de départ proches et rechercher les en-têtes manquants.
+La platine peut lire la bande un peu plus vite ou plus lentement. Un son continu à droite aide à suivre ces variations. En son absence, TapeBytes peut retrouver le rythme dans les sons qui portent les données.
 
 ### Limites pratiques
 
-Les débits élevés demandent un signal plus propre. L’écrêtage et les pertes de signal peuvent endommager toutes les copies d’un bloc. Vérifiez une prise réalisée sur votre platine avant de vous y fier.
+La platine peut atténuer les sons aigus ou perdre le signal sur une partie de la bande. Commencez par un enregistrement court et vérifiez le fichier récupéré avant d’utiliser une face entière.
 
 ### Vérifier les branchements
 
@@ -45,7 +63,7 @@ Gardez les canaux gauche et droit séparés. Alignez les fréquences d’échant
 
 ### Craquements ou référence absente ?
 
-Les crépitements peuvent venir de la fréquence d’échantillonnage réglée sur l’interface audio, notamment si l’entrée, la sortie et le moteur audio du navigateur ne sont pas alignés. Sur macOS, ouvrez Configuration audio et MIDI, sélectionnez l’interface et réglez l’entrée et la sortie sur 48 000 Hz (48 kHz), la fréquence utilisée par TapeBytes pour les WAV. Désactivez puis réactivez l’entrée dans TapeBytes pour recréer la connexion audio. Ce réglage est distinct de la fréquence du signal de référence (3 kHz). Si le problème persiste, vérifiez les niveaux, les branchements et les pilotes, puis comparez avec une capture réalisée dans Audacity. La référence ne peut pas restaurer les échantillons audio manquants.
+Si vous entendez des craquements, vérifiez les niveaux et les branchements. Puis réglez l’entrée et la sortie audio sur 48 kHz, soit 48 000 mesures du signal par seconde. Sur macOS, utilisez Configuration audio et MIDI. Coupez puis réactivez l’entrée dans TapeBytes et refaites une capture.
 
 ### Animations et accessibilité
 
@@ -55,23 +73,23 @@ L’introduction indique le site de récupération : tapebytes.lucasciacca.com. 
 
 ## Combien de données peut contenir une cassette ?
 
-Une C60 dure 30 minutes par face et une C90 dure 45 minutes. En 4-FSK à 2 400 bit/s par canal avec les deux canaux réservés aux données, une C90 offre environ 1,19 Mo par face avec une copie ou 595 ko avec deux. Les métadonnées et l’introduction parlée réduisent cet espace. Consultez l’estimation dans Encodage.
+Une C60 offre 30 minutes par face et une C90, 45. Avec deux canaux de données à 2 400 bit/s chacun, TapeBytes estime environ 1,19 Mo par face de C90 avec une copie, ou 595 ko avec deux. Consultez le codage pour estimer la durée avec vos fichiers et réglages.
 
 [Estimer la capacité dans Encoder](https://tapebytes.lucasciacca.com/fr/encode/)
 
 ## Quel matériel faut-il ?
 
-Un magnétophone stéréo avec entrée et sortie ligne, des câbles adaptés et un ordinateur avec entrée et sortie audio stéréo. Une interface audio USB peut fournir ces connexions. Pour vérifier le logiciel, générez un WAV et vérifiez-le dans Décoder avant d’enregistrer une cassette.
+Pour essayer sur bande, reliez à votre ordinateur une platine stéréo avec une entrée et une sortie de ligne. Une interface audio USB peut fournir ces prises. Vous pouvez essayer de générer et de lire le WAV sans cet équipement.
 
 ## Puis-je décoder n’importe quelle cassette ?
 
 TapeBytes lit son propre format de données, y compris les anciennes versions prises en charge. Ce n’est pas un décodeur universel pour les cassettes Commodore, ZX Spectrum ou Kansas City Standard, ni un outil de numérisation musicale. Commencez par un petit fichier et vérifiez un cycle complet d’enregistrement et de récupération avec votre matériel.
 
-## DQPSK stéréo expérimental pour C60
+## Le prototype C60 à plus grande capacité
 
-Le DQPSK propose 4 800 ou 6 000 bit/s par canal. À 6 000 bit/s, le calcul logiciel estime environ 4,28 Mo de données empaquetées sur les deux faces d’une C60 nominale. Le mode utilise des pilotes de synchronisation et la correction Reed–Solomon. Vérifiez la capacité et la récupération sur votre platine.
+Le prototype C60 utilise les deux canaux pour transmettre davantage de données. À 6 000 bit/s par canal, il estime environ 4,28 Mo de données préparées sur les deux faces. Un essai sur bande indique ce que votre platine permet de récupérer.
 
-Dans Encodage, ouvrez le prototype C60 et préparez les fichiers. Enregistrez chaque WAV sur sa face et importez les captures dans Décodage dans n’importe quel ordre. Les fichiers sont disponibles après vérification de l’archive complète.
+Ouvrez le prototype C60 dans le codage. Si vous téléchargez deux WAV, enregistrez le premier sur la face A et le second sur la face B. Dans le décodage, ouvrez les captures dans l’ordre de votre choix. TapeBytes vérifie le contenu quand il a tous les fragments nécessaires.
 
 [Ouvrir le décodeur audio pour cassette](https://tapebytes.lucasciacca.com/fr/decode/)
 [Consulter la documentation technique en anglais](https://github.com/Silverkron/tapebytes/blob/main/docs/README.md)

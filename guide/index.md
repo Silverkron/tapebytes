@@ -12,38 +12,38 @@ MANUAL / BEFORE YOU RECORD
 
 ## Technical guides
 
-- [How to encode digital files as cassette audio](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/) Follow a file through TapeBytes from bytes and metadata to FSK tones and a recordable WAV, then verify the result with a small reproducible example.
+- [How TapeBytes turns a file into audio for cassette](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/) Follow a small text file as TapeBytes turns it into a WAV for cassette. Learn what the tones carry and try recovering the original file.
 
-- [WAV and PCM explained: from digital samples to a cassette signal](https://tapebytes.lucasciacca.com/guide/wav-pcm-format/) Understand how TapeBytes stores a cassette signal in RIFF WAV, what 48 kHz and 16-bit PCM mean, and how to inspect a real example.
+- [WAV and PCM explained: from digital samples to a cassette signal](https://tapebytes.lucasciacca.com/guide/wav-pcm-format/) See what 48 kHz and 16-bit PCM mean, and why a small text file produces a much larger WAV.
 
-- [How to decode a cassette WAV back into digital files](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/) See how TapeBytes finds headers, demodulates FSK, recovers missing blocks and verifies a file. Learn how to interpret an incomplete cassette decode.
+- [How to decode a cassette WAV back into digital files](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/) Try recovering a file from a WAV. See what TapeBytes looks for in the audio and what it means when one block is missing.
 
-- [How much data can a C60 or C90 cassette hold?](https://tapebytes.lucasciacca.com/guide/cassette-data-storage-capacity/) Compare C60 and C90 data capacity in bytes per side and per tape. See how 4-FSK bitrate, stereo channels, block overhead and copies change the TapeBytes estimate.
+- [How much data can a C60 or C90 cassette hold?](https://tapebytes.lucasciacca.com/guide/cassette-data-storage-capacity/) Estimate how much data fits on one or both sides of a C60 or C90, and see how stereo and extra copies change the result.
 
-- [FSK and 4-FSK modulation for cassette audio](https://tapebytes.lucasciacca.com/guide/fsk-vs-4fsk-audio/) Learn how two FSK tones carry one bit and four tones carry two. Compare TapeBytes frequencies, symbol rates and PCM samples with a worked byte example.
+- [FSK and 4-FSK modulation for cassette audio](https://tapebytes.lucasciacca.com/guide/fsk-vs-4fsk-audio/) Follow a sequence of bits as it becomes tones and see how FSK and 4-FSK change the data rate on cassette.
 
-- [Cassette wow and flutter: recovering the data clock](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/) See how tape speed changes shift FSK symbols and how TapeBytes uses a 3 kHz pilot, adaptive timing and CRC checks to recover blocks.
+- [How tape speed affects data recovery](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/) See how a small change in tape speed can disrupt data and how TapeBytes tries to recover it with or without a reference tone.
 
-- [Stereo data, a 3 kHz reference or mono: cassette channel modes](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/) Compare TapeBytes cassette channel modes, see what is recorded on left and right, and choose a setup for more capacity or reliable timing.
+- [Stereo data, a 3 kHz reference or mono: cassette channel modes](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/) See what travels on the left and right in mono, stereo with reference and stereo data, and why one channel can go quiet.
 
-- [Cassette data recovery with copies, CRC32, SHA-256 and Reed–Solomon](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/) Learn how TapeBytes checks blocks with CRC32, verifies files with SHA-256, uses repeated FSK copies and repairs missing DQPSK blocks with Reed–Solomon.
+- [How TapeBytes recovers and verifies cassette data](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/) See when extra copies help, how TapeBytes verifies recovered files and when Reed–Solomon can repair missing data.
 
-- [How TapeBytes’ stereo DQPSK prototype works on a C60](https://tapebytes.lucasciacca.com/guide/dqpsk-c60-stereo-prototype/) Explore TapeBytes’ experimental C60 mode: stereo DQPSK, timing pilots, Reed–Solomon repair and a calculated capacity of about 4.28 MB.
+- [How TapeBytes’ stereo DQPSK prototype works on a C60](https://tapebytes.lucasciacca.com/guide/dqpsk-c60-stereo-prototype/) See how the DQPSK C60 prototype works, where its 4.28 MB estimate comes from, and how to test it on your deck.
 
 ## Your first complete round trip
 
-- Choose files, modulation and redundancy in Encode. The right-channel reference is enabled by default.
-- Generate the stereo WAV. Left carries data; right carries the 3 kHz reference. The spoken introduction is optional.
-- In Studio, use the generated WAV or open a saved one. Calibrate the level, press REC on the deck and start the playback countdown.
-- In Decode, capture both channels or open a recorded WAV. Match the channel mode to the recording and download the files after verification.
+- In Encode, choose a small file. You can keep the default settings for your first test.
+- Generate the WAV. Use “Verify this WAV” to check that you can recover the file before recording it.
+- In Studio, set the level. Press REC on the deck, start playback and let it run to the end.
+- Rewind the tape. In Decode, capture sound from the deck or open the WAV you already captured. Download the file after it passes the checks.
 
-### FSK and 4-FSK recording formats
+### How the audio carries the files
 
-TapeBytes reads TVFSK001/002 and TVBLK003–005. Stereo data uses both channels. The TVBLK005 layout crosses the final copies when it shortens the recording. Every recovered archive and file must pass its integrity checks.
+TapeBytes represents files with tones and saves the sound in a WAV. During recovery it reads the tones, puts the pieces back together and checks the files before download.
 
-Reference enabled: data on the left, 3 kHz reference on the right. Disable it to store data on both channels. With two copies, blocks cross channels at different times; capacity is similar to one data channel.
+Data goes on the left. The steady tone on the right helps track tape speed. To use both channels for data, turn off Reference tone.
 
-Mono input: connect one isolated channel, never a sum of L + R. Stereo data with ×1 needs both channels; with ×2, either complete channel contains all blocks. Reference correction requires stereo. Without it, the left data channel can be read with correction disabled. Hardware validation is still required for the new stereo-data mode.
+For Mono, use one isolated track. In Stereo data with one copy, keep both tracks. With two copies, one complete track can be enough if you can read all its blocks. Keep both channels when using a reference tone.
 
 ### Local processing
 
@@ -51,11 +51,11 @@ Files and audio stay in this tab. No accounts or file uploads. The site integrat
 
 ## Recover files when tape speed varies
 
-A separate 3 kHz reference helps track tape speed. Without it, the FSK decoder can retry missing blocks with adaptive timing, nearby starting phases and a search for missing headers.
+A deck can play tape slightly faster or slower. A steady tone on the right helps TapeBytes follow those changes. Without it, TapeBytes can look for the right timing in the data tones.
 
 ### Practical limits
 
-Higher data rates need a cleaner signal. Clipping or dropouts can damage every copy of a block. Verify a recording from your own deck before relying on it.
+A deck can weaken higher tones or lose the signal on a stretch of tape. Start with a short recording and check the recovered file before using a whole side.
 
 ### Connection checklist
 
@@ -63,7 +63,7 @@ Keep left and right channels separate. Match input and output sample rates in yo
 
 ### Crackles or missing reference?
 
-Crackling can be caused by the sample rate configured for the audio interface, especially when input, output and the browser audio engine are not aligned. On macOS, open Audio MIDI Setup, select the interface and set input and output to 48,000 Hz (48 kHz), the sample rate TapeBytes uses for WAV files. Then disable and re-enable the input in TapeBytes to recreate the audio connection. This setting is separate from the reference tone frequency (3 kHz). If crackling persists, check levels, connections and drivers and compare a capture made with Audacity. The reference cannot restore missing audio samples.
+If you hear crackling, first check levels and connections. Then check that the audio interface’s input and output use 48 kHz, or 48,000 signal measurements a second. On macOS, use Audio MIDI Setup. After the change, turn the input off and back on in TapeBytes and try a fresh capture.
 
 ### Motion and accessibility
 
@@ -73,23 +73,23 @@ The introduction identifies the recovery website: tapebytes.lucasciacca.com. Inc
 
 ## How much data can a cassette tape hold?
 
-A C60 gives you 30 minutes per side and a C90 gives you 45. On a C90 at 2,400 bit/s per channel with both channels carrying 4-FSK data, the archive budget is about 1.19 MB per side with one copy or 595 kB with two. File metadata and a spoken introduction reduce the available space. Use the live estimate in Encode for your files.
+A C60 offers 30 minutes per side and a C90 offers 45. With two data channels at 2,400 bit/s each, TapeBytes estimates about 1.19 MB of archive data per C90 side with one copy, or 595 kB with two. Use Encode to check your files with your chosen settings.
 
 [Estimate capacity in Encode](https://tapebytes.lucasciacca.com/encode/)
 
 ## What equipment do I need?
 
-A stereo cassette recorder with line input and output, suitable cables, and a computer with stereo audio input and output. A USB audio interface can provide these connections. For a first software check, generate a WAV and verify it directly in Decode before recording a cassette.
+For a tape test, connect a stereo deck with line input and output to your computer. A USB audio interface can provide those connections. You can try generating and decoding a WAV without this equipment.
 
 ## Can I decode any cassette recording?
 
 TapeBytes reads its own data format, including supported earlier versions. It is not a general decoder for Commodore, ZX Spectrum or Kansas City Standard tapes, nor a tool for converting music recordings into digital files. Start with a small file and verify a complete recording and recovery on your own equipment.
 
-## Experimental stereo DQPSK for C60
+## The higher-capacity C60 prototype
 
-DQPSK runs at 4,800 or 6,000 bit/s per channel. The software plan at 6,000 bit/s fits about 4.28 MB of packed data across both sides of a nominal C60. The mode uses timing pilots and Reed–Solomon repair. Verify capacity and recovery on your own deck.
+The C60 prototype is an experimental mode that uses both channels to send more data. At 6,000 bit/s per channel, the software estimates about 4.28 MB of packed data across both sides. A tape test tells you how much you can recover on your deck.
 
-In Encode, open the C60 prototype and prepare the files. Record each downloaded WAV on its own side, then import the captured sides in Decode in either order. The app verifies the full archive before making files available.
+Open the C60 prototype in Encode. If you download two WAVs, record the first on side A and the second on side B. You can open captures of the sides in Decode in either order. TapeBytes checks the contents once it has all the pieces it needs.
 
 [Open the cassette audio decoder](https://tapebytes.lucasciacca.com/decode/)
 [Read the technical documentation](https://github.com/Silverkron/tapebytes/blob/main/docs/README.md)
