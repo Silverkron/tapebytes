@@ -90,6 +90,7 @@ Repite a 4.800 y 6.000 bit/s manteniendo conexiones y niveles. Compara la duraci
 
 ## Guías relacionadas
 
+- [Qué es Reed–Solomon y cómo recupera datos perdidos](https://tapebytes.lucasciacca.com/es/guide/codigo-reed-solomon/)
 - [¿Cuántos datos caben en un casete C60 o C90?](https://tapebytes.lucasciacca.com/es/guide/capacidad-de-datos-casete/)
 - [Cómo funcionan FSK y 4-FSK en audio para casete](https://tapebytes.lucasciacca.com/es/guide/modulacion-fsk-4fsk/)
 - [Cómo afecta la velocidad de la cinta a la recuperación](https://tapebytes.lucasciacca.com/es/guide/velocidad-de-cinta-wow-flutter/)

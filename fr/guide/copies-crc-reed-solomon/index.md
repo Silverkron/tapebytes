@@ -81,6 +81,7 @@ Pour le prototype, faites un enregistrement séparé de son propre WAV. Ses bloc
 
 ## Guides associés
 
+- [Qu’est-ce que Reed–Solomon et comment récupère-t-il les données perdues ?](https://tapebytes.lucasciacca.com/fr/guide/code-reed-solomon/)
 - [Comment récupérer des fichiers depuis un WAV de cassette](https://tapebytes.lucasciacca.com/fr/guide/decoder-wav-cassette/)
 - [Canaux de la cassette : données stéréo, référence et mono](https://tapebytes.lucasciacca.com/fr/guide/canaux-stereo-reference-mono/)
 - [Pourquoi la vitesse de la bande compte pour la récupération](https://tapebytes.lucasciacca.com/fr/guide/vitesse-bande-wow-flutter/)

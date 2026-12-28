@@ -19,6 +19,7 @@ All processing happens locally. Physical tape remains experimental; consult the 
 - [How tape speed affects data recovery — TapeBytes](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/index.md): See how a small change in tape speed can disrupt data and how TapeBytes tries to recover it with or without a reference tone.
 - [Stereo data, a 3 kHz reference or mono: cassette channel modes — TapeBytes](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/index.md): See what travels on the left and right in mono, stereo with reference and stereo data, and why one channel can go quiet.
 - [How TapeBytes recovers and verifies cassette data — TapeBytes](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/index.md): See when extra copies help, how TapeBytes verifies recovered files and when Reed–Solomon can repair missing data.
+- [What is Reed–Solomon and how does it recover missing data? — TapeBytes](https://tapebytes.lucasciacca.com/guide/reed-solomon-error-correction/index.md): A visual introduction to Reed–Solomon error correction, with examples from networks, QR codes and tape, and links to libraries in seven environments.
 - [How TapeBytes’ stereo DQPSK prototype works on a C60 — TapeBytes](https://tapebytes.lucasciacca.com/guide/dqpsk-c60-stereo-prototype/index.md): See how the DQPSK C60 prototype works, where its 4.28 MB estimate comes from, and how to test it on your deck.
 
 ## Italiano (it)
@@ -36,6 +37,7 @@ All processing happens locally. Physical tape remains experimental; consult the 
 - [Perché la velocità del nastro conta per il recupero dei dati — TapeBytes](https://tapebytes.lucasciacca.com/it/guide/wow-flutter-recupero-timing/index.md): Scopri perché una lieve variazione della velocità del nastro può far perdere dati e come TapeBytes prova a recuperarli.
 - [Stereo dati, riferimento a 3 kHz o mono: i canali della musicassetta — TapeBytes](https://tapebytes.lucasciacca.com/it/guide/canali-stereo-riferimento-mono/index.md): Scopri che cosa viaggia sui canali destro e sinistro in Mono, Stereo con riferimento e Dati stereo. Riconosci le pause previste.
 - [Come TapeBytes recupera e verifica i dati su musicassetta — TapeBytes](https://tapebytes.lucasciacca.com/it/guide/copie-crc-reed-solomon/index.md): Scopri a cosa servono le copie, come TapeBytes verifica il file recuperato e quando Reed–Solomon può riparare pezzi mancanti.
+- [Che cos’è Reed–Solomon e come recupera i dati mancanti — TapeBytes](https://tapebytes.lucasciacca.com/it/guide/codice-reed-solomon/index.md): Una spiegazione di Reed–Solomon con esempi di pacchetti, QR code e cassette, diagrammi di recupero e librerie per sette ambienti.
 - [Come funziona il prototipo DQPSK stereo di TapeBytes per C60 — TapeBytes](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/index.md): Scopri come funziona il prototipo C60 in DQPSK, perché stima circa 4,28 MB su una cassetta e come verificarlo sulla tua piastra.
 
 ## Español (es)
@@ -53,6 +55,7 @@ All processing happens locally. Physical tape remains experimental; consult the 
 - [Cómo afecta la velocidad de la cinta a la recuperación — TapeBytes](https://tapebytes.lucasciacca.com/es/guide/velocidad-de-cinta-wow-flutter/index.md): Entiende por qué un pequeño cambio de velocidad puede perder datos y cómo TapeBytes intenta realinear los tonos.
 - [Canales del casete: datos estéreo, referencia y mono — TapeBytes](https://tapebytes.lucasciacca.com/es/guide/canales-estereo-referencia-mono/index.md): Descubre qué señal lleva cada canal y cómo distinguir una pausa normal de un problema de conexión.
 - [Cómo recupera y verifica TapeBytes los datos de un casete — TapeBytes](https://tapebytes.lucasciacca.com/es/guide/copias-crc-reed-solomon/index.md): Descubre cuándo ayuda otra copia, cómo se comprueba un archivo y cómo Reed–Solomon reconstruye bloques ausentes.
+- [Qué es Reed–Solomon y cómo recupera datos perdidos — TapeBytes](https://tapebytes.lucasciacca.com/es/guide/codigo-reed-solomon/index.md): Entiende cómo la corrección Reed–Solomon recupera datos de redes, códigos QR y cintas. Incluye diagramas y bibliotecas de referencia.
 - [Cómo funciona el prototipo C60 en DQPSK estéreo — TapeBytes](https://tapebytes.lucasciacca.com/es/guide/prototipo-c60-dqpsk-estereo/index.md): Entiende cómo el prototipo C60 calcula 4,28 MB de capacidad y cómo comprobar el resultado con una pletina real.
 
 ## Deutsch (de)
@@ -70,6 +73,7 @@ All processing happens locally. Physical tape remains experimental; consult the 
 - [Wie die Bandgeschwindigkeit die Wiederherstellung beeinflusst — TapeBytes](https://tapebytes.lucasciacca.com/de/guide/bandgeschwindigkeit-wow-flutter/index.md): Sieh, wie eine kleine Geschwindigkeitsabweichung die Datentöne verschiebt und wie TapeBytes die Leseposition korrigiert.
 - [Kassettenkanäle: Stereodaten, Referenzton und Mono — TapeBytes](https://tapebytes.lucasciacca.com/de/guide/stereodaten-referenzton-mono/index.md): Sieh, was auf den Kanälen liegt und wie du eine geplante Pause von einem Anschlussproblem unterscheidest.
 - [Wie TapeBytes Kassettendaten wiederherstellt und prüft — TapeBytes](https://tapebytes.lucasciacca.com/de/guide/kopien-crc-reed-solomon/index.md): Erfahre, wann eine zweite Kopie hilft, wie TapeBytes Dateien prüft und wann Reed–Solomon fehlende Blöcke ersetzt.
+- [Was ist Reed–Solomon und wie stellt es fehlende Daten wieder her? — TapeBytes](https://tapebytes.lucasciacca.com/de/guide/reed-solomon-fehlerkorrektur/index.md): Eine Einführung in die Reed–Solomon-Fehlerkorrektur mit Diagrammen, Beispielen aus Netzwerken, QR-Codes und Band sowie Bibliotheken.
 - [Wie der C60-Prototyp mit Stereo-DQPSK funktioniert — TapeBytes](https://tapebytes.lucasciacca.com/de/guide/c60-prototyp-dqpsk-stereo/index.md): Verstehe die Schätzung von 4,28 MB für den C60-Prototyp und prüfe sie mit einer Aufnahme auf deinem Deck.
 
 ## Français (fr)
@@ -87,6 +91,7 @@ All processing happens locally. Physical tape remains experimental; consult the 
 - [Pourquoi la vitesse de la bande compte pour la récupération — TapeBytes](https://tapebytes.lucasciacca.com/fr/guide/vitesse-bande-wow-flutter/index.md): Voyez comment un petit écart de vitesse décale la lecture des sons et comment TapeBytes tente de la recaler.
 - [Canaux de la cassette : données stéréo, référence et mono — TapeBytes](https://tapebytes.lucasciacca.com/fr/guide/canaux-stereo-reference-mono/index.md): Découvrez ce que chaque canal transporte et comment distinguer une pause prévue d’un problème de branchement.
 - [Comment TapeBytes récupère et vérifie les données sur cassette — TapeBytes](https://tapebytes.lucasciacca.com/fr/guide/copies-crc-reed-solomon/index.md): Découvrez quand une copie aide, comment le fichier est vérifié et quand Reed–Solomon peut le réparer.
+- [Qu’est-ce que Reed–Solomon et comment récupère-t-il les données perdues ? — TapeBytes](https://tapebytes.lucasciacca.com/fr/guide/code-reed-solomon/index.md): Découvrez la correction Reed–Solomon avec des schémas, des exemples réseaux, QR et cassette et des bibliothèques de référence.
 - [Comment fonctionne le prototype C60 en DQPSK stéréo — TapeBytes](https://tapebytes.lucasciacca.com/fr/guide/prototype-c60-dqpsk-stereo/index.md): Découvrez pourquoi le prototype C60 estime 4,28 Mo et comment comparer cette capacité à ce que votre platine restitue.
 
 ## Complete content

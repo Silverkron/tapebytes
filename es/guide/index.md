@@ -28,6 +28,8 @@ MANUAL / ANTES DE GRABAR
 
 - [Cómo recupera y verifica TapeBytes los datos de un casete](https://tapebytes.lucasciacca.com/es/guide/copias-crc-reed-solomon/) Descubre cuándo ayuda otra copia, cómo se comprueba un archivo y cómo Reed–Solomon reconstruye bloques ausentes.
 
+- [Qué es Reed–Solomon y cómo recupera datos perdidos](https://tapebytes.lucasciacca.com/es/guide/codigo-reed-solomon/) Entiende cómo la corrección Reed–Solomon recupera datos de redes, códigos QR y cintas. Incluye diagramas y bibliotecas de referencia.
+
 - [Cómo funciona el prototipo C60 en DQPSK estéreo](https://tapebytes.lucasciacca.com/es/guide/prototipo-c60-dqpsk-estereo/) Entiende cómo el prototipo C60 calcula 4,28 MB de capacidad y cómo comprobar el resultado con una pletina real.
 
 ## Tu primera conversión completa de ida y vuelta

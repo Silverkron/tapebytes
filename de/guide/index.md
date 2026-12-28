@@ -28,6 +28,8 @@ HANDBUCH / VOR DER AUFNAHME
 
 - [Wie TapeBytes Kassettendaten wiederherstellt und prüft](https://tapebytes.lucasciacca.com/de/guide/kopien-crc-reed-solomon/) Erfahre, wann eine zweite Kopie hilft, wie TapeBytes Dateien prüft und wann Reed–Solomon fehlende Blöcke ersetzt.
 
+- [Was ist Reed–Solomon und wie stellt es fehlende Daten wieder her?](https://tapebytes.lucasciacca.com/de/guide/reed-solomon-fehlerkorrektur/) Eine Einführung in die Reed–Solomon-Fehlerkorrektur mit Diagrammen, Beispielen aus Netzwerken, QR-Codes und Band sowie Bibliotheken.
+
 - [Wie der C60-Prototyp mit Stereo-DQPSK funktioniert](https://tapebytes.lucasciacca.com/de/guide/c60-prototyp-dqpsk-stereo/) Verstehe die Schätzung von 4,28 MB für den C60-Prototyp und prüfe sie mit einer Aufnahme auf deinem Deck.
 
 ## Deine erste vollständige Hin- und Rückwandlung

@@ -92,6 +92,7 @@ Repeat at 4,800 and 6,000 bit/s using the same connections and levels. Compare r
 
 ## Related guides
 
+- [What is Reed–Solomon and how does it recover missing data?](https://tapebytes.lucasciacca.com/guide/reed-solomon-error-correction/)
 - [How much data can a C60 or C90 cassette hold?](https://tapebytes.lucasciacca.com/guide/cassette-data-storage-capacity/)
 - [FSK and 4-FSK modulation for cassette audio](https://tapebytes.lucasciacca.com/guide/fsk-vs-4fsk-audio/)
 - [How tape speed affects data recovery](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/)

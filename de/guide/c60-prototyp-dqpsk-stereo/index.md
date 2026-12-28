@@ -90,6 +90,7 @@ Wiederhole den Test bei 4.800 und 6.000 bit/s mit denselben Pegeln und Anschlüs
 
 ## Weitere Anleitungen
 
+- [Was ist Reed–Solomon und wie stellt es fehlende Daten wieder her?](https://tapebytes.lucasciacca.com/de/guide/reed-solomon-fehlerkorrektur/)
 - [Wie viele Daten passen auf eine C60 oder C90?](https://tapebytes.lucasciacca.com/de/guide/datenkapazitaet-kassette-c60-c90/)
 - [Wie FSK und 4-FSK im Kassettenaudio funktionieren](https://tapebytes.lucasciacca.com/de/guide/fsk-und-4fsk-modulation/)
 - [Wie die Bandgeschwindigkeit die Wiederherstellung beeinflusst](https://tapebytes.lucasciacca.com/de/guide/bandgeschwindigkeit-wow-flutter/)

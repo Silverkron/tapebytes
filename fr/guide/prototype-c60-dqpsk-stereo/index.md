@@ -90,6 +90,7 @@ Répétez à 4 800 et 6 000 bit/s avec les mêmes niveaux et branchements. C
 
 ## Guides associés
 
+- [Qu’est-ce que Reed–Solomon et comment récupère-t-il les données perdues ?](https://tapebytes.lucasciacca.com/fr/guide/code-reed-solomon/)
 - [Combien de données tiennent sur une cassette C60 ou C90 ?](https://tapebytes.lucasciacca.com/fr/guide/capacite-de-stockage-cassette/)
 - [Comment fonctionnent la FSK et la 4-FSK sur cassette](https://tapebytes.lucasciacca.com/fr/guide/modulation-fsk-4fsk/)
 - [Pourquoi la vitesse de la bande compte pour la récupération](https://tapebytes.lucasciacca.com/fr/guide/vitesse-bande-wow-flutter/)

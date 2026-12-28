@@ -81,6 +81,7 @@ Per il prototipo prova un WAV separato. Quel formato trasmette blocchi di ripara
 
 ## Guide correlate
 
+- [Che cos’è Reed–Solomon e come recupera i dati mancanti](https://tapebytes.lucasciacca.com/it/guide/codice-reed-solomon/)
 - [Come si decodifica un WAV da musicassetta per tornare ai file](https://tapebytes.lucasciacca.com/it/guide/decodificare-wav-da-cassetta/)
 - [Stereo dati, riferimento a 3 kHz o mono: i canali della musicassetta](https://tapebytes.lucasciacca.com/it/guide/canali-stereo-riferimento-mono/)
 - [Perché la velocità del nastro conta per il recupero dei dati](https://tapebytes.lucasciacca.com/it/guide/wow-flutter-recupero-timing/)

@@ -92,6 +92,7 @@ Ripeti la prova a 4.800 e a 6.000 bit/s usando gli stessi collegamenti e livelli
 
 ## Guide correlate
 
+- [Che cos’è Reed–Solomon e come recupera i dati mancanti](https://tapebytes.lucasciacca.com/it/guide/codice-reed-solomon/)
 - [Quanti dati contiene una musicassetta C60 o C90?](https://tapebytes.lucasciacca.com/it/guide/capacita-musicassetta-c60-c90/)
 - [Come funzionano FSK e 4-FSK nell’audio per musicassetta](https://tapebytes.lucasciacca.com/it/guide/modulazione-fsk-4fsk-audio/)
 - [Perché la velocità del nastro conta per il recupero dei dati](https://tapebytes.lucasciacca.com/it/guide/wow-flutter-recupero-timing/)

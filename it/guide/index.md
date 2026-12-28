@@ -28,6 +28,8 @@ MANUALE / PRIMA DI REGISTRARE
 
 - [Come TapeBytes recupera e verifica i dati su musicassetta](https://tapebytes.lucasciacca.com/it/guide/copie-crc-reed-solomon/) Scopri a cosa servono le copie, come TapeBytes verifica il file recuperato e quando Reed–Solomon può riparare pezzi mancanti.
 
+- [Che cos’è Reed–Solomon e come recupera i dati mancanti](https://tapebytes.lucasciacca.com/it/guide/codice-reed-solomon/) Una spiegazione di Reed–Solomon con esempi di pacchetti, QR code e cassette, diagrammi di recupero e librerie per sette ambienti.
+
 - [Come funziona il prototipo DQPSK stereo di TapeBytes per C60](https://tapebytes.lucasciacca.com/it/guide/dqpsk-stereo-c60/) Scopri come funziona il prototipo C60 in DQPSK, perché stima circa 4,28 MB su una cassetta e come verificarlo sulla tua piastra.
 
 ## La tua prima conversione completa di andata e ritorno

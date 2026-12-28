@@ -81,6 +81,7 @@ Use a separate WAV for a test of the prototype. That format includes repair bloc
 
 ## Related guides
 
+- [What is Reed–Solomon and how does it recover missing data?](https://tapebytes.lucasciacca.com/guide/reed-solomon-error-correction/)
 - [How to decode a cassette WAV back into digital files](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/)
 - [Stereo data, a 3 kHz reference or mono: cassette channel modes](https://tapebytes.lucasciacca.com/guide/stereo-data-reference-mono/)
 - [How tape speed affects data recovery](https://tapebytes.lucasciacca.com/guide/cassette-wow-flutter-timing-recovery/)

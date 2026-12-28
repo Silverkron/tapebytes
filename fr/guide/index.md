@@ -28,6 +28,8 @@ MANUEL / AVANT D’ENREGISTRER
 
 - [Comment TapeBytes récupère et vérifie les données sur cassette](https://tapebytes.lucasciacca.com/fr/guide/copies-crc-reed-solomon/) Découvrez quand une copie aide, comment le fichier est vérifié et quand Reed–Solomon peut le réparer.
 
+- [Qu’est-ce que Reed–Solomon et comment récupère-t-il les données perdues ?](https://tapebytes.lucasciacca.com/fr/guide/code-reed-solomon/) Découvrez la correction Reed–Solomon avec des schémas, des exemples réseaux, QR et cassette et des bibliothèques de référence.
+
 - [Comment fonctionne le prototype C60 en DQPSK stéréo](https://tapebytes.lucasciacca.com/fr/guide/prototype-c60-dqpsk-stereo/) Découvrez pourquoi le prototype C60 estime 4,28 Mo et comment comparer cette capacité à ce que votre platine restitue.
 
 ## Votre premier aller-retour complet

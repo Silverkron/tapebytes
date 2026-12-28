@@ -28,6 +28,8 @@ MANUAL / BEFORE YOU RECORD
 
 - [How TapeBytes recovers and verifies cassette data](https://tapebytes.lucasciacca.com/guide/copies-crc-reed-solomon/) See when extra copies help, how TapeBytes verifies recovered files and when Reed–Solomon can repair missing data.
 
+- [What is Reed–Solomon and how does it recover missing data?](https://tapebytes.lucasciacca.com/guide/reed-solomon-error-correction/) A visual introduction to Reed–Solomon error correction, with examples from networks, QR codes and tape, and links to libraries in seven environments.
+
 - [How TapeBytes’ stereo DQPSK prototype works on a C60](https://tapebytes.lucasciacca.com/guide/dqpsk-c60-stereo-prototype/) See how the DQPSK C60 prototype works, where its 4.28 MB estimate comes from, and how to test it on your deck.
 
 ## Your first complete round trip
