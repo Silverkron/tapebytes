@@ -9,65 +9,65 @@
   "pages": {
     "en": {
       "slug": "cassette-wow-flutter-timing-recovery",
-      "title": "Cassette wow and flutter: recovering the data clock",
-      "description": "See how tape speed changes shift FSK symbols and how TapeBytes uses a 3 kHz pilot, adaptive timing and CRC checks to recover blocks.",
-      "lead": "A cassette deck can play a data signal slightly faster or slower than it was recorded. Even a small time error can shift the decoder’s reading window into the next symbol. TapeBytes can correct timing from a continuous reference in stereo or estimate it from the recorded data when that reference is unavailable.",
+      "title": "How tape speed affects data recovery",
+      "description": "See how a small change in tape speed can disrupt data and how TapeBytes tries to recover it with or without a reference tone.",
+      "lead": "Your deck plays the tape slightly faster than expected. You might barely hear it, yet TapeBytes can end up listening to the next tone. See how the app finds the recording’s timing again.",
       "sections": [
         {
-          "title": "Constant speed error, wow and flutter",
+          "title": "What changes when the tape runs faster?",
           "paragraphs": [
-            "A constant speed error stretches or compresses the whole signal. A deck running fast produces higher frequencies and shorter symbol intervals. The symbol rate and tones shift together. Wow and flutter are variations in speed over time. Wow describes slower fluctuations, while flutter describes faster ones. A single playback can have both kinds of fluctuation and a constant offset.",
-            "A steady reference tone makes the distinction easier to observe. If a nominal 3,000 Hz tone measures 3,001.8 Hz, the indicated instantaneous speed is about 0.06% high, assuming the capture clock and the original tone are accurate. If the measured frequency moves above and below that value during playback, its average gives only part of the picture. The local timing changes matter while the decoder is reading the symbols.",
-            "Laboratory wow and flutter figures depend on measurement conventions such as weighting and the way peaks are reported. The frequency readout in TapeBytes is a diagnostic for its own reference track. Report it as an approximate observation of the capture, with the nominal frequency and conditions noted. A measurement tape or calibrated source serves a different purpose when you want to characterize the deck independently."
+            "The tones rise in pitch and each interval ends a little sooner. For example, a 3,000 Hz tone can come back at 3,001.8 Hz if playback is 0.06% faster.",
+            "The offset can also vary as the tape plays. A slow speed variation is called wow and a faster one is called flutter. Both the average speed and these local changes matter during decoding."
           ]
         },
         {
-          "title": "Why a tiny speed difference matters to FSK",
+          "title": "How can 0.06% shift the reading by nearly five tones?",
           "paragraphs": [
-            "Binary FSK sends one bit per symbol. At 1,200 bit/s, each bit takes about 0.833 ms. A 1 KiB data block contains 8,192 bits, so transmitting its payload alone takes about 6.83 seconds. If the decoder that reads it assumes the nominal rate and playback runs 0.06% fast the whole time, the last bit arrives about 4.1 ms earlier than expected. That is nearly five nominal symbol intervals.",
-            "This calculation describes a reader using a fixed clock for the entire payload. A decoder that reacquires timing or follows the incoming signal can limit the accumulated error. To reproduce the arithmetic, divide 8,192 by 1,200, then multiply the duration by 0.0006. To express the result as symbol intervals, multiply the time difference by 1,200. The calculation excludes the preamble and header and gives no measured failure threshold.",
-            "The reading window matters because it can contain pieces of two adjacent tones when a boundary slips. If their energies are close, the strongest candidate can change as the window moves a few samples. The problem can look intermittent even when the average playback speed barely changes. The example uses binary FSK. At the same number of bits per second, 4-FSK carries two bits per symbol and uses fewer, longer symbol intervals."
+            "In binary FSK, each brief tone interval carries one bit. That interval is called a symbol and lasts about 0.83 milliseconds at 1,200 bit/s. A 1 KiB block, or 1,024 bytes, takes about 6.83 seconds to send during its data portion.",
+            "At 0.06% faster playback, the last tones arrive about 4.1 milliseconds early. For a reader that uses a fixed pace, that is nearly five symbols. The chart shows the difference growing over a single data block. To repeat the calculation, multiply 6.83 seconds by 0.0006 and convert the result to milliseconds."
           ],
           "figure": {
             "alt": "Line chart where a constant 0.06% speed offset grows from zero to 4.10 ms over a 6.83-second FSK block, equivalent to about five symbols.",
-            "caption": "Calculated example for a 1 KiB payload at binary FSK 1,200 bit/s. The dashed line marks one symbol. The graph isolates a constant offset from the faster variations called wow and flutter."
+            "caption": "The line rises because the offset accumulates during reading. Use the dashed line, one symbol long, to compare it with the offset at the end of the block."
           }
         },
         {
-          "title": "What the opening tone and the 3 kHz reference do",
+          "title": "What does the reference tone measure?",
           "paragraphs": [
-            "The opening tone provides one estimate of the overall speed difference. TapeBytes can rescale the captured signal using that estimate and then try the fixed timing path. A single ratio is useful when the whole recording is stretched by roughly the same amount. It cannot describe every local fluctuation on a tape.",
-            "When the Stereo and Reference tone options are enabled on encode, TapeBytes writes data on the left and a continuous 3 kHz pilot on the right. During decode the pilot’s upward zero crossings mark cycles. Their spacing varies with the recording and playback path. After validating the pilot, TapeBytes uses the spacing between crossings to map samples from the data channel onto a corrected clock. Both channels must preserve the timing they shared on the tape.",
-            "A pilot that is too weak, heavily distorted, interrupted, or mixed with the data can fail validation. Set the decoder to match the recording. Keep the two channels separate for a tape recorded with a pilot. For stereo data recorded with the reference switched off, select Stereo and leave the reference off during recovery. The data-derived timing path is available in that mode."
+            "The opening tone helps TapeBytes estimate the average speed error and adjust the reading by one ratio. With Reference tone enabled in Stereo, TapeBytes also writes a continuous 3,000 Hz tone on the right, with data on the left.",
+            "By measuring the continuous tone repeatedly, TapeBytes can follow changes during playback. Both channels must arrive separately and the tone must be readable. A Stereo data recording uses both channels for data."
           ]
         },
         {
-          "title": "How TapeBytes retries a block using the data tones",
+          "title": "How does TapeBytes realign without a continuous tone?",
           "paragraphs": [
-            "If the fixed timing pass leaves gaps in the archive, the decoder can use the validated block header to refine the position of the first data symbol. It examines candidate positions by comparing the energies of the expected tones. The margin between the strongest tone and the runner-up provides a confidence score for each candidate window. A noise floor reduces the influence of near silence.",
-            "The tracking pass updates the read position over groups of 24 data symbols. It searches near the predicted position and penalizes sudden jumps. The resulting position can move gradually as the tape speeds up or slows down. If the block checksum fails, the decoder tries nearby starting phases, such as a shift of half a symbol, so an uncertain transition from the slow header to faster data does not rule out the whole block.",
-            "TapeBytes can also reread a damaged header using its alternating preamble and known format marker. After it has identified the archive layout, it can look near the expected positions of missing blocks. Every candidate data block still has to pass its CRC, and recovery finishes with the archive and per-file verification checks."
-          ]
-        },
-        {
-          "title": "What a recovery result actually tells you",
-          "paragraphs": [
-            "In one TapeBytes development case, the first usable read found 115 of 116 unique blocks. There were two recorded copies, but the count referred to 116 distinct block positions in a single archive. Rereading the remaining block at nearby symbol phases made a CRC-valid read possible. The final archive contained all 116 blocks and passed file verification.",
-            "The case illustrates a timing error that a second pass could address. It gives no general recovery percentage. The other copy of a block can help when part of one copy is damaged, but both copies can be affected by the same recording fault. A tone that survives with correctable timing and a piece of tape whose signal is gone call for different remedies.",
-            "Record the modulation, copy count, channel mode and number of unique blocks for a repeatable comparison. Keep the generated WAV as a known baseline and keep the untouched capture so the same input can be retried. Compare verified output files with the originals. A similar-looking waveform or audible sequence of tones gives only a rough indication that the data survived."
-          ]
-        },
-        {
-          "title": "How to distinguish drift, clipping and dropouts",
-          "paragraphs": [
-            "Check the generated WAV in Decode first. If it passes, compare it with a fresh capture taken from the deck. A steadily shifted pilot points toward a speed difference. A smoothly varying pilot points toward changing speed. Flat-topped waveforms suggest clipping. A sudden level collapse, broken pilot or long interruption suggests signal loss. These are diagnostic clues. More than one fault can be present at the same time.",
-            "Try a new capture with the levels set below clipping and both channels routed separately. If the signal still falls apart during playback, make a short test at a lower data rate and compare verified recoveries. More copies can give the decoder another instance of a damaged block. In a separate stereo pass, the right-channel pilot can help isolate timing from level or routing problems. Save both captures without applying normalization, noise reduction or a mono mix."
+            "When a block is missing, TapeBytes returns to the data tones and tries shifting the intervals in which it reads them. It looks for places where a tone stands out clearly and can adjust its position as the pace changes.",
+            "A new reading must match the CRC, a check value recorded with the block. When the signal disappears from a stretch of tape, shifting the reading can still leave data missing."
           ],
-          "bullets": [
-            "Start by checking whether the original generated WAV verifies before recording it.",
-            "Check the live monitor and the recorded left and right waveforms separately.",
-            "Judge a change in settings by verified files and unique blocks, not by whether the audio sounds steady."
+          "figure": {
+            "asset": "timing-windows",
+            "alt": "Across three tones for 0, 1, 0, a late reading crosses from the middle tone into the next. The adjusted window stays within the middle tone.",
+            "caption": "The tape still carries all three tones. Moving the reading window back can let TapeBytes read the middle tone on its own."
+          }
+        },
+        {
+          "title": "What does successful recovery look like?",
+          "paragraphs": [
+            "In one development test, an initial reading found 115 of 116 distinct pieces. The recording held two copies of each. TapeBytes searched just before and after the expected position of the missing piece and obtained a valid reading.",
+            "The complete archive passed the final checks in that capture. Use the block count to follow the recovery attempts and verify the recovered file to establish whether the test succeeded."
           ]
+        },
+        {
+          "title": "How can I tell timing, level and signal loss apart?",
+          "paragraphs": [
+            "Compare the original WAV with the capture. A shifted reference tone suggests a change in speed. Flattened peaks suggest clipping, where the input level exceeds what the system can represent. A sudden level drop can indicate that part of the signal is missing.",
+            "If the original WAV decodes, try another capture with separate channels and a level that leaves the peaks intact. Keep the original capture so you can compare results."
+          ],
+          "figure": {
+            "asset": "signal-damage",
+            "alt": "The same tone appears intact, with its peaks and troughs flattened by clipping, and with one flat stretch where the signal disappears.",
+            "caption": "Compare the original with both faults. Clipping flattens the peaks. A dropout removes a whole stretch of the wave."
+          }
         }
       ],
       "sources": [
@@ -91,65 +91,65 @@
     },
     "it": {
       "slug": "wow-flutter-recupero-timing",
-      "title": "Wow e flutter su musicassetta: come recuperare il clock dei dati",
-      "description": "Scopri come le variazioni di velocità spostano i simboli FSK e come TapeBytes recupera i blocchi con pilota a 3 kHz, timing adattivo e CRC.",
-      "lead": "Una piastra può riprodurre un segnale dati a una velocità leggermente diversa da quella di registrazione. Anche un piccolo errore fa slittare la finestra con cui il decoder legge i simboli. TapeBytes può correggere il timing usando un riferimento stereo continuo oppure stimarlo dai dati della registrazione.",
+      "title": "Perché la velocità del nastro conta per il recupero dei dati",
+      "description": "Scopri perché una lieve variazione della velocità del nastro può far perdere dati e come TapeBytes prova a recuperarli.",
+      "lead": "La tua piastra riproduce il nastro appena più in fretta del previsto. All’ascolto potresti accorgertene a fatica, ma TapeBytes può finire a leggere il tono successivo. Vediamo come ritrova il ritmo della registrazione.",
       "sections": [
         {
-          "title": "Scarto di velocità, wow e flutter",
+          "title": "Che cosa cambia quando il nastro gira più in fretta?",
           "paragraphs": [
-            "Uno scarto di velocità costante allunga o accorcia tutto il segnale. Quando la piastra gira più in fretta, le frequenze salgono e gli intervalli fra simboli si accorciano. La durata dei simboli e le frequenze dei toni cambiano insieme. Wow e flutter sono variazioni nel tempo. Il wow indica oscillazioni più lente, il flutter oscillazioni più rapide. Una stessa riproduzione può contenere entrambe e uno scarto medio.",
-            "Un tono stabile aiuta a distinguere questi casi. Se un riferimento nominale di 3.000 Hz viene letto a 3.001,8 Hz, la velocità istantanea risulta maggiore di circa lo 0,06%, a condizione che il clock dell’interfaccia audio e il tono originale siano accurati. Se durante la riproduzione la frequenza sale e scende, il valore medio descrive solo una parte del fenomeno. Per il decoder conta anche il momento preciso in cui cambiano i simboli.",
-            "Le misure di laboratorio del wow e del flutter dipendono dalla ponderazione usata e da come vengono rilevati i picchi. La frequenza mostrata da TapeBytes è un aiuto per leggere la propria traccia di riferimento. Se la riporti, indicala come stima della cattura e specifica il tono nominale e le condizioni. Per caratterizzare in modo indipendente la piastra serve una sorgente di misura adatta."
+            "I toni diventano più acuti e ogni tratto di suono finisce un po’ prima. Per esempio, un tono registrato a 3.000 Hz può riapparire a 3.001,8 Hz se la riproduzione è più veloce dello 0,06%.",
+            "Lo scarto può anche cambiare mentre il nastro scorre. Un’oscillazione lenta della velocità si chiama wow, una rapida si chiama flutter. Per leggere bene contano sia la velocità media sia queste variazioni locali."
           ]
         },
         {
-          "title": "Quanto si accumula un piccolo errore di velocità",
+          "title": "Come può lo 0,06% spostare la lettura di quasi cinque toni?",
           "paragraphs": [
-            "La FSK binaria trasmette un bit per simbolo. A 1.200 bit/s ogni bit dura circa 0,833 ms. Un blocco dati da 1 KiB contiene 8.192 bit, quindi richiede circa 6,83 secondi per la sola trasmissione del contenuto. Se la riproduzione resta più veloce dello 0,06% e il decoder usa il ritmo nominale, l’ultimo bit arriva circa 4,1 ms prima del previsto. È uno spostamento di quasi cinque simboli.",
-            "Il conto descrive una lettura che usa un clock fisso per tutto il blocco. Un decoder che si riaggancia o segue il segnale in ingresso può contenere lo scarto. Puoi rifare il calcolo dividendo 8.192 per 1.200 e moltiplicando la durata per 0,0006. Per passare dai secondi al numero d’intervalli, moltiplica il risultato per 1.200. Preambolo e intestazione sono esclusi. La stima serve a capire l’ordine di grandezza dell’errore che si accumula.",
-            "Se la finestra di lettura si sposta verso il confine fra due simboli, contiene una parte del tono precedente e una parte del successivo. Lo spostamento di pochi campioni può cambiare quale tono risulta più forte. Questo spiega perché un problema sembri intermittente anche con una velocità media quasi corretta. L’esempio usa la FSK binaria. A parità di bit/s, 4-FSK porta due bit per simbolo e richiede meno simboli al secondo."
+            "Nella FSK binaria ogni breve tratto di tono porta un bit. Quel tratto si chiama simbolo e dura circa 0,83 millisecondi a 1.200 bit/s. Un blocco di dati da 1 KiB, cioè 1.024 byte, richiede circa 6,83 secondi per la sola parte dati.",
+            "Se la piastra corre dello 0,06% più veloce, gli ultimi toni arrivano circa 4,1 millisecondi in anticipo. Per una lettura che procede sempre allo stesso ritmo, sono quasi cinque simboli. Il grafico mostra come la differenza cresce nel corso di un solo blocco. Per rifare il conto, moltiplica 6,83 secondi per 0,0006 e converti il risultato in millisecondi."
           ],
           "figure": {
             "alt": "Grafico di uno scarto costante dello 0,06%: da zero a 4,10 ms in un blocco FSK da 6,83 secondi, circa cinque simboli.",
-            "caption": "Esempio calcolato per 1 KiB di dati con FSK binaria a 1.200 bit/s. Il tratteggio marca un simbolo. Il grafico mostra lo scarto costante, separato dalle variazioni di wow e flutter."
+            "caption": "La linea sale perché lo scarto si somma durante la lettura. Usa il tratteggio, pari alla durata di un simbolo, per confrontarlo con lo scarto alla fine del blocco."
           }
         },
         {
-          "title": "A cosa servono il tono iniziale e il riferimento a 3 kHz",
+          "title": "Che cosa misura il tono di riferimento?",
           "paragraphs": [
-            "Il tono iniziale permette di stimare uno scarto medio di velocità. TapeBytes può ridimensionare la cattura con un solo rapporto e tentare la lettura a passo fisso. Questo aiuta se tutta la registrazione è allungata o accorciata di una proporzione simile. Le oscillazioni locali richiedono informazioni più frequenti.",
-            "Quando in Codifica sono attivi Stereo e Tono di riferimento, TapeBytes scrive i dati a sinistra e un pilota continuo a 3 kHz a destra. Durante la decodifica, i passaggi del pilota per lo zero dal basso verso l’alto segnano i cicli. La loro distanza varia con la registrazione e la riproduzione. Dopo aver verificato il pilota, TapeBytes usa quelle distanze per ricampionare il canale dati su una base temporale corretta. I due canali devono mantenere la relazione temporale che avevano sul nastro.",
-            "Un pilota molto debole, distorto, interrotto o miscelato ai dati può fallire i controlli. Imposta Decodifica in base alla registrazione. Mantieni separati i canali per un nastro registrato con il pilota. Se hai registrato in stereo dati, scegli Stereo e lascia il tono di riferimento spento anche in lettura. Il recupero del timing dai toni dei dati funziona anche in questa modalità."
+            "Il tono di apertura aiuta TapeBytes a stimare lo scarto medio e a correggere l’intera lettura di una stessa proporzione. Quando attivi anche Tono di riferimento in Stereo, TapeBytes scrive a destra un tono continuo a 3.000 Hz e a sinistra i dati.",
+            "Misurando più volte il tono continuo, TapeBytes può seguire variazioni che cambiano durante la riproduzione. Per questa correzione entrambi i canali devono arrivare separati e il tono deve essere leggibile. Una registrazione in Dati stereo usa entrambi i canali per i dati."
           ]
         },
         {
-          "title": "Come TapeBytes riprova la lettura dai toni dei dati",
+          "title": "Come si riallinea TapeBytes senza il tono continuo?",
           "paragraphs": [
-            "Quando il tentativo a passo fisso lascia blocchi mancanti, il decoder può usare l’intestazione con CRC valido per rifinire la posizione del primo simbolo dati. A ogni posizione candidata confronta l’energia dei toni attesi. La distanza fra il tono più forte e il secondo dà una misura di confidenza. Una soglia di fondo riduce il peso dei tratti quasi silenziosi.",
-            "Il tracciamento aggiorna la posizione di lettura per gruppi di 24 simboli dati. Cerca vicino alla posizione prevista e penalizza gli spostamenti bruschi. La finestra può così muoversi gradualmente mentre cambia la velocità del nastro. Se il CRC del blocco fallisce, il decoder prova fasi iniziali vicine, per esempio uno spostamento di mezzo simbolo, così un aggancio incerto fra intestazione lenta e dati veloci non preclude la lettura.",
-            "TapeBytes può anche rileggere un’intestazione danneggiata usando il preambolo alternato e il marcatore di formato noto. Quando ha riconosciuto la disposizione dell’archivio, può cercare vicino alle posizioni previste dei blocchi mancanti. Ogni blocco candidato deve comunque superare il proprio CRC. Alla fine vengono eseguiti i controlli sull’archivio e sui singoli file."
-          ]
-        },
-        {
-          "title": "Come interpretare un recupero riuscito",
-          "paragraphs": [
-            "In una prova di sviluppo di TapeBytes, la prima lettura utile ha trovato 115 blocchi unici su 116. Le copie registrate erano due, ma il conteggio si riferiva alle 116 posizioni distinte di un archivio. Rileggere il blocco mancante con fasi di partenza vicine ha prodotto un blocco con CRC valido. L’archivio finale conteneva tutti i 116 blocchi e ha superato la verifica dei file.",
-            "Il caso illustra un errore temporale sul quale un nuovo tentativo è stato utile. Il risultato dipende dalla cattura e dalle condizioni di quella prova. La seconda copia può servire quando una delle due è danneggiata, ma un difetto di registrazione può colpirle entrambe. Una deriva correggibile e una sezione senza più traccia del segnale richiedono rimedi diversi.",
-            "Per un confronto registra la modulazione, il numero di copie, la modalità dei canali e il conteggio di blocchi unici. Conserva il WAV generato come riferimento e la cattura originale per ripetere la lettura. Confronta i file verificati con quelli di partenza. Ascoltare toni regolari o vedere una forma d’onda simile offre solo un’indicazione preliminare."
-          ]
-        },
-        {
-          "title": "Come distinguere deriva, saturazione e cadute di segnale",
-          "paragraphs": [
-            "Verifica prima il WAV generato in Decodifica. Se passa, confrontalo con una nuova cattura dalla piastra. Un pilota spostato in modo stabile indica un possibile scarto di velocità. Se il pilota varia gradualmente, il tempo cambia durante la lettura. Picchi appiattiti suggeriscono saturazione. Un calo improvviso del livello, un pilota spezzato o una lunga interruzione possono indicare perdita del segnale. Più cause possono essere presenti insieme.",
-            "Prova un’altra cattura con i livelli sotto la saturazione e con i canali instradati separatamente. Se la lettura continua a fallire, registra un breve campione a bitrate inferiore e confronta i file recuperati. Più copie possono offrire un’altra lettura di un blocco danneggiato. Una prova stereo con il riferimento a destra aiuta a separare i problemi di tempo da quelli di livello o di collegamento. Conserva le catture senza normalizzarle, filtrare il rumore o miscelarle in mono."
+            "Se una lettura lascia un blocco mancante, TapeBytes torna ai toni dei dati e prova a spostare di poco gli intervalli in cui li legge. Cerca punti in cui un tono emerge chiaramente e può adattare la posizione man mano che il ritmo cambia.",
+            "Ogni nuovo risultato deve far tornare il CRC, un valore di controllo registrato insieme al blocco. Se l’audio è scomparso in un tratto di nastro, spostare la lettura può lasciare comunque dati mancanti."
           ],
-          "bullets": [
-            "Controlla se il WAV generato si decodifica prima di registrarlo.",
-            "Esamina separatamente il monitor e le forme d’onda registrate a sinistra e a destra.",
-            "Valuta le impostazioni confrontando i file verificati e i blocchi unici recuperati."
+          "figure": {
+            "asset": "timing-windows",
+            "alt": "Su tre toni 0, 1, 0, una lettura in ritardo attraversa il confine tra il tono centrale e il successivo. La finestra corretta resta nel tono centrale.",
+            "caption": "Il nastro contiene ancora tutti e tre i toni. Spostando indietro l’intervallo di ascolto, TapeBytes può leggere il tono centrale senza prendere parte del successivo."
+          }
+        },
+        {
+          "title": "Che cosa significa un recupero riuscito?",
+          "paragraphs": [
+            "In una prova di sviluppo, una prima lettura ha trovato 115 dei 116 pezzi distinti. La registrazione conteneva due copie per pezzo. TapeBytes ha cercato il pezzo mancante poco prima e poco dopo il punto previsto e ha ottenuto una lettura valida.",
+            "L’archivio completo ha superato i controlli finali in quella cattura. Usa il conteggio dei blocchi per seguire i tentativi e verifica il file recuperato per stabilire se la prova è riuscita."
           ]
+        },
+        {
+          "title": "Come distinguo ritardo, volume e perdita di segnale?",
+          "paragraphs": [
+            "Confronta il WAV originale con la cattura. Un tono di riferimento spostato suggerisce un cambio di velocità. Picchi appiattiti indicano possibile saturazione, cioè un livello più alto di quello che l’ingresso può rappresentare. Un calo improvviso può indicare che una parte del segnale è andata persa.",
+            "Se il WAV originale funziona, prova una nuova cattura con i canali separati e con un livello che non appiattisca i picchi. Conserva la cattura originale per confrontare i risultati."
+          ],
+          "figure": {
+            "asset": "signal-damage",
+            "alt": "Lo stesso tono appare integro, con le cime e i fondi appiattiti dalla saturazione, e con un tratto piatto dove il segnale scompare.",
+            "caption": "Confronta il tono originale con i due difetti. Nella saturazione i picchi si appiattiscono. Durante una caduta di segnale sparisce un intero tratto di oscillazione."
+          }
         }
       ],
       "sources": [
@@ -167,6 +167,252 @@
         },
         {
           "label": "TapeBytes, sorgente del recupero del timing",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/fsk-timing.js"
+        }
+      ]
+    },
+    "es": {
+      "slug": "velocidad-de-cinta-wow-flutter",
+      "title": "Cómo afecta la velocidad de la cinta a la recuperación",
+      "description": "Entiende por qué un pequeño cambio de velocidad puede perder datos y cómo TapeBytes intenta realinear los tonos.",
+      "lead": "Tu pletina reproduce la cinta un poco más rápido de lo previsto. Apenas se nota al oído, pero TapeBytes puede acabar leyendo el tono siguiente. Así vuelve a encontrar el ritmo.",
+      "sections": [
+        {
+          "title": "¿Qué cambia si la cinta avanza más rápido?",
+          "paragraphs": [
+            "Los tonos se vuelven más agudos y cada intervalo termina antes. Un tono de 3.000 Hz puede reproducirse a 3.001,8 Hz si la velocidad sube un 0,06 %.",
+            "La velocidad también puede oscilar durante la lectura. Una variación lenta se llama wow y una rápida, flutter. Importan tanto la velocidad media como esas variaciones locales."
+          ]
+        },
+        {
+          "title": "¿Cómo puede un 0,06 % desplazar la lectura casi cinco tonos?",
+          "paragraphs": [
+            "Con FSK binaria cada intervalo, llamado símbolo, lleva un bit y dura unos 0,83 ms a 1.200 bit/s. Transmitir los 1.024 bytes de un bloque de 1 KiB lleva unos 6,83 segundos, contando solo los datos.",
+            "Si los tonos llegan un 0,06 % más rápido, al final se adelantan unos 4,1 ms, casi cinco símbolos al ritmo nominal. Multiplica 6,83 por 0,0006 y convierte los segundos a milisegundos para repetir el cálculo."
+          ],
+          "figure": {
+            "alt": "Un desvío constante del 0,06 % acumula 4,10 ms en los 6,83 segundos de un bloque FSK, casi cinco símbolos.",
+            "caption": "La línea aumenta porque el desfase se acumula. Usa la línea discontinua, de un símbolo, para comparar el valor al final del bloque."
+          }
+        },
+        {
+          "title": "¿Qué mide el tono de referencia?",
+          "paragraphs": [
+            "El tono inicial ayuda a compensar la diferencia media. Con un tono de referencia continuo, se guardan los datos a la izquierda y 3.000 Hz a la derecha para seguir también los cambios durante la reproducción.",
+            "Mantén ambos canales separados si has grabado con referencia. En Datos estéreo, los dos canales llevan datos y el lector busca el ritmo en esos mismos tonos."
+          ]
+        },
+        {
+          "title": "¿Cómo se realinea TapeBytes sin el tono continuo?",
+          "paragraphs": [
+            "Si falta un bloque, TapeBytes vuelve a los tonos de los datos. Prueba a mover ligeramente los intervalos de lectura y busca posiciones donde destaque un tono claro.",
+            "El bloque debe seguir coincidiendo con el CRC, un valor de control guardado con sus datos. Si el sonido desapareció, mover el intervalo puede dejar la pérdida sin resolver."
+          ],
+          "figure": {
+            "asset": "timing-windows",
+            "alt": "En la secuencia 0, 1, 0, una lectura tardía abarca parte del tono siguiente. La ventana ajustada queda dentro del tono central.",
+            "caption": "La cinta aún contiene los tres tonos. Desplazar la ventana hacia atrás permite leer el tono central por separado."
+          }
+        },
+        {
+          "title": "¿Cómo se reconoce un resultado válido?",
+          "paragraphs": [
+            "En una prueba de desarrollo, una primera lectura encontró 115 de 116 bloques distintos aunque había dos copias. Al buscar un poco antes y después de la posición esperada, TapeBytes obtuvo una lectura válida del que faltaba.",
+            "En esa captura se pudo verificar el paquete completo. Usa el contador para seguir la lectura y comprueba el archivo final para evaluar tu propia prueba."
+          ]
+        },
+        {
+          "title": "¿Cómo distingo velocidad, saturación y pérdida de señal?",
+          "paragraphs": [
+            "Compara la captura con el WAV original. Un tono de referencia desplazado apunta a un cambio de velocidad. Las cimas planas sugieren saturación y una caída brusca del nivel puede indicar que se perdió un tramo de señal.",
+            "Si el WAV original funciona, prueba otra captura con los canales separados y un nivel que conserve los picos. Guarda ambas para comparar."
+          ],
+          "figure": {
+            "asset": "signal-damage",
+            "alt": "El mismo tono, intacto, con picos aplanados por saturación y con un tramo sin señal.",
+            "caption": "Compara el original con los dos defectos. En la saturación se aplanan los picos. En una caída desaparece un tramo de la onda."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "Audio Precision, medición de wow y flutter",
+          "url": "https://www.audioprecision.com/fileadmin-ap/technical-library/AP-8211.0043_ATS1-A_Users_Manual.pdf#page=100"
+        },
+        {
+          "label": "GNU Radio, sincronización de símbolos",
+          "url": "https://wiki.gnuradio.org/index.php/Symbol_Sync"
+        },
+        {
+          "label": "Dire Wolf, código del demodulador AFSK",
+          "url": "https://github.com/wb2osz/direwolf/blob/master/src/demod_afsk.c"
+        },
+        {
+          "label": "Alineación de los tonos FSK en TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/fsk-timing.js"
+        }
+      ]
+    },
+    "fr": {
+      "slug": "vitesse-bande-wow-flutter",
+      "title": "Pourquoi la vitesse de la bande compte pour la récupération",
+      "description": "Voyez comment un petit écart de vitesse décale la lecture des sons et comment TapeBytes tente de la recaler.",
+      "lead": "Votre platine tourne à peine plus vite que prévu. La différence peut passer inaperçue à l’oreille, mais TapeBytes peut finir par lire le son suivant. Voici comment il retrouve le rythme.",
+      "sections": [
+        {
+          "title": "Que se passe-t-il si la bande tourne plus vite ?",
+          "paragraphs": [
+            "Les sons deviennent plus aigus et leurs intervalles raccourcissent. Un son de 3 000 Hz peut revenir à 3 001,8 Hz si la vitesse de lecture augmente de 0,06 %.",
+            "La vitesse peut également osciller pendant la lecture. Une variation lente s’appelle wow et une variation rapide, flutter. L’écart moyen et les fluctuations locales peuvent tous deux gêner la lecture."
+          ]
+        },
+        {
+          "title": "Comment 0,06 % peut-il décaler la lecture de presque cinq sons ?",
+          "paragraphs": [
+            "En FSK binaire, chaque intervalle, appelé symbole, porte un bit. À 1 200 bit/s il dure environ 0,83 ms. La partie de données d’un bloc de 1 024 octets dure environ 6,83 secondes.",
+            "Avec une vitesse supérieure de 0,06 %, les derniers sons arrivent environ 4,1 ms trop tôt. Cela représente presque cinq symboles si la lecture garde le rythme prévu. Multipliez 6,83 par 0,0006 puis convertissez en millisecondes."
+          ],
+          "figure": {
+            "alt": "Un écart constant de 0,06 % cumule 4,10 ms en 6,83 secondes sur un bloc FSK, soit presque cinq symboles.",
+            "caption": "La courbe monte parce que l’écart s’accumule. Le trait pointillé donne la durée d’un symbole pour comparer avec l’écart en fin de bloc."
+          }
+        },
+        {
+          "title": "Que mesure le son de référence ?",
+          "paragraphs": [
+            "Le son de départ aide à corriger l’écart moyen. Un son de référence continu à 3 000 Hz à droite, avec les données à gauche, permet aussi de suivre les variations pendant la lecture.",
+            "Pour utiliser la référence, gardez les canaux séparés. En données stéréo, les deux canaux portent des données et la recherche du rythme s’appuie sur leurs sons."
+          ]
+        },
+        {
+          "title": "Comment TapeBytes retrouve-t-il le rythme sans son continu ?",
+          "paragraphs": [
+            "S’il manque un bloc, TapeBytes revient aux sons des données. Il essaie de décaler les intervalles de lecture et cherche les positions où un son ressort clairement.",
+            "Le bloc obtenu doit encore passer le CRC, une valeur de contrôle enregistrée avec les données. Un déplacement peut rester insuffisant si une partie du signal a disparu."
+          ],
+          "figure": {
+            "asset": "timing-windows",
+            "alt": "Pour 0, 1, 0, une lecture en retard déborde du son central sur le suivant. La fenêtre recalée reste dans le son du milieu.",
+            "caption": "La bande contient toujours les trois sons. En reculant la fenêtre, TapeBytes peut lire le son central seul."
+          }
+        },
+        {
+          "title": "À quoi ressemble une récupération réussie ?",
+          "paragraphs": [
+            "Dans un essai de développement, la première lecture a trouvé 115 des 116 blocs distincts, malgré deux copies. TapeBytes a trouvé le bloc manquant en cherchant un peu avant et après sa position attendue.",
+            "Dans cette capture, l’archive complète a passé les contrôles. Suivez le compteur pour comprendre les tentatives et vérifiez le fichier obtenu pour évaluer votre essai."
+          ]
+        },
+        {
+          "title": "Comment distinguer vitesse, saturation et perte du signal ?",
+          "paragraphs": [
+            "Comparez le WAV généré à la capture. Un son de référence décalé peut indiquer un changement de vitesse. Des crêtes aplaties suggèrent une saturation. Une chute brutale de niveau peut signaler une perte de signal.",
+            "Si le WAV d’origine fonctionne, essayez une nouvelle capture avec les deux canaux séparés et un niveau qui préserve les crêtes. Gardez les captures pour comparer."
+          ],
+          "figure": {
+            "asset": "signal-damage",
+            "alt": "Le même son intact, avec des crêtes aplaties par saturation et avec un passage sans signal.",
+            "caption": "Comparez le son original avec les deux défauts. La saturation aplatit les crêtes. Une perte de signal efface un morceau de l’onde."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "Audio Precision, mesure du wow et du flutter",
+          "url": "https://www.audioprecision.com/fileadmin-ap/technical-library/AP-8211.0043_ATS1-A_Users_Manual.pdf#page=100"
+        },
+        {
+          "label": "GNU Radio, synchronisation des symboles",
+          "url": "https://wiki.gnuradio.org/index.php/Symbol_Sync"
+        },
+        {
+          "label": "Dire Wolf, code du démodulateur AFSK",
+          "url": "https://github.com/wb2osz/direwolf/blob/master/src/demod_afsk.c"
+        },
+        {
+          "label": "Recalage des sons FSK dans TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/fsk-timing.js"
+        }
+      ]
+    },
+    "de": {
+      "slug": "bandgeschwindigkeit-wow-flutter",
+      "title": "Wie die Bandgeschwindigkeit die Wiederherstellung beeinflusst",
+      "description": "Sieh, wie eine kleine Geschwindigkeitsabweichung die Datentöne verschiebt und wie TapeBytes die Leseposition korrigiert.",
+      "lead": "Dein Deck spielt das Band etwas schneller ab als erwartet. Beim Hören fällt es kaum auf, doch TapeBytes kann dadurch den nächsten Ton lesen. So findet es wieder den Rhythmus.",
+      "sections": [
+        {
+          "title": "Was ändert sich, wenn das Band schneller läuft?",
+          "paragraphs": [
+            "Die Töne werden höher und die Intervalle kürzer. Ein Referenzton mit 3.000 Hz kann bei 0,06 % schnellerer Wiedergabe als 3.001,8 Hz ankommen.",
+            "Die Geschwindigkeit kann auch im Lauf der Wiedergabe schwanken. Langsame Schwankungen heißen Wow, schnelle Flutter. Sowohl die mittlere Abweichung als auch diese örtlichen Änderungen können beim Lesen eine Rolle spielen."
+          ]
+        },
+        {
+          "title": "Wie können 0,06 % die Lesung um fast fünf Töne verschieben?",
+          "paragraphs": [
+            "Bei binärer FSK trägt jedes Tonintervall, das Symbol, ein Bit. Bei 1.200 bit/s dauert es etwa 0,83 ms. Ein Datenblock mit 1.024 Byte braucht allein für die Daten rund 6,83 Sekunden.",
+            "Läuft das Band 0,06 % schneller, kommen die letzten Töne rund 4,1 ms früher an. Das sind bei unverändertem Leserhythmus fast fünf Symbole. Rechne 6,83 Sekunden × 0,0006 und wandle das Ergebnis in Millisekunden um."
+          ],
+          "figure": {
+            "alt": "Eine konstante Abweichung von 0,06 % summiert sich in 6,83 Sekunden eines FSK-Blocks auf 4,10 ms, fast fünf Symbole.",
+            "caption": "Die Linie steigt, weil sich der Versatz summiert. Vergleiche am Blockende die Höhe mit der gestrichelten Linie für ein Symbol."
+          }
+        },
+        {
+          "title": "Was misst der Referenzton?",
+          "paragraphs": [
+            "Der Startton hilft, die mittlere Abweichung zu schätzen. Ein durchgehender Referenzton mit 3.000 Hz rechts, neben den Daten links, gibt TapeBytes auch während der Wiedergabe einen Anhaltspunkt für Tempoänderungen.",
+            "Halte für diese Korrektur beide Kanäle getrennt. Bei Stereodaten tragen beide Kanäle Daten und TapeBytes sucht den Rhythmus in diesen Tönen."
+          ]
+        },
+        {
+          "title": "Wie richtet TapeBytes die Lesung ohne Dauerton neu aus?",
+          "paragraphs": [
+            "Fehlt ein Block, analysiert TapeBytes die Datentöne erneut. Es verschiebt die Leseintervalle leicht und sucht Stellen, an denen ein Ton deutlich erkennbar ist.",
+            "Die neuen Daten müssen zum gespeicherten Blockprüfwert CRC passen. Ist der Ton an einer Stelle verschwunden, kann die Verschiebung die Lücke nicht unbedingt beheben."
+          ],
+          "figure": {
+            "asset": "timing-windows",
+            "alt": "Bei 0, 1, 0 reicht das verspätete Lesefenster bis in den nächsten Ton. Das korrigierte Fenster liegt innerhalb des mittleren Tons.",
+            "caption": "Alle drei Töne liegen auf dem Band. Verschiebt TapeBytes das Fenster zurück, kann es den mittleren Ton einzeln lesen."
+          }
+        },
+        {
+          "title": "Woran erkenne ich eine erfolgreiche Wiederherstellung?",
+          "paragraphs": [
+            "In einem Entwicklungstest fand die erste Lesung 115 von 116 verschiedenen Blöcken, obwohl zwei Kopien vorlagen. Eine Suche kurz vor und nach der erwarteten Stelle ergab eine gültige Lesung des letzten Blocks.",
+            "Das vollständige Archiv bestand in dieser Aufzeichnung die Prüfung. Verfolge die Versuche mit dem Blockzähler und prüfe zum Schluss die wiederhergestellte Datei."
+          ]
+        },
+        {
+          "title": "Wie unterscheide ich Tempo, Übersteuerung und Signalaussetzer?",
+          "paragraphs": [
+            "Vergleiche die ursprüngliche WAV-Datei und die Aufzeichnung. Ein verschobener Referenzton deutet auf ein anderes Tempo hin. Abgeflachte Spitzen können durch Übersteuerung entstehen, ein plötzlicher Pegelabfall durch einen Aussetzer.",
+            "Wenn die erzeugte WAV-Datei funktioniert, versuche eine weitere Aufzeichnung mit getrennten Kanälen und einem Pegel, der die Spitzen unverändert lässt. Bewahre die Aufzeichnungen zum Vergleich auf."
+          ],
+          "figure": {
+            "asset": "signal-damage",
+            "alt": "Derselbe Ton unverändert, mit abgeflachten Spitzen durch Übersteuerung und mit einer Stelle ohne Signal.",
+            "caption": "Vergleiche das Original mit beiden Fehlern. Übersteuerung flacht die Spitzen ab. Bei einem Aussetzer fehlt ein Abschnitt der Schwingung."
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "Audio Precision, Messung von Wow und Flutter",
+          "url": "https://www.audioprecision.com/fileadmin-ap/technical-library/AP-8211.0043_ATS1-A_Users_Manual.pdf#page=100"
+        },
+        {
+          "label": "GNU Radio, Symbolsynchronisation",
+          "url": "https://wiki.gnuradio.org/index.php/Symbol_Sync"
+        },
+        {
+          "label": "Dire Wolf, AFSK-Demodulator",
+          "url": "https://github.com/wb2osz/direwolf/blob/master/src/demod_afsk.c"
+        },
+        {
+          "label": "Ausrichtung der FSK-Töne in TapeBytes",
           "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/fsk-timing.js"
         }
       ]

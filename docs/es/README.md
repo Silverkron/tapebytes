@@ -4,7 +4,7 @@
 
 **Convierte archivos pequeños en audio, grábalos en un casete y recupéralos desde el navegador.** TapeBytes es una aplicación gratuita para aficionados a la retroinformática y a la transmisión de datos mediante sonido. Genera señales FSK/4-FSK en WAV y verifica CRC32 y SHA-256 antes de ofrecer los archivos recuperados.
 
-[Abrir TapeBytes en español](https://tapebytes.lucasciacca.com/es/) · [Guía práctica y problemas comunes](guia.md) · [Documentación técnica en inglés](../README.md)
+[Abrir TapeBytes en español](https://tapebytes.lucasciacca.com/es/) · [Guías técnicas ilustradas](https://tapebytes.lucasciacca.com/es/guide/#technical-guide-index) · [Guía práctica y problemas comunes](guia.md) · [Referencia técnica en inglés](../README.md)
 
 ![Casete animado de TapeBytes con detalles violetas e indicadores azules](../assets/cassette-preview.gif)
 

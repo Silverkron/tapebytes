@@ -10,15 +10,14 @@
     "en": {
       "slug": "stereo-data-reference-mono",
       "title": "Stereo data, a 3 kHz reference or mono: cassette channel modes",
-      "description": "Compare TapeBytes cassette channel modes, see what is recorded on left and right, and choose a setup for more capacity or reliable timing.",
-      "lead": "TapeBytes can record data on the left with a 3 kHz timing reference on the right, place data blocks on both stereo channels, or use one isolated channel in mono. The best setting depends on your recording path and whether you want a separate reference, more room for data, or support for a mono device.",
+      "description": "See what travels on the left and right in mono, stereo with reference and stereo data, and why one channel can go quiet.",
+      "lead": "A quiet channel can be part of the WAV or a symptom of a connection problem. See what TapeBytes sends on the left and right and how to tell those cases apart.",
       "sections": [
         {
-          "title": "What TapeBytes puts on the left and right channels",
+          "title": "What travels on the left and right?",
           "paragraphs": [
-            "Stereo with the reference enabled is the default choice for a new recording. It gives the decoder a continuous pilot alongside the data. Stereo with the reference disabled allocates both channels to blocks of the same archive. Mono carries the archive as a single data stream, which suits a mono deck or an interface that reports only one usable input.",
-            "Channel layout, modulation and copy count are separate choices. The channel layout decides where the signals go. The FSK or 4-FSK profile determines which tones represent symbols and how quickly they are sent. Copy count determines how often the archive’s blocks are written. A stereo WAV says that the file contains two channels, while the options used for recording determine what each channel actually contains.",
-            "Use the same mode for the first decode attempt. A file captured in stereo might contain a pilot, two streams of data blocks or a useful signal on only one side. Automatic input detection follows the number of channels the device reports. You still choose how to interpret the recording."
+            "In Mono, TapeBytes uses one audio channel for data. In Stereo with Reference tone, the files travel on the left and the right plays a steady 3,000 Hz tone that helps track tape speed.",
+            "In Stereo data, both channels carry file contents. TapeBytes splits the data into numbered pieces called blocks and can send two different blocks at the same time."
           ],
           "table": {
             "headers": [
@@ -31,8 +30,8 @@
               [
                 "Stereo with reference",
                 "Data",
-                "Continuous 3 kHz pilot",
-                "Preserve a separate timing reference"
+                "Steady tone at 3,000 Hz",
+                "Follow changes in tape speed"
               ],
               [
                 "Stereo data",
@@ -50,31 +49,33 @@
           }
         },
         {
-          "title": "Keep the recording path in stereo",
+          "title": "How can I check that both channels reach the deck?",
           "paragraphs": [
-            "For a recording, connect the computer or interface line output to the deck’s line input. For recovery, connect the deck’s line output to a stereo input or to two separately mapped inputs on an interface. Check that the input device reports two channels and that left and right remain distinguishable in the captured WAV. A stereo plug by itself does not establish that the operating system, interface or adapter actually delivers two separate tracks.",
-            "Disable mono summing in the hardware and operating system. Adding two data channels together overlaps symbols that may carry different tones at the same time. Adding the pilot to the data can also interfere with tone detection. A valid mono recovery attempt starts from a genuine single-channel recording or an isolated track exported from an existing stereo capture.",
-            "TapeBytes preserves both channels when capturing a stereo input. The playback monitor listens to the left channel, so hearing only the data side during monitoring is consistent with a stereo capture. Inspect the two meters or the recorded stereo waveform when you need to diagnose the routing. In Mono, Decode reads the left channel of a stereo file. If you mean to test the right track in isolation, extract it as a mono WAV first."
+            "Use the deck’s line input and output. For capture, use a stereo input or two interface inputs mapped separately to left and right. A single stereo-looking connector can still feed a mono mix.",
+            "Use the two meters or open the captured WAV and compare the tracks. Playback in Decode listens to the left. To test just the right, first save that track as a mono WAV. In Mono mode, TapeBytes reads the left channel of a stereo WAV."
+          ],
+          "figure": {
+            "asset": "stereo-connections",
+            "alt": "For recording, computer LINE OUT connects to deck LINE IN. For capture, deck LINE OUT connects to computer LINE IN. Left and right stay separate.",
+            "caption": "Follow the arrows for the operation you need. The signal travels in opposite directions during recording and capture. Left stays left and right stays right."
+          }
+        },
+        {
+          "title": "Where do the two copies go?",
+          "paragraphs": [
+            "With one copy, imagine three blocks A, B and C. TapeBytes can write A and B together, one on the left and one on the right. C still has to go on by itself, so one track can be quiet for that stretch.",
+            "With two copies in Stereo data, each block returns on the opposite channel at a different time. TapeBytes can collect usable blocks from both tracks. When the right is reserved for a reference tone, all data copies stay on the left."
           ]
         },
         {
-          "title": "How one, two or more copies use the two channels",
+          "title": "When can TapeBytes keep both channels busier?",
           "paragraphs": [
-            "With one copy in stereo data mode, the codec places successive blocks on alternating channels and writes pairs in parallel when possible. For an archive containing multiple blocks, each intact channel may supply only part of the archive. Keep both channels for the complete read. A single-block archive uses one data slot, so a quiet second track can be expected.",
-            "With two copies, corresponding blocks are placed on opposite channels and at different times. That arrangement lets the decoder combine validated blocks from either track and from either recording of a block. It can also let a complete isolated channel supply the whole archive. The channel still has to contain a readable copy of every block and the associated headers.",
-            "Three and five copies use pairs of rounds plus one extra round. Extra copies occupy tape time. They help when an earlier copy of a block was lost but another copy survives. In reference mode, all data copies remain on the left. The right signal provides timing assistance and contains no second recording of those blocks. For capacity estimates, select both the channel mode and copy count in Encode before comparing durations."
-          ]
-        },
-        {
-          "title": "Why the right channel sometimes goes quiet in stereo data mode",
-          "paragraphs": [
-            "When three blocks A, B and C remain, the original stereo layout can write A and B together, then use a slot for C alone on one channel. With two copies, C can appear alone first on one track and later on the other. The unused track in those intervals is a consequence of the layout. Header gaps and the start or end of the signal can also account for short quiet periods.",
-            "TapeBytes uses the newer crossed layout, TVBLK005, when placing the final three blocks across three paired slots shortens the recording. The superscripts in the table identify the first and second copies. The first and second copies of a block still use different channels and time slots. One channel may stop earlier within a pair if it carries the shorter final block.",
-            "You can reproduce the layout comparison with a packed archive of 2,828 bytes, FSK 1,200 bit/s, two copies and no voice introduction. The planner yields approximately 30.70 seconds for TVBLK004 and 25.90 seconds for TVBLK005. At 2,200 packed bytes with the same settings, the last block is short enough that the original paired layout is selected, yielding approximately 22.32 seconds. These are durations of generated signals. Actual recovery also depends on the tape, deck and capture path."
+            "With three blocks of similar length left to record and two copies of each, TapeBytes can pair them in three time intervals. The chart labels name the layouts. TVBLK004 is the earlier layout and TVBLK005 is the crossed layout. A₁ and A₂ are the two copies of the same block.",
+            "In the chart example the crossed layout takes 25.90 seconds instead of 30.70. When one block in a pair ends sooner, its channel can still be quiet until the next pair."
           ],
           "table": {
             "headers": [
-              "Slot",
+              "Interval",
               "Left",
               "Right"
             ],
@@ -98,20 +99,14 @@
           },
           "figure": {
             "alt": "Two stereo schedules for the same three blocks. TVBLK004 leaves one channel idle in each final slot and takes 30.70 seconds overall. TVBLK005 crosses the copies in three paired slots and takes 25.90 seconds.",
-            "caption": "Both schedules come from the codec for a 2,828-byte archive with two copies at 1,200 bit/s per channel. Blocks A, B and C retain both copies. Only this specific example saves 4.80 seconds."
+            "caption": "Follow each color across the two tracks to find both copies of a block. Compare the durations at the top right of the two layouts."
           }
         },
         {
-          "title": "Which channel mode to try first",
+          "title": "How do I tell if a quiet channel is a fault?",
           "paragraphs": [
-            "For a first hardware check, use a small file and the default stereo reference setting. Generate the signal, verify the generated WAV, then record and capture it. This separates a software or configuration issue from an interruption introduced by the recording path. Switch to stereo data if both channels are clean and you want to measure how much more payload fits. Use Mono when you can intentionally record and retrieve only one data channel.",
-            "During recovery, verify what was actually recorded before changing modes. If the selected 3 kHz pilot is missing or invalid, TapeBytes can fall back to reading the available data channels. Returning a verified archive still depends on the recorded blocks. A mono downmix, a disconnected right input or a tape side that was recorded without a requested reference can all present missing reference symptoms.",
-            "Before committing a long cassette side, run a short trial using the chosen mode and copy count. Measure the encoded duration, inspect the captured channels and wait for the full file verification. If a quiet interval appears in the original WAV as well as the capture, the layout may explain it. If it appears only in the capture, check the selected input, cabling, deck and recording level."
-          ],
-          "bullets": [
-            "Choose stereo with reference to preserve a dedicated timing track.",
-            "Choose stereo data when both tracks are available for blocks and the estimated duration matters.",
-            "Choose mono for a single isolated track. Preserve a stereo original when experimenting with recovery."
+            "Compare the original WAV with the capture. A pause in the original can come from the way blocks are arranged. If a channel drops out only in the capture, check the connections and verify that the interface gives you two separate inputs.",
+            "Before recording a whole side, use a small file and test recovery on your deck in the mode you plan to use."
           ]
         }
       ],
@@ -133,15 +128,14 @@
     "it": {
       "slug": "canali-stereo-riferimento-mono",
       "title": "Stereo dati, riferimento a 3 kHz o mono: i canali della musicassetta",
-      "description": "Scopri cosa registrano i canali sinistro e destro in TapeBytes e quando scegliere stereo dati, riferimento a 3 kHz oppure mono.",
-      "lead": "TapeBytes può scrivere i dati a sinistra con un riferimento a 3 kHz a destra, distribuire i blocchi su entrambi i canali oppure usare un solo canale isolato. Scegli la modalità in base ai collegamenti disponibili e all’obiettivo della prova: riferimento separato, più spazio per i dati o compatibilità con un ingresso mono.",
+      "description": "Scopri che cosa viaggia sui canali destro e sinistro in Mono, Stereo con riferimento e Dati stereo. Riconosci le pause previste.",
+      "lead": "Un canale silenzioso può essere previsto dal WAV oppure dipendere da un collegamento. Vediamo che cosa TapeBytes invia a sinistra e a destra e come distinguere i due casi.",
       "sections": [
         {
-          "title": "Che cosa registra TapeBytes a sinistra e a destra",
+          "title": "Che cosa passa a sinistra e a destra?",
           "paragraphs": [
-            "Stereo con il riferimento attivo è l’impostazione predefinita. Il decoder dispone così di un pilota continuo accanto ai dati. Stereo con il riferimento disattivato assegna entrambi i canali ai blocchi dello stesso archivio. Mono usa un solo flusso dati ed è adatto a una piastra mono o a un’interfaccia che espone un solo ingresso utilizzabile.",
-            "Modalità dei canali, modulazione e numero di copie sono scelte distinte. La modalità stabilisce dove vanno i segnali. Il profilo FSK o 4-FSK sceglie i toni che rappresentano i simboli e il ritmo di trasmissione. Il numero di copie stabilisce quante volte vengono scritti i blocchi dell’archivio. Il formato WAV stereo indica che il file ha due canali. Il loro contenuto dipende dalle impostazioni con cui è stato generato e registrato.",
-            "Per il primo tentativo di decodifica usa la modalità della registrazione. Una cattura stereo può contenere un pilota, due serie di blocchi dati o un segnale utile su un lato solo. Il rilevamento automatico si basa sul numero di canali dichiarato dal dispositivo. La scelta di come interpretarli resta esplicita."
+            "In Mono, TapeBytes usa un solo canale audio per i dati. In Stereo con Tono di riferimento, i file viaggiano a sinistra e il destro porta un tono regolare a 3.000 Hz che aiuta a seguire la velocità del nastro.",
+            "In Dati stereo, entrambi i canali portano i file. TapeBytes divide i dati in pezzi numerati, chiamati blocchi, e può inviare due blocchi diversi nello stesso momento."
           ],
           "table": {
             "headers": [
@@ -154,11 +148,11 @@
               [
                 "Stereo con riferimento",
                 "Dati",
-                "Pilota continuo a 3 kHz",
-                "Conservare una traccia di sincronismo separata"
+                "Tono continuo a 3.000 Hz",
+                "Seguire la velocità del nastro"
               ],
               [
-                "Stereo dati",
+                "Dati stereo",
                 "Blocchi dati",
                 "Altri blocchi dello stesso archivio",
                 "Usare entrambe le tracce per i dati"
@@ -173,31 +167,33 @@
           }
         },
         {
-          "title": "Come conservare i due canali nella registrazione e nella cattura",
+          "title": "Come verifico che entrambi i canali arrivino alla piastra?",
           "paragraphs": [
-            "Per registrare collega l’uscita di linea del computer o dell’interfaccia all’ingresso di linea della piastra. Per recuperare i dati collega l’uscita della piastra a un ingresso stereo o a due ingressi dell’interfaccia mappati separatamente. Controlla che il dispositivo dichiari due canali e che sinistra e destra siano distinguibili nel WAV acquisito. Un connettore stereo da solo non garantisce che l’adattatore, l’interfaccia e il sistema operativo forniscano due tracce separate.",
-            "Disattiva la somma in mono nell’hardware e nel sistema. Sommando due canali dati si sovrappongono simboli che possono trasportare toni diversi nello stesso istante. Sommando dati e pilota, il riferimento entra invece nel canale che il decoder usa per riconoscere i simboli. Per una prova mono usa una registrazione con un solo canale o estrai una traccia isolata da una cattura stereo.",
-            "TapeBytes conserva entrambi i canali quando acquisisce da un ingresso stereo. Il controllo Playback ascolta il sinistro, quindi l’audio riprodotto per il monitoraggio può effettivamente contenere solo il lato dati. Controlla i due indicatori o le forme d’onda del WAV registrato per diagnosticare l’instradamento. In modalità Mono, Decodifica legge il sinistro di un file stereo. Se vuoi provare il solo destro, estrailo prima come WAV mono."
+            "Usa l’ingresso e l’uscita di linea della piastra. Per la cattura, serve un ingresso stereo o due ingressi dell’interfaccia audio assegnati separatamente a sinistra e destra. Un solo connettore può comunque nascondere una somma in mono.",
+            "Usa i due indicatori o apri il WAV acquisito e confronta le tracce. Il pulsante di ascolto in Decodifica riproduce il sinistro. Per provare solo il destro, salvalo prima come WAV mono. In modalità Mono, da un WAV stereo TapeBytes legge il sinistro."
+          ],
+          "figure": {
+            "asset": "stereo-connections",
+            "alt": "Per registrare, LINE OUT del computer va a LINE IN della piastra. Per acquisire, LINE OUT della piastra va a LINE IN del computer. Sinistra e destra restano separate.",
+            "caption": "Segui le frecce della riga che ti serve. Il verso del segnale cambia tra registrazione e acquisizione. Il sinistro rimane sinistro e il destro rimane destro."
+          }
+        },
+        {
+          "title": "Come si distribuiscono due copie?",
+          "paragraphs": [
+            "Con una sola copia, immagina tre blocchi A, B e C. TapeBytes può scrivere A e B insieme, uno a sinistra e uno a destra. Il blocco C resta da registrare da solo, quindi per quel tratto una delle tracce può rimanere vuota.",
+            "Con due copie in Dati stereo, ciascun blocco torna sul canale opposto e in un momento diverso. TapeBytes può raccogliere i blocchi leggibili da entrambe le tracce. Se il destro è riservato al tono di riferimento, le copie dei dati restano tutte a sinistra."
           ]
         },
         {
-          "title": "Come una o più copie si distribuiscono sui due canali",
+          "title": "Quando TapeBytes riempie meglio entrambi i canali?",
           "paragraphs": [
-            "Con una copia e la modalità stereo dati, il codec assegna i blocchi successivi ai canali alternati e scrive le coppie in parallelo quando possibile. Se l’archivio è composto da più blocchi, ciascun canale può contenere soltanto una parte dell’archivio. Conserva entrambi per il recupero completo. Se l’archivio ha un solo blocco, è normale che la seconda traccia rimanga silenziosa durante lo slot dati.",
-            "Con due copie lo stesso blocco compare sul canale opposto e in un momento diverso. Il decoder può così raccogliere blocchi validi da entrambe le tracce e dalle due registrazioni dello stesso blocco. Anche un canale isolato e completo può contenere tutto l’archivio, purché contenga una copia leggibile di ogni blocco con la corrispondente intestazione.",
-            "Tre o cinque copie usano coppie di turni più un turno aggiuntivo. Le copie occupano tempo su nastro e offrono un’altra lettura quando un blocco si danneggia. In modalità con riferimento, tutte le ripetizioni dei dati rimangono a sinistra. Il canale destro aiuta la sincronizzazione e non ospita una seconda versione di quei blocchi. Scegli modalità e copie in Codifica quando confronti le durate."
-          ]
-        },
-        {
-          "title": "Perché a volte il destro resta in silenzio",
-          "paragraphs": [
-            "Quando restano tre blocchi A, B e C, il formato stereo originale può scrivere A e B insieme, poi occupare uno slot con il solo C su un canale. Con due copie C può comparire da solo prima su una traccia e poi sull’altra. I tratti quieti sull’altra traccia fanno parte della disposizione. Anche gli intervalli prima delle intestazioni o agli estremi della registrazione possono apparire come brevi silenzi.",
-            "TapeBytes usa la disposizione incrociata TVBLK005 quando distribuire gli ultimi tre blocchi in tre slot a coppie accorcia la registrazione. I pedici in tabella distinguono la prima e la seconda copia. Le due copie di ogni blocco mantengono canali e tempi diversi. Se un blocco è più corto del suo compagno, un canale può comunque terminare prima all’interno dello slot.",
-            "Per rifare il confronto usa un archivio già impacchettato da 2.828 byte, FSK 1.200 bit/s, due copie e nessuna introduzione vocale. Il calcolo della durata restituisce circa 30,70 secondi per TVBLK004 e 25,90 secondi per TVBLK005. Con 2.200 byte impacchettati e le stesse impostazioni, l’ultimo blocco è abbastanza corto da rendere conveniente la disposizione originale, che dura circa 22,32 secondi. Questi valori sono durate del segnale generato. La recuperabilità dipende anche da nastro, piastra e cattura."
+            "Se restano tre blocchi di durata simile con due copie, TapeBytes può accoppiarli in tre intervalli. Le sigle nel grafico indicano le due disposizioni: TVBLK004 è quella precedente, TVBLK005 è quella incrociata. A₁ e A₂ sono le due copie dello stesso blocco.",
+            "Nel caso mostrato, la disposizione incrociata fa passare la durata da 30,70 a 25,90 secondi. Anche così, se uno dei due blocchi in coppia finisce prima dell’altro, quel canale resta in silenzio fino alla coppia successiva."
           ],
           "table": {
             "headers": [
-              "Slot",
+              "Intervallo",
               "Sinistra",
               "Destra"
             ],
@@ -221,20 +217,14 @@
           },
           "figure": {
             "alt": "Due disposizioni stereo degli stessi tre blocchi. TVBLK004 lascia un canale inattivo negli ultimi intervalli e dura 30,70 secondi. TVBLK005 incrocia le copie in tre intervalli accoppiati e dura 25,90 secondi.",
-            "caption": "Entrambi gli schemi provengono dal codec per un archivio da 2.828 byte con due copie a 1.200 bit/s per canale. I blocchi A, B e C mantengono entrambe le copie. In questo esempio si risparmiano 4,80 secondi."
+            "caption": "Segui lo stesso colore nelle due tracce per trovare le due copie di ogni blocco. Confronta la durata in alto a destra dei due schemi."
           }
         },
         {
-          "title": "Quale modalità provare per prima",
+          "title": "Come capisco se il silenzio è un problema?",
           "paragraphs": [
-            "Per la prima prova sulla piastra usa un file piccolo e l’impostazione stereo con riferimento. Genera il segnale, verifica il WAV generato e poi registralo e acquisiscilo. Questo distingue un problema di software o impostazioni da un’interruzione introdotta lungo il percorso di registrazione. Passa a stereo dati se hai due canali puliti e vuoi misurare quanto spazio in più ottieni per il contenuto. Usa Mono quando puoi registrare e recuperare un solo canale isolato.",
-            "Durante il recupero, verifica prima cosa è stato effettivamente registrato. Se il pilota a 3 kHz richiesto manca o non è valido, TapeBytes può tentare la lettura dai canali dati disponibili. L’archivio viene restituito solo se i blocchi necessari sono ancora leggibili e i controlli riescono. Un mix mono, un ingresso destro scollegato o una cassetta registrata senza il tono possono dare sintomi simili.",
-            "Prima di registrare un lato intero fai una piccola prova con la modalità e il numero di copie scelti. Misura la durata generata, osserva i canali nella cattura e aspetta la verifica completa. Se lo stesso silenzio compare anche nel WAV originale, la disposizione dei blocchi può spiegarlo. Se compare soltanto dopo la cattura, controlla il canale d’ingresso, i cavi, la piastra e il livello di registrazione."
-          ],
-          "bullets": [
-            "Scegli stereo con riferimento per mantenere una traccia di sincronismo dedicata.",
-            "Scegli stereo dati se hai entrambe le tracce disponibili e vuoi ridurre la durata a parità di contenuto.",
-            "Scegli mono per una traccia isolata. Conserva comunque il WAV stereo originale quando fai prove di recupero."
+            "Confronta il WAV originale con la registrazione. Se la pausa appare anche nell’originale, può dipendere dalla disposizione dei blocchi. Se un canale sparisce solo nella cattura, prova i collegamenti e accertati che l’interfaccia fornisca due ingressi separati.",
+            "Prima di registrare un lato intero, usa un file piccolo e prova il recupero sulla piastra con la modalità che intendi usare."
           ]
         }
       ],
@@ -249,6 +239,360 @@
         },
         {
           "label": "TapeBytes, modalità stereo dati e riferimento",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/docs/audio-modes.md"
+        }
+      ]
+    },
+    "es": {
+      "slug": "canales-estereo-referencia-mono",
+      "title": "Canales del casete: datos estéreo, referencia y mono",
+      "description": "Descubre qué señal lleva cada canal y cómo distinguir una pausa normal de un problema de conexión.",
+      "lead": "Un canal silencioso puede venir del propio WAV o de un problema de conexión. Veamos qué envía TapeBytes por la izquierda y por la derecha y cómo comparar ambos casos.",
+      "sections": [
+        {
+          "title": "¿Qué pasa por la izquierda y por la derecha?",
+          "paragraphs": [
+            "En Mono, TapeBytes usa un solo canal de datos. En estéreo con referencia, los archivos van por el izquierdo mientras un tono continuo de 3.000 Hz en el derecho ayuda a seguir la velocidad de la cinta.",
+            "En Datos estéreo, los dos canales llevan datos. TapeBytes divide los archivos empaquetados en bloques numerados y puede enviar dos bloques distintos al mismo tiempo."
+          ],
+          "table": {
+            "headers": [
+              "Modo",
+              "Canal izquierdo",
+              "Canal derecho",
+              "Para qué sirve"
+            ],
+            "rows": [
+              [
+                "Estéreo con referencia",
+                "Datos",
+                "Tono continuo de 3.000 Hz",
+                "Seguir la velocidad de la cinta"
+              ],
+              [
+                "Datos estéreo",
+                "Bloques de datos",
+                "Otros bloques del mismo paquete",
+                "Usar las dos pistas para los datos"
+              ],
+              [
+                "Mono",
+                "Un flujo de datos",
+                "Sin segunda pista",
+                "Usar un solo canal de audio"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "¿Cómo compruebo que los dos canales llegan a la pletina?",
+          "paragraphs": [
+            "Para grabar, conecta la salida de línea del ordenador a la entrada de la pletina. Para capturar, conecta la salida de la pletina a una entrada estéreo o a dos entradas separadas. Un conector de aspecto estéreo puede llevar una mezcla mono.",
+            "Compara las dos pistas de la captura o los dos medidores. La escucha de control en Decodificar reproduce el canal izquierdo. Para comprobar solo el derecho, expórtalo como WAV mono."
+          ],
+          "figure": {
+            "asset": "stereo-connections",
+            "alt": "Para grabar, LINE OUT del ordenador va a LINE IN de la pletina. Para capturar, la salida de la pletina va a la entrada del ordenador. Los canales se mantienen separados.",
+            "caption": "Sigue las flechas de la operación que quieras hacer. El recorrido cambia de sentido entre grabar y capturar. Izquierda y derecha siguen separadas."
+          }
+        },
+        {
+          "title": "¿Dónde van las dos copias?",
+          "paragraphs": [
+            "Con una copia, A y B pueden grabarse juntos por canales distintos. El bloque C, si queda solo al final, deja un canal en silencio durante su intervalo.",
+            "Con dos copias en Datos estéreo, cada bloque aparece de nuevo en el otro canal y en otro momento. Si el derecho está reservado al tono de referencia, todas las copias van por la izquierda."
+          ]
+        },
+        {
+          "title": "¿Cuándo se pueden ocupar mejor los dos canales?",
+          "paragraphs": [
+            "Con tres bloques finales de duración similar y dos copias, TapeBytes puede emparejarlos en tres intervalos. El gráfico llama TVBLK004 al esquema anterior y TVBLK005 al cruzado. A₁ y A₂ son copias de A.",
+            "En el ejemplo, la duración baja de 30,70 a 25,90 segundos. Si un bloque acaba antes que su pareja, ese canal aún puede quedarse en silencio hasta la pareja siguiente."
+          ],
+          "table": {
+            "headers": [
+              "Intervalo",
+              "Izquierda",
+              "Derecha"
+            ],
+            "rows": [
+              [
+                "1",
+                "A₁",
+                "B₁"
+              ],
+              [
+                "2",
+                "B₂",
+                "C₁"
+              ],
+              [
+                "3",
+                "C₂",
+                "A₂"
+              ]
+            ]
+          },
+          "figure": {
+            "alt": "Dos distribuciones estéreo de los mismos tres bloques. El esquema anterior dura 30,70 segundos y el cruzado, 25,90 segundos.",
+            "caption": "Sigue cada color por las dos pistas para encontrar ambas copias. Compara la duración en la parte superior de cada esquema."
+          }
+        },
+        {
+          "title": "¿Cómo sé si el silencio es un fallo?",
+          "paragraphs": [
+            "Compara el WAV original y la captura. Si la pausa aparece en ambos, puede venir de la distribución de los bloques. Si solo aparece en la captura, revisa las conexiones y comprueba que la interfaz entrega dos canales separados.",
+            "Antes de llenar una cara, graba un archivo pequeño y prueba a recuperarlo con el modo y los cables que piensas usar."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Manual de Audacity, grabación de fuentes USB",
+          "url": "https://manual.audacityteam.org/man/recording_with_usb_turntables.html"
+        },
+        {
+          "label": "Código de TapeBytes para la codificación FSK y los bloques",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Modos de audio y capacidad de TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/docs/audio-modes.md"
+        }
+      ]
+    },
+    "fr": {
+      "slug": "canaux-stereo-reference-mono",
+      "title": "Canaux de la cassette : données stéréo, référence et mono",
+      "description": "Découvrez ce que chaque canal transporte et comment distinguer une pause prévue d’un problème de branchement.",
+      "lead": "Un canal silencieux peut être prévu dans le WAV ou signaler un problème de branchement. Voyons ce que TapeBytes envoie à gauche et à droite, puis comment comparer les deux cas.",
+      "sections": [
+        {
+          "title": "Que passe-t-il à gauche et à droite ?",
+          "paragraphs": [
+            "En Mono, TapeBytes utilise un seul canal de données. En stéréo avec référence, les fichiers passent à gauche et un son continu à 3 000 Hz à droite aide à suivre la vitesse de la bande.",
+            "En données stéréo, les deux canaux transportent les fichiers. TapeBytes les découpe en blocs numérotés et peut transmettre deux blocs différents en même temps."
+          ],
+          "table": {
+            "headers": [
+              "Mode",
+              "Canal gauche",
+              "Canal droit",
+              "Quand le choisir"
+            ],
+            "rows": [
+              [
+                "Stéréo avec référence",
+                "Données",
+                "Son continu à 3 000 Hz",
+                "Suivre les variations de vitesse"
+              ],
+              [
+                "Données stéréo",
+                "Blocs de données",
+                "Autres blocs de l’archive",
+                "Utiliser les deux pistes pour les données"
+              ],
+              [
+                "Mono",
+                "Un flux de données",
+                "Pas de flux sur ce canal",
+                "Utiliser un seul canal audio"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Comment vérifier que les deux canaux arrivent à la platine ?",
+          "paragraphs": [
+            "Pour enregistrer, reliez la sortie de ligne de l’ordinateur à l’entrée de la platine. Pour capturer, reliez la sortie de la platine à une entrée stéréo ou à deux entrées séparées. Une prise d’apparence stéréo peut fournir un mélange mono.",
+            "Comparez les deux pistes de la capture ou les deux indicateurs. L’écoute dans Décoder utilise le canal gauche. Pour essayer le droit seul, exportez-le d’abord en WAV mono."
+          ],
+          "figure": {
+            "asset": "stereo-connections",
+            "alt": "À l’enregistrement, la sortie de l’ordinateur va vers l’entrée de la platine. À la capture, la sortie de la platine va vers l’entrée de l’ordinateur. Les deux canaux restent séparés.",
+            "caption": "Suivez la ligne de l’opération souhaitée. Le sens change entre enregistrement et capture. Les canaux gauche et droit restent distincts."
+          }
+        },
+        {
+          "title": "Où vont les deux copies ?",
+          "paragraphs": [
+            "Avec une copie, A et B peuvent être enregistrés ensemble sur des canaux différents. Si C reste seul à la fin, un canal demeure silencieux pendant son intervalle.",
+            "Avec deux copies en données stéréo, chaque bloc revient sur le canal opposé à un autre moment. Si le canal droit est réservé au son de référence, toutes les copies restent à gauche."
+          ]
+        },
+        {
+          "title": "Quand peut-on mieux occuper les deux canaux ?",
+          "paragraphs": [
+            "Avec trois blocs finaux de durée proche et deux copies, TapeBytes peut faire trois paires. Le graphique nomme TVBLK004 l’ancien agencement et TVBLK005 l’agencement croisé. A₁ et A₂ sont deux copies du bloc A.",
+            "Dans l’exemple, la durée passe de 30,70 à 25,90 secondes. Si un bloc finit avant son partenaire, son canal peut rester silencieux jusqu’à la paire suivante."
+          ],
+          "table": {
+            "headers": [
+              "Intervalle",
+              "Gauche",
+              "Droite"
+            ],
+            "rows": [
+              [
+                "1",
+                "A₁",
+                "B₁"
+              ],
+              [
+                "2",
+                "B₂",
+                "C₁"
+              ],
+              [
+                "3",
+                "C₂",
+                "A₂"
+              ]
+            ]
+          },
+          "figure": {
+            "alt": "Deux répartitions stéréo des mêmes trois blocs. L’ancien agencement dure 30,70 secondes et l’agencement croisé 25,90 secondes.",
+            "caption": "Suivez une couleur sur les deux pistes pour retrouver les copies d’un bloc. Comparez les durées des deux schémas."
+          }
+        },
+        {
+          "title": "Comment savoir si le silence est un défaut ?",
+          "paragraphs": [
+            "Comparez le WAV d’origine à la capture. Une pause déjà présente dans l’original peut venir de la répartition des blocs. Si elle n’apparaît que dans la capture, vérifiez les branchements et les deux canaux fournis par l’interface.",
+            "Avant d’enregistrer toute une face, essayez de récupérer un petit fichier avec les mêmes branchements et le même mode."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Manuel d’Audacity, enregistrement depuis une source USB",
+          "url": "https://manual.audacityteam.org/man/recording_with_usb_turntables.html"
+        },
+        {
+          "label": "Code TapeBytes de codage FSK et de gestion des blocs",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Modes audio et capacité dans TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/docs/audio-modes.md"
+        }
+      ]
+    },
+    "de": {
+      "slug": "stereodaten-referenzton-mono",
+      "title": "Kassettenkanäle: Stereodaten, Referenzton und Mono",
+      "description": "Sieh, was auf den Kanälen liegt und wie du eine geplante Pause von einem Anschlussproblem unterscheidest.",
+      "lead": "Ein stiller Kanal kann zur WAV-Datei gehören oder auf einen Anschlussfehler hinweisen. So sendet TapeBytes links und rechts, und so erkennst du den Unterschied.",
+      "sections": [
+        {
+          "title": "Was liegt links und rechts?",
+          "paragraphs": [
+            "Bei Mono verwendet TapeBytes einen Audiokanal für Daten. Bei Stereo mit Referenz überträgt links die Dateien. Rechts hilft ein Dauerton mit 3.000 Hz, die Bandgeschwindigkeit zu verfolgen.",
+            "Bei Stereodaten tragen beide Kanäle Dateien. TapeBytes teilt sie in nummerierte Blöcke und kann unterschiedliche Blöcke gleichzeitig senden."
+          ],
+          "table": {
+            "headers": [
+              "Modus",
+              "Linker Kanal",
+              "Rechter Kanal",
+              "Wann sinnvoll"
+            ],
+            "rows": [
+              [
+                "Stereo mit Referenzton",
+                "Daten",
+                "Dauerton mit 3.000 Hz",
+                "Änderungen der Bandgeschwindigkeit verfolgen"
+              ],
+              [
+                "Stereodaten",
+                "Datenblöcke",
+                "Andere Blöcke desselben Archivs",
+                "Beide Spuren für Daten nutzen"
+              ],
+              [
+                "Mono",
+                "Ein Datenstrom",
+                "Kein zweiter Datenstrom",
+                "Einen Audiokanal verwenden"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Wie prüfe ich die Anschlüsse am Deck?",
+          "paragraphs": [
+            "Verbinde zum Aufnehmen den Line-Ausgang des Computers mit dem Eingang am Deck. Zur Aufzeichnung der Bandwiedergabe geht es vom Ausgang des Decks auf einen Stereoeingang oder zwei getrennte Eingänge. Auch eine Stereobuchse kann ein Monosignal liefern.",
+            "Vergleiche beide aufgezeichneten Spuren oder die beiden Anzeigen. Beim Mithören unter Dekodieren hörst du links. Wenn du nur rechts testen willst, exportiere den rechten Kanal zuerst als Mono-WAV."
+          ],
+          "figure": {
+            "asset": "stereo-connections",
+            "alt": "Zum Aufnehmen geht der Line-Ausgang des Computers zum Eingang am Deck. Beim Aufzeichnen der Wiedergabe geht es vom Deck zum Computer. Die Kanäle bleiben getrennt.",
+            "caption": "Folge den Pfeilen des jeweiligen Vorgangs. Die Signalrichtung kehrt sich bei der Aufzeichnung um. Links bleibt links und rechts bleibt rechts."
+          }
+        },
+        {
+          "title": "Wie verteilen sich die Kopien?",
+          "paragraphs": [
+            "Mit einer Kopie können A und B gleichzeitig auf verschiedenen Kanälen liegen. Bleibt der letzte Block C allein, ist ein Kanal in diesem Intervall still.",
+            "Mit zwei Kopien bei Stereodaten erscheint jeder Block zu einem anderen Zeitpunkt auf dem anderen Kanal erneut. Wenn rechts der Referenzton läuft, bleiben sämtliche Datenkopien links."
+          ]
+        },
+        {
+          "title": "Wann nutzt TapeBytes beide Kanäle besser?",
+          "paragraphs": [
+            "Bei drei ähnlich langen Schlussblöcken und zwei Kopien kann TapeBytes drei Paare bilden. Im Diagramm bezeichnet TVBLK004 die frühere Anordnung und TVBLK005 die gekreuzte. A₁ und A₂ sind Kopien von A.",
+            "Im Beispiel sinkt die Dauer von 30,70 auf 25,90 Sekunden. Endet ein Block früher als sein Partner, kann sein Kanal bis zum nächsten Paar trotzdem still sein."
+          ],
+          "table": {
+            "headers": [
+              "Intervall",
+              "Links",
+              "Rechts"
+            ],
+            "rows": [
+              [
+                "1",
+                "A₁",
+                "B₁"
+              ],
+              [
+                "2",
+                "B₂",
+                "C₁"
+              ],
+              [
+                "3",
+                "C₂",
+                "A₂"
+              ]
+            ]
+          },
+          "figure": {
+            "alt": "Zwei Stereoverteilungen derselben drei Blöcke. Die alte Anordnung dauert 30,70 Sekunden, die gekreuzte 25,90 Sekunden.",
+            "caption": "Folge einer Farbe über beide Spuren, um die zwei Kopien eines Blocks zu finden. Vergleiche die Zeitangaben der Anordnungen."
+          }
+        },
+        {
+          "title": "Wie erkenne ich, ob die Stille ein Fehler ist?",
+          "paragraphs": [
+            "Vergleiche die ursprüngliche WAV-Datei mit der Aufzeichnung. Ist die Pause schon im Original, kann sie zur Blockanordnung gehören. Tritt sie nur in der Aufzeichnung auf, prüfe die Anschlüsse und ob das Interface zwei getrennte Kanäle liefert.",
+            "Teste mit einer kleinen Datei im gewünschten Modus, bevor du eine ganze Seite bespielst."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Audacity-Handbuch zur Aufnahme von USB-Quellen",
+          "url": "https://manual.audacityteam.org/man/recording_with_usb_turntables.html"
+        },
+        {
+          "label": "TapeBytes-Code für FSK-Kodierung und Blockverarbeitung",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Audiomodi und Kapazität in TapeBytes",
           "url": "https://github.com/Silverkron/tapebytes/blob/main/docs/audio-modes.md"
         }
       ]

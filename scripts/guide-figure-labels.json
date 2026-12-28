@@ -1,0 +1,782 @@
+{
+  " bytes": {
+    "de": " Byte",
+    "es": " bytes",
+    "fr": " octets",
+    "it": " byte"
+  },
+  "1 MB = 1,000,000 bytes. Estimate without voice, before file metadata.": {
+    "de": "1 MB = 1 Million Byte. Ohne Ansage und ohne Angaben zu den Dateien.",
+    "es": "1 MB = 1 millón de bytes. Sin voz inicial ni detalles de los archivos.",
+    "fr": "1 Mo = 1 million d’octets. Sans introduction ni détails des fichiers.",
+    "it": "1 MB = 1.000.000 byte. Stima a voce disattivata, prima dei metadati dei file."
+  },
+  "1 block · CRC32": {
+    "de": "1 Block · CRC32",
+    "es": "1 bloque · CRC32",
+    "fr": "1 bloc · CRC32",
+    "it": "1 blocco · CRC32"
+  },
+  "1 symbol lasts 0.83 ms": {
+    "de": "Ein Symbol dauert 0,83 ms",
+    "es": "Un símbolo dura 0,83 ms",
+    "fr": "Un symbole dure 0,83 ms",
+    "it": "Durata di 1 simbolo: 0,83 ms"
+  },
+  "3 blocks · 2 copies · FSK 1,200 bit/s": {
+    "de": "3 Blöcke · 2 Kopien · FSK 1.200 bit/s",
+    "es": "3 bloques · 2 copias · FSK 1.200 bit/s",
+    "fr": "3 blocs · 2 copies · FSK 1 200 bit/s",
+    "it": "3 blocchi · 2 copie · FSK 1.200 bit/s"
+  },
+  "4-FSK 2,400 bit/s · example byte 0x1B": {
+    "de": "4-FSK 2.400 bit/s · Beispielbyte 0x1B",
+    "es": "4-FSK 2.400 bit/s · byte de ejemplo 0x1B",
+    "fr": "4-FSK 2 400 bit/s · octet 0x1B",
+    "it": "4-FSK 2.400 bit/s · byte di esempio 0x1B"
+  },
+  "4-FSK · 2,400 bit/s per channel · stereo data": {
+    "de": "4-FSK · 2.400 bit/s pro Kanal · Stereodaten",
+    "es": "4-FSK · 2.400 bit/s por canal · datos estéreo",
+    "fr": "4-FSK · 2 400 bit/s par canal · données stéréo",
+    "it": "4-FSK · 2.400 bit/s per canale · stereo dati"
+  },
+  "4.10 ms ≈ 5 symbols": {
+    "de": "4,10 ms ≈ 5 Symbole",
+    "es": "4,10 ms ≈ 5 símbolos",
+    "fr": "4,10 ms ≈ 5 symboles",
+    "it": "4,10 ms ≈ 5 simboli"
+  },
+  "48 kHz · 16-bit": {
+    "de": "48 kHz · 16 Bit",
+    "es": "48 kHz · 16 bits",
+    "fr": "48 kHz · 16 bits",
+    "it": "48 kHz · 16 bit"
+  },
+  "60 valid / 4 missing": {
+    "de": "60 gültig / 4 fehlen",
+    "es": "60 válidos / faltan 4",
+    "fr": "60 valides / 4 absents",
+    "it": "60 validi / 4 mancanti"
+  },
+  "64 data packets": {
+    "de": "64 Datenblöcke",
+    "es": "64 bloques de datos",
+    "fr": "64 blocs de données",
+    "it": "64 pacchetti dati"
+  },
+  "8 packets": {
+    "de": "8 Blöcke",
+    "es": "8 bloques",
+    "fr": "8 blocs",
+    "it": "8 pacchetti"
+  },
+  "A failed read can be retried or replaced by another recording of the block.": {
+    "de": "Bei einem Lesefehler hilft ein neuer Versuch oder eine andere Kopie.",
+    "es": "Si falla la lectura, se puede reintentar o buscar otra copia.",
+    "fr": "Si la lecture échoue, on peut réessayer ou chercher une autre copie.",
+    "it": "Un tentativo fallito può lasciare spazio a una rilettura o a un’altra copia."
+  },
+  "Accept a valid copy": {
+    "de": "Gültige Kopie nehmen",
+    "es": "Elige una copia válida",
+    "fr": "Prend une copie valide",
+    "it": "Accetta copia valida"
+  },
+  "Actual path of the downloadable test WAV": {
+    "de": "Tatsächlicher Weg der Beispiel-WAV-Datei",
+    "es": "Recorrido real del WAV de prueba",
+    "fr": "Parcours réel du WAV de test",
+    "it": "Percorso reale del WAV di prova scaricabile"
+  },
+  "After: 90° ahead": {
+    "de": "Danach: 90° voraus",
+    "es": "Después: 90° de adelanto",
+    "fr": "Après : avance de 90°",
+    "it": "Dopo: anticipo di 90°"
+  },
+  "An example with one DQPSK tone": {
+    "de": "Beispiel mit einem DQPSK-Ton",
+    "es": "Ejemplo con un tono DQPSK",
+    "fr": "Exemple sur un son DQPSK",
+    "it": "Un esempio su un solo tono della DQPSK"
+  },
+  "Archive": {
+    "de": "Archiv",
+    "es": "Paquete",
+    "fr": "Archive",
+    "it": "Archivio"
+  },
+  "Archive and SHA-256": {
+    "de": "Archiv und SHA-256",
+    "es": "Paquete y SHA-256",
+    "fr": "Archive et SHA-256",
+    "it": "Archivio e SHA-256"
+  },
+  "Archive and file integrity checks come after block recovery.": {
+    "de": "Nach den Blöcken werden das Archiv und die Dateien geprüft.",
+    "es": "Después de recuperar los bloques, se verifica el paquete y cada archivo.",
+    "fr": "Après la récupération des blocs, l’archive et les fichiers sont vérifiés.",
+    "it": "Le verifiche di archivio e file si fanno dopo il recupero dei blocchi."
+  },
+  "Archive budget · MB per side": {
+    "de": "Archivdaten · MB pro Seite",
+    "es": "Datos empaquetados · MB por cara",
+    "fr": "Archive · Mo par face",
+    "it": "Dati d’archivio · MB per lato"
+  },
+  "B comes from the second copy. A and C were already valid in the first.": {
+    "de": "B kommt aus der zweiten Kopie. A und C waren in der ersten bereits gültig.",
+    "es": "B viene de la segunda copia. A y C ya eran válidos en la primera.",
+    "fr": "B vient de la seconde copie. A et C étaient déjà valides dans la première.",
+    "it": "B arriva dalla seconda copia. A e C erano già validi nella prima."
+  },
+  "Before the data": {
+    "de": "Vor den Daten",
+    "es": "Antes de los datos",
+    "fr": "Avant les données",
+    "it": "Prima dei dati"
+  },
+  "Before: starting phase": {
+    "de": "Vorher: Startphase",
+    "es": "Antes: fase de partida",
+    "fr": "Avant : phase de départ",
+    "it": "Prima: fase di partenza"
+  },
+  "Block A": {
+    "de": "Block A",
+    "es": "Bloque A",
+    "fr": "Bloc A",
+    "it": "Blocco A"
+  },
+  "Block CRC": {
+    "de": "Block-CRC",
+    "es": "CRC del bloque",
+    "fr": "CRC du bloc",
+    "it": "CRC del blocco"
+  },
+  "Block data": {
+    "de": "Blockdaten",
+    "es": "Datos",
+    "fr": "Données",
+    "it": "Dati del blocco"
+  },
+  "Block header": {
+    "de": "Blockkopf",
+    "es": "Cabecera",
+    "fr": "En-tête du bloc",
+    "it": "Intestazione"
+  },
+  "Both curves complete two cycles. The first peak moves.": {
+    "de": "Beide Kurven zeigen zwei Schwingungen. Die erste Spitze verschiebt sich.",
+    "es": "Las dos curvas hacen dos ciclos. El primer pico cambia de posición.",
+    "fr": "Les deux courbes font deux cycles. La première crête se déplace.",
+    "it": "Entrambe le curve fanno due cicli. Cambia la posizione del primo picco."
+  },
+  "Burst 1": {
+    "de": "Impuls 1",
+    "es": "Impulso 1",
+    "fr": "Impulsion 1",
+    "it": "Impulso 1"
+  },
+  "Burst 2": {
+    "de": "Impuls 2",
+    "es": "Impulso 2",
+    "fr": "Impulsion 2",
+    "it": "Impulso 2"
+  },
+  "Byte": {
+    "de": "Byte",
+    "es": "Byte",
+    "fr": "Octet",
+    "it": "Byte"
+  },
+  "Bytes become tones. WAV stores the values of the PCM samples.": {
+    "de": "Bytes werden zu Tönen. Die WAV-Datei speichert PCM-Abtastwerte.",
+    "es": "Los bytes se convierten en tonos. El WAV guarda las muestras PCM.",
+    "fr": "Les octets deviennent des sons. Le WAV stocke les échantillons PCM.",
+    "it": "I byte diventano toni. Il WAV conserva i valori dei campioni PCM."
+  },
+  "CRC failed": {
+    "de": "CRC falsch",
+    "es": "CRC incorrecto",
+    "fr": "CRC invalide",
+    "it": "CRC fallito"
+  },
+  "CRC passed": {
+    "de": "CRC gültig",
+    "es": "CRC válido",
+    "fr": "CRC valide",
+    "it": "CRC valido"
+  },
+  "Calculated example · FSK 1,200 bit/s · 1 KiB": {
+    "de": "Rechenbeispiel · FSK 1.200 bit/s · 1 KiB",
+    "es": "Ejemplo calculado · FSK 1.200 bit/s · 1 KiB",
+    "fr": "Calcul · FSK 1 200 bit/s · 1 Kio",
+    "it": "Esempio calcolato · FSK 1.200 bit/s · 1 KiB"
+  },
+  "Capture": {
+    "de": "Wiedergabe erfassen",
+    "es": "Capturar",
+    "fr": "Capturer",
+    "it": "Acquisire"
+  },
+  "Clipping": {
+    "de": "Übersteuerung",
+    "es": "Saturación",
+    "fr": "Saturation",
+    "it": "Saturazione"
+  },
+  "Compare the flattened peaks with the stretch where the wave disappears.": {
+    "de": "Vergleiche die flachen Spitzen mit dem Abschnitt ohne Signal.",
+    "es": "Compara los picos planos con el tramo donde desaparece la señal.",
+    "fr": "Comparez les crêtes aplaties au passage où le signal disparaît.",
+    "it": "Confronta le cime piatte con il tratto in cui l’onda scompare."
+  },
+  "Computer / interface": {
+    "de": "Computer / Interface",
+    "es": "Equipo / interfaz",
+    "fr": "Ordinateur / interface",
+    "it": "Computer / scheda"
+  },
+  "Copy A₁": {
+    "de": "Kopie A₁",
+    "es": "Copia A₁",
+    "fr": "Copie A₁",
+    "it": "Copia A₁"
+  },
+  "Copy A₂": {
+    "de": "Kopie A₂",
+    "es": "Copia A₂",
+    "fr": "Copie A₂",
+    "it": "Copia A₂"
+  },
+  "DQPSK budget on one C60 side": {
+    "de": "DQPSK-Kapazität pro C60-Seite",
+    "es": "Capacidad DQPSK por cara de C60",
+    "fr": "Capacité DQPSK sur une face de C60",
+    "it": "Capacità DQPSK su un lato C60"
+  },
+  "DQPSK · Reed–Solomon example": {
+    "de": "DQPSK · Beispiel Reed–Solomon",
+    "es": "DQPSK · ejemplo Reed–Solomon",
+    "fr": "DQPSK · exemple Reed–Solomon",
+    "it": "DQPSK · esempio Reed–Solomon"
+  },
+  "Data capacity per cassette side": {
+    "de": "Datenkapazität pro Kassettenseite",
+    "es": "Capacidad de datos por cara",
+    "fr": "Capacité de données par face",
+    "it": "Capacità sul lato della cassetta"
+  },
+  "Describes the sound": {
+    "de": "Beschreibt den Ton",
+    "es": "Describe el sonido",
+    "fr": "Décrit le son",
+    "it": "Descrive il suono"
+  },
+  "Dropout": {
+    "de": "Signalaussetzer",
+    "es": "Pérdida de señal",
+    "fr": "Perte de signal",
+    "it": "Caduta di segnale"
+  },
+  "Example with three positions in the archive": {
+    "de": "Drei Positionen im Archiv",
+    "es": "Tres posiciones en el paquete",
+    "fr": "Trois positions dans l’archive",
+    "it": "Esempio con tre posizioni nell’archivio"
+  },
+  "FSK modulator": {
+    "de": "FSK-Modulator",
+    "es": "Modulador FSK",
+    "fr": "Modulateur FSK",
+    "it": "Modulatore FSK"
+  },
+  "FSK · copies": {
+    "de": "FSK · Kopien",
+    "es": "FSK · copias",
+    "fr": "FSK · copies",
+    "it": "FSK · copie"
+  },
+  "Find the start": {
+    "de": "Anfang suchen",
+    "es": "Busca el inicio",
+    "fr": "Repère le début",
+    "it": "Trova l’inizio"
+  },
+  "First 24 samples of the first data symbol in the test WAV": {
+    "de": "Erste 24 Abtastwerte eines Datentons der Beispiel-WAV",
+    "es": "Primeras 24 muestras de un tono de datos del WAV de prueba",
+    "fr": "24 premiers échantillons d’un son de données du WAV de test",
+    "it": "Primi 24 campioni del primo simbolo dati del WAV di prova"
+  },
+  "First copy": {
+    "de": "Erste Kopie",
+    "es": "Primera copia",
+    "fr": "Première copie",
+    "it": "Prima copia"
+  },
+  "First three bits of a byte sent in binary FSK": {
+    "de": "Erste drei Bits eines Bytes in binärer FSK",
+    "es": "Los tres primeros bits de un byte en FSK binaria",
+    "fr": "Les trois premiers bits d’un octet en FSK binaire",
+    "it": "Primi tre bit di un byte trasmesso in FSK binaria"
+  },
+  "Four tones, four symbols": {
+    "de": "Vier Töne, vier Symbole",
+    "es": "Cuatro tonos, cuatro símbolos",
+    "fr": "Quatre sons, quatre symboles",
+    "it": "Quattro toni, quattro simboli"
+  },
+  "From 0, 1, 0 to three tones": {
+    "de": "Von 0, 1, 0 zu drei Tönen",
+    "es": "De 0, 1, 0 a tres tonos",
+    "fr": "De 0, 1, 0 à trois sons",
+    "it": "Da 0, 1, 0 a tre toni"
+  },
+  "From audio capture to checks before download": {
+    "de": "Von der Aufzeichnung zur Prüfung vor dem Download",
+    "es": "Desde la captura hasta la descarga",
+    "fr": "De la capture aux contrôles avant téléchargement",
+    "it": "Dalla cattura ai controlli prima del download"
+  },
+  "From computer to tape deck and back": {
+    "de": "Vom Computer zum Deck und zurück",
+    "es": "Del ordenador a la pletina y de vuelta",
+    "fr": "De l’ordinateur à la platine et retour",
+    "it": "Dal computer alla piastra e ritorno"
+  },
+  "From file bytes to WAV": {
+    "de": "Von der Datei zur WAV",
+    "es": "Del archivo al WAV",
+    "fr": "Du fichier au WAV",
+    "it": "Dal file al WAV"
+  },
+  "Full block · one channel · 4-FSK at 2,400 bit/s": {
+    "de": "Voller Block · ein Kanal · 4-FSK mit 2.400 bit/s",
+    "es": "Bloque completo · un canal · 4-FSK a 2.400 bit/s",
+    "fr": "Bloc plein · un canal · 4-FSK à 2 400 bit/s",
+    "it": "Blocco pieno · un canale · 4-FSK a 2.400 bit/s"
+  },
+  "Gap": {
+    "de": "Pause",
+    "es": "Pausa",
+    "fr": "Pause",
+    "it": "Pausa"
+  },
+  "Header": {
+    "de": "Blockkopf",
+    "es": "Cabecera",
+    "fr": "En-tête",
+    "it": "Intestazione"
+  },
+  "How a 0.06% speed offset accumulates": {
+    "de": "Wie sich 0,06 % Abweichung summieren",
+    "es": "Cómo se acumula un desvío del 0,06 %",
+    "fr": "Comment s’accumule un écart de 0,06 %",
+    "it": "Come si accumula uno scarto dello 0,06%"
+  },
+  "How a DQPSK packet begins": {
+    "de": "So beginnt ein DQPSK-Paket",
+    "es": "Cómo empieza un paquete DQPSK",
+    "fr": "Comment commence un paquet DQPSK",
+    "it": "Il segnale d’inizio di un pacchetto DQPSK"
+  },
+  "How does the signal shape change?": {
+    "de": "Wie verändert sich die Signalform?",
+    "es": "¿Cómo cambia la forma de la señal?",
+    "fr": "Comment la forme du signal change-t-elle ?",
+    "it": "Come cambia la forma del segnale?"
+  },
+  "How the decoder recovers files": {
+    "de": "Wie TapeBytes Dateien wiederherstellt",
+    "es": "Cómo recupera archivos el lector",
+    "fr": "Comment le décodeur retrouve les fichiers",
+    "it": "Come il decoder torna ai file"
+  },
+  "Identifies the file": {
+    "de": "Erkennt die Datei",
+    "es": "Identifica el archivo",
+    "fr": "Identifie le fichier",
+    "it": "Identifica il file"
+  },
+  "Illustrative examples using the same tone": {
+    "de": "Beispiele mit demselben Ton",
+    "es": "Ejemplos con el mismo tono",
+    "fr": "Exemples sur le même son",
+    "it": "Esempi schematici sullo stesso tono"
+  },
+  "Index, profile, CRC": {
+    "de": "Nummer, Profil, CRC",
+    "es": "Índice, perfil, CRC",
+    "fr": "Indice, profil, CRC",
+    "it": "Indice, profilo, CRC"
+  },
+  "Indexed block": {
+    "de": "Nummerierter Block",
+    "es": "Bloque numerado",
+    "fr": "Bloc numéroté",
+    "it": "Blocco numerato"
+  },
+  "L": {
+    "de": "L",
+    "es": "I",
+    "fr": "G",
+    "it": "S"
+  },
+  "L = left, R = right. Each channel stays on its own track.": {
+    "de": "L = links, R = rechts. Jeder Kanal bleibt auf seiner Spur.",
+    "es": "I = izquierdo, D = derecho. Cada canal conserva su propia pista.",
+    "fr": "G = gauche, D = droite. Chaque canal garde sa piste.",
+    "it": "S = sinistro, D = destro. Ogni canale rimane sulla propria traccia."
+  },
+  "L → L": {
+    "de": "L → L",
+    "es": "I → I",
+    "fr": "G → G",
+    "it": "S → S"
+  },
+  "L/R = channels. Totals include the opening tone and trailing padding.": {
+    "de": "L/R = Kanäle. Die Gesamtdauer enthält Startton und Nachlauf.",
+    "es": "I/D = canales. El total incluye el tono inicial y el tramo final.",
+    "fr": "G/D = canaux. Le total inclut le son de départ et la fin.",
+    "it": "S/D = canali. I totali includono tono iniziale e coda."
+  },
+  "Late reading": {
+    "de": "Verspätete Lesung",
+    "es": "Lectura tardía",
+    "fr": "Lecture en retard",
+    "it": "Lettura in ritardo"
+  },
+  "Layout of the TapeBytes WAV. Other files can have extra sections.": {
+    "de": "Aufbau der TapeBytes-WAV. Andere WAV-Dateien können mehr Abschnitte haben.",
+    "es": "Estructura del WAV de TapeBytes. Otros WAV pueden tener más secciones.",
+    "fr": "Structure du WAV TapeBytes. D’autres WAV peuvent avoir plus de sections.",
+    "it": "Schema del WAV di TapeBytes. Altri file possono avere sezioni aggiuntive."
+  },
+  "One usable copy": {
+    "de": "Eine nutzbare Kopie",
+    "es": "Una copia válida",
+    "fr": "Une copie valide",
+    "it": "Una copia utile"
+  },
+  "Original": {
+    "de": "Original",
+    "es": "Original",
+    "fr": "Original",
+    "it": "Originale"
+  },
+  "Original file": {
+    "de": "Originaldatei",
+    "es": "Archivo original",
+    "fr": "Fichier original",
+    "it": "File originale"
+  },
+  "PCM capture": {
+    "de": "PCM-Aufzeichnung",
+    "es": "Captura PCM",
+    "fr": "Capture PCM",
+    "it": "Cattura PCM"
+  },
+  "PCM samples": {
+    "de": "PCM-Abtastwerte",
+    "es": "Muestras PCM",
+    "fr": "Échantillons PCM",
+    "it": "Campioni PCM"
+  },
+  "PCM samples at 48 kHz": {
+    "de": "PCM-Abtastwerte bei 48 kHz",
+    "es": "Muestras PCM a 48 kHz",
+    "fr": "Échantillons PCM à 48 kHz",
+    "it": "Campioni PCM a 48 kHz"
+  },
+  "Packed MB per side": {
+    "de": "Gepackte MB pro Seite",
+    "es": "MB empaquetados por cara",
+    "fr": "Mo préparés par face",
+    "it": "MB impacchettati per lato"
+  },
+  "Planner estimate after subtracting the volume header.": {
+    "de": "Schätzung nach Abzug des Kopfes der Bandseite.",
+    "es": "Estimación tras restar la cabecera de la cara.",
+    "fr": "Estimation après retrait de l’en-tête du volume.",
+    "it": "Stima del pianificatore, al netto dell’intestazione del volume."
+  },
+  "Positions are counted from the start of the file, beginning at zero": {
+    "de": "Positionen vom Dateianfang aus, beginnend bei null",
+    "es": "Posiciones desde el inicio del archivo, a partir de cero",
+    "fr": "Positions depuis le début du fichier, en partant de zéro",
+    "it": "Le posizioni si contano dall’inizio del file, partendo da zero"
+  },
+  "Preamble": {
+    "de": "Präambel",
+    "es": "Preámbulo",
+    "fr": "Préambule",
+    "it": "Preambolo"
+  },
+  "R": {
+    "de": "R",
+    "es": "D",
+    "fr": "D",
+    "it": "D"
+  },
+  "R → R": {
+    "de": "R → R",
+    "es": "D → D",
+    "fr": "D → D",
+    "it": "D → D"
+  },
+  "Read tones": {
+    "de": "Töne lesen",
+    "es": "Lee los tonos",
+    "fr": "Lit les sons",
+    "it": "Leggi i toni"
+  },
+  "Realigned reading": {
+    "de": "Korrigierte Lesung",
+    "es": "Lectura realineada",
+    "fr": "Lecture recalée",
+    "it": "Lettura riallineata"
+  },
+  "Received data": {
+    "de": "Empfangene Daten",
+    "es": "Datos recibidos",
+    "fr": "Données reçues",
+    "it": "Dati ricevuti"
+  },
+  "Record": {
+    "de": "Auf Band aufnehmen",
+    "es": "Grabar",
+    "fr": "Enregistrer",
+    "it": "Registrare"
+  },
+  "Recovered": {
+    "de": "Gefunden",
+    "es": "Recuperado",
+    "fr": "Récupéré",
+    "it": "Recuperato"
+  },
+  "Repeating and repairing data": {
+    "de": "Daten wiederholen und reparieren",
+    "es": "Repetición y reparación de datos",
+    "fr": "Répéter et réparer les données",
+    "it": "Ripetizione e riparazione"
+  },
+  "Restored group": {
+    "de": "Reparierte Gruppe",
+    "es": "Grupo reparado",
+    "fr": "Groupe réparé",
+    "it": "Gruppo riparato"
+  },
+  "Result": {
+    "de": "Ergebnis",
+    "es": "Resultado",
+    "fr": "Résultat",
+    "it": "Risultato"
+  },
+  "Sample index · 20.83 µs between samples · normalized amplitude": {
+    "de": "Index · 20,83 µs zwischen Werten · normierter Pegel",
+    "es": "Índice · 20,83 µs entre muestras · nivel normalizado",
+    "fr": "Indice · 20,83 µs entre échantillons · amplitude normalisée",
+    "it": "Indice campione · 20,83 µs fra campioni · ampiezza normalizzata"
+  },
+  "Second copy": {
+    "de": "Zweite Kopie",
+    "es": "Segunda copia",
+    "fr": "Seconde copie",
+    "it": "Seconda copia"
+  },
+  "Sending the data": {
+    "de": "Datenübertragung",
+    "es": "Envío de los datos",
+    "fr": "Envoi des données",
+    "it": "Trasmissione dei dati"
+  },
+  "Shifting the reading window onto the right tone": {
+    "de": "Das Lesefenster auf den richtigen Ton verschieben",
+    "es": "Cómo alinear la lectura con el tono correcto",
+    "fr": "Comment recaler la lecture sur le bon son",
+    "it": "Come spostare la lettura sul tono giusto"
+  },
+  "Signal peak per interval · generated codec output": {
+    "de": "Spitzenpegel pro Intervall · erzeugtes Signal",
+    "es": "Pico por intervalo · señal del códec",
+    "fr": "Crête par intervalle · sortie du codec",
+    "it": "Picco del segnale per intervallo · uscita generata dal codec"
+  },
+  "Size of the samples": {
+    "de": "Größe der Audiodaten",
+    "es": "Tamaño del audio",
+    "fr": "Taille de l’audio",
+    "it": "Peso dei campioni"
+  },
+  "Slowed-down diagram · the tones themselves are unchanged": {
+    "de": "Verlangsamtes Schema · Töne bleiben unverändert",
+    "es": "Esquema ralentizado · los tonos no cambian",
+    "fr": "Schéma ralenti · les sons restent identiques",
+    "it": "Schema rallentato · i toni stessi restano uguali"
+  },
+  "Start pattern": {
+    "de": "Startmuster",
+    "es": "Patrón de inicio",
+    "fr": "Motif de départ",
+    "it": "Segnale d’inizio"
+  },
+  "Stereo connection · two separate channels": {
+    "de": "Stereoanschluss · zwei getrennte Kanäle",
+    "es": "Conexión estéreo · dos canales separados",
+    "fr": "Branchement stéréo · deux canaux séparés",
+    "it": "Collegamento stereo · due canali separati"
+  },
+  "Tape deck": {
+    "de": "Kassettendeck",
+    "es": "Pletina",
+    "fr": "Platine",
+    "it": "Piastra"
+  },
+  "The bar is to scale. The first three cards explain the purple segment.": {
+    "de": "Der Balken ist maßstäblich. Die ersten drei Kästen erklären den violetten Teil.",
+    "es": "La barra está a escala. Los tres primeros recuadros explican el tramo violeta.",
+    "fr": "La barre est à l’échelle. Les trois premières cases détaillent la partie violette.",
+    "it": "La barra è in scala. I primi tre riquadri spiegano il tratto viola."
+  },
+  "The pink window spans two tones. The purple window stays on the middle tone.": {
+    "de": "Das rosa Fenster umfasst zwei Töne. Das violette bleibt beim mittleren Ton.",
+    "es": "La ventana rosa abarca dos tonos. La violeta se queda en el central.",
+    "fr": "La fenêtre rose couvre deux sons. La violette reste dans le son central.",
+    "it": "La finestra rosa pesca due toni, quella viola resta nel tono centrale."
+  },
+  "The samples": {
+    "de": "Abtastwerte",
+    "es": "Las muestras",
+    "fr": "Les échantillons",
+    "it": "I campioni"
+  },
+  "The stereo tail, before and after": {
+    "de": "Die letzten Stereoblöcke vorher und nachher",
+    "es": "Los últimos bloques estéreo, antes y después",
+    "fr": "Les derniers blocs stéréo, avant et après",
+    "it": "La coda stereo, prima e dopo"
+  },
+  "Time [ms] · waveform produced by the codec": {
+    "de": "Zeit [ms] · vom Codec erzeugte Welle",
+    "es": "Tiempo [ms] · onda generada por el códec",
+    "fr": "Temps [ms] · onde générée par le codec",
+    "it": "Tempo [ms] · forma d’onda prodotta dal codec"
+  },
+  "Time from start of packet [ms] · one channel": {
+    "de": "Zeit ab Paketbeginn [ms] · ein Kanal",
+    "es": "Tiempo desde el inicio del paquete [ms] · un canal",
+    "fr": "Temps depuis le début du paquet [ms] · un canal",
+    "it": "Tempo dall’inizio del pacchetto [ms] · un canale"
+  },
+  "Time in block [s] · vertical axis: accumulated offset [ms]": {
+    "de": "Zeit im Block [s] · senkrechte Achse: Versatz [ms]",
+    "es": "Tiempo en el bloque [s] · eje vertical: desfase [ms]",
+    "fr": "Temps dans le bloc [s] · axe vertical : décalage [ms]",
+    "it": "Tempo nel blocco [s] · asse verticale: scarto accumulato [ms]"
+  },
+  "Timing and symbols": {
+    "de": "Zeit und Symbole",
+    "es": "Ritmo y símbolos",
+    "fr": "Temps et symboles",
+    "it": "Timing e simboli"
+  },
+  "Tones + pilot": {
+    "de": "Töne + Pilotton",
+    "es": "Tonos + piloto",
+    "fr": "Sons + pilote",
+    "it": "Toni + pilota"
+  },
+  "Two channels · per-channel profiles · 30 min per side": {
+    "de": "Zwei Kanäle · Rate pro Kanal · 30 min pro Seite",
+    "es": "Dos canales · velocidad por canal · 30 min por cara",
+    "fr": "Deux canaux · débit par canal · 30 min par face",
+    "it": "Due canali · profili per canale · 30 min per lato"
+  },
+  "Two copies, three distinct blocks": {
+    "de": "Zwei Kopien, drei verschiedene Blöcke",
+    "es": "Dos copias, tres bloques distintos",
+    "fr": "Deux copies, trois blocs distincts",
+    "it": "Due copie, tre blocchi distinti"
+  },
+  "Two distinct ways to recover blocks": {
+    "de": "Zwei Wege, Blöcke wiederherzustellen",
+    "es": "Dos formas de recuperar bloques",
+    "fr": "Deux façons de récupérer des blocs",
+    "it": "Due meccanismi distinti per ritrovare i blocchi"
+  },
+  "Unreadable": {
+    "de": "Unlesbar",
+    "es": "Ilegible",
+    "fr": "Illisible",
+    "it": "Illeggibile"
+  },
+  "Valid": {
+    "de": "Gültig",
+    "es": "Válido",
+    "fr": "Valide",
+    "it": "Valido"
+  },
+  "Valid parity": {
+    "de": "Gültige Parität",
+    "es": "Paridad válida",
+    "fr": "Parité valide",
+    "it": "Parità valida"
+  },
+  "Verify file": {
+    "de": "Datei prüfen",
+    "es": "Verifica el archivo",
+    "fr": "Vérifie le fichier",
+    "it": "Verifica file"
+  },
+  "WAV file": {
+    "de": "WAV-Datei",
+    "es": "Archivo WAV",
+    "fr": "Fichier WAV",
+    "it": "File WAV"
+  },
+  "WAV or audio input": {
+    "de": "WAV oder Audioeingang",
+    "es": "WAV o entrada de audio",
+    "fr": "WAV ou entrée audio",
+    "it": "WAV o ingresso audio"
+  },
+  "What changes when the phase shifts?": {
+    "de": "Was ändert eine Phasenverschiebung?",
+    "es": "¿Qué cambia al desplazar la fase?",
+    "fr": "Que change un décalage de phase ?",
+    "it": "Che cosa cambia quando cambia la fase?"
+  },
+  "What takes time in a block?": {
+    "de": "Was beansprucht Zeit in einem Block?",
+    "es": "¿Qué ocupa tiempo en un bloque?",
+    "fr": "Que prend du temps dans un bloc ?",
+    "it": "Che cosa occupa tempo in un blocco?"
+  },
+  "Where does audio start in the sample WAV?": {
+    "de": "Wo beginnt der Ton in der Beispiel-WAV?",
+    "es": "¿Dónde empieza el audio en este WAV?",
+    "fr": "Où commence le son dans le WAV de test ?",
+    "it": "Dove comincia l’audio nel WAV di prova?"
+  },
+  "bytes": {
+    "de": "Byte",
+    "es": "bytes",
+    "fr": "octets",
+    "it": "byte"
+  },
+  "copies": {
+    "de": "Kopien",
+    "es": "copias",
+    "fr": "copies",
+    "it": "copie"
+  },
+  "copy": {
+    "de": "Kopie",
+    "es": "copia",
+    "fr": "copie",
+    "it": "copia"
+  }
+}

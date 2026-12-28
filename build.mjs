@@ -30,7 +30,7 @@ const gtmBody=gtmContainerId?`<!-- Google Tag Manager (noscript) -->
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->`:'';
 export const route=(lang,page,guide)=>`${lang==='en'?'':`/${lang}`}/${guide?`guide/${guide.pages[lang].slug}/`:page==='home'?'':page+'/'}`;
-const technicalGuides=loadTechnicalGuides();
+const technicalGuides=loadTechnicalGuides(languages);
 const guideById=new Map(technicalGuides.map(guide=>[guide.id,guide]));
 const navigationRoutes=languages.flatMap(lang=>pages.map(page=>({lang,page,path:route(lang,page)})));
 const articleRoutes=technicalGuides.flatMap(guide=>languages.filter(lang=>guide.pages[lang])
@@ -71,7 +71,7 @@ function renderGuide(guide,lang,t){
   </table></div>`:''}
   ${figure?`<figure class="guide-figure">
    <div class="guide-figure-view" role="region" aria-labelledby="figure-caption-${i+1}" tabindex="0">
-    <img data-guide-figure src="${guideFigurePath(guide.id,lang)}" alt="${escape(figure.alt)}" width="1000" height="560" loading="lazy" decoding="async">
+    <img data-guide-figure src="${guideFigurePath(figure.asset??guide.id,lang)}" alt="${escape(figure.alt)}" width="1000" height="560" loading="lazy" decoding="async">
    </div>
    <figcaption id="figure-caption-${i+1}">${escape(figure.caption)}</figcaption>
   </figure>`:''}

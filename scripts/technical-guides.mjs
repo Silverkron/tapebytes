@@ -7,7 +7,7 @@ const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const guideFigurePath=(id,lang)=>`/guide-figures/${id}-${lang}.webp`;
 
-export function loadTechnicalGuides(){
+export function loadTechnicalGuides(languages){
  const guides=guideIds.map(id=>{
   const guide=JSON.parse(fs.readFileSync(new URL(id+'.json',guideDirectory),'utf8'));
   if(guide.id!==id||!Array.isArray(guide.related)||guide.related.some(link=>link===id||!guideIds.includes(link))){
@@ -16,20 +16,26 @@ export function loadTechnicalGuides(){
   return guide;
  });
  const slugs=new Set();
- for(const guide of guides)for(const lang of ['en','it']){
+ for(const guide of guides)for(const lang of languages){
   const page=guide.pages[lang];
   const slug=lang+'/'+page?.slug;
   if(!page||!slugPattern.test(page.slug)||slugs.has(slug)||!page.title||!page.description||!page.lead||!Array.isArray(page.sections)||page.sections.length<5||!page.sources?.length){
    throw Error('Invalid guide page: '+guide.id+' / '+lang);
   }
   slugs.add(slug);
-  const figures=page.sections.filter(section=>section.figure);
-  if(figures.length!==1||!figures[0].figure.alt||!figures[0].figure.caption||!fs.existsSync(new URL('../src/assets'+guideFigurePath(guide.id,lang),import.meta.url))){
-   throw Error('Missing reviewed figure: '+guide.id+' / '+lang);
+  if(!page.sections.some(section=>section.figure&&!section.figure.asset)){
+   throw Error('Missing article figure: '+guide.id+' / '+lang);
   }
   for(const section of page.sections){
    if(!section.title||!section.paragraphs?.length||section.table?.rows.some(row=>row.length!==section.table.headers.length)){
     throw Error('Invalid guide section: '+guide.id+' / '+lang);
+   }
+   if(section.figure){
+    const {asset=guide.id,alt,caption}=section.figure;
+    if(typeof asset!=='string'||!slugPattern.test(asset)||!alt?.trim()||!caption?.trim()||
+       !fs.existsSync(new URL('../src/assets'+guideFigurePath(asset,lang),import.meta.url))){
+     throw Error('Invalid guide figure: '+guide.id+' / '+lang+' / '+section.title);
+    }
    }
   }
   for(const source of page.sources)if(!source.label||new URL(source.url).protocol!=='https:'){

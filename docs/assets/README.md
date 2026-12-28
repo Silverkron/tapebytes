@@ -28,12 +28,18 @@ Use descriptive alt text and keep a static alternative for animated media.
 
 ## Technical guide figures
 
-The nine technical figures are published in English and Italian as optimized
-WebP files under `src/assets/guide-figures/`. Each has a localized caption and
-alternative text in the guide content. The workflow diagrams are schematic. The PCM and FSK graphics use samples from the encoder, the capacity
-and stereo charts use the planners, and the timing figure shows a calculated
-constant offset. The DQPSK chart reports software-planned packed bytes after
-the volume header. Its bars do not represent a physical tape measurement.
+Technical figures are published in all five site languages as optimized WebP files
+under `src/assets/guide-figures/`. Each use has a localized caption and
+alternative text in the guide chapter. A chapter can refer to a reusable figure
+by its `asset` name. The figure with the same name as the guide remains its
+preview image. Figure labels are maintained in `scripts/guide-figure-labels.json`
+and rendered with the number format for each language.
+
+The workflow, connection, phase, reading-window and signal damage diagrams are
+schematic. The PCM, FSK and DQPSK packet figures use samples from the encoders.
+The capacity and stereo charts use the planners. The constant timing offset
+chart uses a calculation. The DQPSK capacity chart reports software-planned
+packed bytes after the volume header.
 
 To regenerate the figures, use Node.js 22+, ImageMagick 7 and Resvg. Install
 Resvg outside the project; the normal site build reads the committed WebP files.
@@ -43,6 +49,6 @@ npm install --prefix /tmp/tapebytes-figure-tools --no-audit --no-fund @resvg/res
 NODE_PATH=/tmp/tapebytes-figure-tools/node_modules node scripts/render-guide-figures.mjs
 ```
 
-Review both languages after regenerating. Check that the labels fit, the axis
+Review all language variants after regenerating. Check that the labels fit, the axis
 units are visible, and that simulated or calculated values remain distinguishable
 from recorded measurements.

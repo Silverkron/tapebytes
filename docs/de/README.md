@@ -4,7 +4,7 @@
 
 **Kleine Dateien in Audio umwandeln, auf Kassette aufnehmen und im Browser wiederherstellen.** TapeBytes ist eine kostenlose Browser-Anwendung für Retrocomputing, Maker und Experimente mit Datenübertragung per Ton. FSK/4-FSK erzeugt das WAV-Signal; CRC32 und SHA-256 prüfen die wiederhergestellten Dateien vor dem Download.
 
-[TapeBytes auf Deutsch öffnen](https://tapebytes.lucasciacca.com/de/) · [Anleitung und Fehlerbehebung](anleitung.md) · [Technische Dokumentation auf Englisch](../README.md)
+[TapeBytes auf Deutsch öffnen](https://tapebytes.lucasciacca.com/de/) · [Illustrierte technische Anleitungen](https://tapebytes.lucasciacca.com/de/guide/#technical-guide-index) · [Anleitung und Fehlerbehebung](anleitung.md) · [Technische Referenz auf Englisch](../README.md)
 
 ![Animierte TapeBytes-Kassette mit violetten Akzenten und blauen Anzeigen](../assets/cassette-preview.gif)
 

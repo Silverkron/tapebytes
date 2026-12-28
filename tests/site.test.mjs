@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../dist/'+p,import.meta.url),'utf8');
+const siteConfig=JSON.parse(fs.readFileSync(new URL('../site.config.json',import.meta.url),'utf8'));
 const expectedArticles=['encode-audio','wav-pcm','decode-audio','capacity','fsk','timing','stereo','redundancy','dqpsk'];
 const guidePage=route=>route.article
  ? JSON.parse(fs.readFileSync(new URL('../src/guides/'+route.article+'.json',import.meta.url),'utf8')).pages[route.lang]
@@ -45,7 +46,7 @@ test('localized pages with reciprocal SEO and valid internal links',()=>{
  const site=info.origin+info.basePath,paths=new Set(routes.map(r=>info.basePath+r.path));
  const titles=new Set(),descriptions=new Set();
  const sitemapEntries=new Map(Array.from(read('sitemap.xml').matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/g),match=>match.slice(1)));
- assert.equal(routes.length,25+2*expectedArticles.length);
+ assert.equal(routes.length,siteConfig.languages.length*(siteConfig.pages.length+expectedArticles.length));
  assert.equal(sitemapEntries.size,routes.length);
  for(const r of routes){
   const html=read(r.path.slice(1)+'index.html');
@@ -141,11 +142,11 @@ test('public identity, structured data and voice destination agree across all lo
 });
 
 
-test('all technical guides are indexed in English and Italian with real content and working cross-links',()=>{
+test('all technical guides are indexed in each site language with localized figures and working cross-links',()=>{
  const routes=JSON.parse(read('routes.json')),info=JSON.parse(read('build-info.json'));
  const articles=routes.filter(r=>r.article);
  assert.deepEqual([...new Set(articles.map(r=>r.article))].sort(),[...expectedArticles].sort());
- for(const lang of ['en','it']){
+ for(const lang of siteConfig.languages){
   const guide=routes.find(r=>r.lang===lang&&r.page==='guide');
   const index=read(guide.path.slice(1)+'index.html');
   assert.equal(articles.filter(r=>r.lang===lang).length,expectedArticles.length);
@@ -155,6 +156,8 @@ test('all technical guides are indexed in English and Italian with real content 
    assert.ok(index.includes(`href="${info.basePath+entry.path}"`),entry.path);
    const headings=Array.from(html.matchAll(/<h2 id="(section-\d+)">/g),match=>match[1]);
    assert.equal(headings.length,current.sections.length,entry.path);
+   const english=guidePage(articles.find(route=>route.article===entry.article&&route.lang==='en'));
+   assert.deepEqual(current.sections.map(figureAsset),english.sections.map(figureAsset),entry.path);
    assert.ok(headings.length>=5,entry.path);
    for(const id of headings)assert.ok(html.includes(`href="#${id}"`),entry.path);
    if(current.sections.some(section=>section.table))assert.match(markdown,/^\| --- \|/m);
@@ -162,25 +165,35 @@ test('all technical guides are indexed in English and Italian with real content 
    const techArticle=graph.find(node=>node['@type']==='TechArticle');
    assert.equal(techArticle.headline,current.title);
    assert.deepEqual(techArticle.citation,current.sources.map(source=>source.url));
-   const figure=current.sections.find(section=>section.figure).figure;
-   const figurePath=`/guide-figures/${entry.article}-${lang}.webp`;
-   const figureUrl=info.origin+info.basePath+figurePath;
-   assert.equal(techArticle.image,figureUrl);
-   assert.equal((html.match(/<img data-guide-figure /g)||[]).length,1);
-   assert.ok(html.includes(`src="${info.basePath+figurePath}"`));
-   assert.ok(html.includes(`alt="${figure.alt.replaceAll('&','&amp;')}"`));
-   assert.ok(html.includes(figure.caption));
-   assert.ok(markdown.includes(`![${figure.alt}](${figureUrl})`));
-   assert.ok(markdown.includes(figure.caption));
-   const image=fs.readFileSync(new URL('../dist'+figurePath,import.meta.url));
-   assert.equal(image.toString('ascii',8,12),'WEBP');
+   assert.equal(techArticle.image,`${info.origin+info.basePath}/guide-figures/${entry.article}-${lang}.webp`);
+   const chapters=[...html.matchAll(/<section aria-labelledby="section-(\d+)">([\s\S]*?)<\/section>/g)];
+   const figures=current.sections.filter(section=>section.figure);
+   assert.equal((html.match(/<img data-guide-figure /g)||[]).length,figures.length);
+   for(const [index,{figure}] of current.sections.entries()){
+    const chapter=chapters[index][2];
+    assert.equal(chapter.includes('<img data-guide-figure '),Boolean(figure));
+    if(!figure)continue;
+    const figurePath=`/guide-figures/${figure.asset??entry.article}-${lang}.webp`;
+    const figureUrl=info.origin+info.basePath+figurePath;
+    assert.ok(chapter.includes(`src="${info.basePath+figurePath}"`));
+    assert.ok(chapter.includes(`alt="${figure.alt.replaceAll('&','&amp;')}"`));
+    assert.ok(chapter.includes(figure.caption));
+    assert.ok(markdown.includes(`![${figure.alt}](${figureUrl})`));
+    assert.ok(markdown.includes(figure.caption));
+    const image=fs.readFileSync(new URL('../dist'+figurePath,import.meta.url));
+    assert.equal(image.toString('ascii',8,12),'WEBP');
+   }
    if(['encode-audio','wav-pcm','decode-audio'].includes(entry.article)){
     for(const extension of ['txt','wav'])assert.ok(html.includes(`href="${info.basePath}/examples/tapebytes-demo.${extension}"`));
    }
   }
  }
- assert.equal(articles.length,expectedArticles.length*2);
+ assert.equal(articles.length,expectedArticles.length*siteConfig.languages.length);
 });
+
+function figureAsset({figure}){
+ return figure ? (figure.asset??'article') : null;
+}
 
 test('the published documentation example decodes to the downloadable text',async()=>{
  const {decode,unpack}=await import('../dist/codec.js');

@@ -9,48 +9,48 @@
   "pages": {
     "en": {
       "slug": "copies-crc-reed-solomon",
-      "title": "Cassette data recovery with copies, CRC32, SHA-256 and Reed–Solomon",
-      "description": "Learn how TapeBytes checks blocks with CRC32, verifies files with SHA-256, uses repeated FSK copies and repairs missing DQPSK blocks with Reed–Solomon.",
-      "lead": "TapeBytes checks recorded data at several levels. CRC32 helps reject damaged blocks, SHA-256 verifies the recovered files against the digests stored in the archive, and the recovery method depends on the recording format. Standard FSK can take a valid block from another copy. Experimental DQPSK can rebuild missing blocks from repair blocks.",
+      "title": "How TapeBytes recovers and verifies cassette data",
+      "description": "See when extra copies help, how TapeBytes verifies recovered files and when Reed–Solomon can repair missing data.",
+      "lead": "You recorded two copies, yet TapeBytes reports 115 out of 116. That number counts distinct pieces. Learn how the app recognizes a usable piece, when a second copy helps and how it checks the file.",
       "sections": [
         {
-          "title": "Start with unique blocks, not the number of copies",
+          "title": "What does TapeBytes count during recovery?",
           "paragraphs": [
-            "TapeBytes packages files into an archive and sends the archive in indexed blocks. A normal FSK data block carries up to 1 KiB of archive bytes. A damaged interval on the tape can affect a block header, individual symbols or an entire section of the recording. The index lets the decoder tell which part of the archive a valid block belongs to, even when it arrives on a different channel or in a later round.",
-            "The progress display counts distinct block positions within the archive. For example, an archive with 116 blocks and two recorded copies still requires 116 unique valid blocks. If block 12 is recovered twice, the second read adds confidence that a copy survived but leaves the recovered block count unchanged. If both copies of block 13 fail, file recovery still has a hole at that position.",
-            "An erasure is a location known to be missing or unusable. A decoder can mark a block as erased when it fails a checksum or when its expected position never yields a valid frame. Knowing the position is useful to the DQPSK repair stage, which can reconstruct missing blocks within each group’s budget."
+            "TapeBytes divides the recorded package into numbered pieces called blocks. The count advances when it finds the first valid block for a position. Two copies of the same piece fill one position.",
+            "At 115 out of 116, one block is still missing. A complete recovery needs a valid copy of that piece or, in a format that supports it, enough information to rebuild the missing data."
+          ],
+          "figure": {
+            "asset": "missing-block",
+            "alt": "A and C are readable in the first copy. A and B are readable in the second. The result contains A, B and C once each.",
+            "caption": "Count the columns, which represent distinct positions. The second copy supplies B and completes the set. It also supplies A, which was already valid."
+          }
+        },
+        {
+          "title": "How does it tell whether a copy is usable?",
+          "paragraphs": [
+            "During encoding, TapeBytes calculates a short check value from each block using a method called CRC32. When reading the block, it calculates the value again and compares it with the recorded one.",
+            "If the values differ, TapeBytes discards the block and keeps looking. The check tells the app that something went wrong. Standard FSK can recover that block from the next readable copy."
           ]
         },
         {
-          "title": "What a CRC32 verifies on tape",
+          "title": "What does it check on the whole file?",
           "paragraphs": [
-            "A cyclic redundancy check condenses the bytes under test into a value that the reader can recompute. TapeBytes uses it on FSK block headers and block contents. The header check protects information that tells the decoder how to interpret the recording, including the block index and data length. The data check protects the payload bytes read from the tape.",
-            "If the data CRC fails, TapeBytes can revisit the timing, try a nearby starting phase or seek the same block in a later copy. The CRC supplies a stopping rule for the read: a plausible sounding tone sequence or header is insufficient if the resulting bytes fail their check. After the valid blocks are joined in order, the FSK decoder also checks the reconstructed archive against its archive CRC.",
-            "In experimental DQPSK the modem checks the frame header and block bytes. A frame whose header survives can still yield an erasure if the block CRC fails. Rebuilt side data must then pass the side CRC. These checks turn problems in the waveform into block-level decisions."
+            "Once it has every block, TapeBytes puts the pieces in order and checks the package as a whole. It then uses SHA-256 to calculate a fingerprint of each file’s contents and compares it with the fingerprint saved during encoding.",
+            "The file becomes available after it passes the checks. If you have the original, you can also compare the two files byte for byte."
           ]
         },
         {
-          "title": "Where SHA-256 fits in the recovery",
+          "title": "When does recording two copies help?",
           "paragraphs": [
-            "When creating the archive, TapeBytes computes a SHA-256 digest for each original file and stores the digest in its metadata. SHA-256 produces 256 bits, commonly displayed as 64 hexadecimal characters. After reassembly, TapeBytes computes the digest of each recovered file and compares it with the recorded value. The experimental mode performs the file check after decompression and also verifies the packed archive’s digest after joining its cassette sides.",
-            "The file check works at a different scale from the block CRC. A CRC-valid block can still belong to an incomplete archive. A passing file digest checks the bytes brought back from that archive and gives you a value to compare with a digest you computed independently from the original. For your own comparison, hash the contents of the original file and the contents of the recovered file. Hashing the generated WAV and the playback capture compares two recordings that can legitimately differ.",
-            "The checks establish consistency with the recorded archive. Confidentiality and authenticated authorship require separate protections. Store the original data and its digest independently if you need to repeat the verification later."
+            "In standard FSK, TapeBytes records the same blocks again. Imagine a small tape defect covers block A in the first copy. If block A passes the check farther along the tape, the app can fill that position.",
+            "In Stereo data, the two copies of a block go on different channels at different times. A second copy uses more tape but gives you another opportunity to read the block."
           ]
         },
         {
-          "title": "How repeated copies work in standard FSK",
+          "title": "How can the prototype rebuild a missing block?",
           "paragraphs": [
-            "Standard FSK offers 1, 2, 3 or 5 copies. Each repetition sends the same archive blocks again. With stereo data, paired copies of a block are placed on opposite tracks at different times. With stereo and reference enabled, the repetitions are on the left while the right carries timing information.",
-            "Suppose copy one contains readable A and C, but B fails its data CRC. If copy two provides valid B, TapeBytes can finish the archive using those three blocks. A complete undamaged read from either round is therefore unnecessary. The decoder groups the valid blocks by archive, then takes one valid result per index. If every recorded copy of B is unreadable, there is no FSK repair block to derive B from A and C.",
-            "Copies take recording time, while gaps or localized dropouts can make the alternate positions valuable. As you compare settings, judge the result by complete verified files and unique block counts from repeatable captures. The same defect can affect more than one copy when it persists across a long stretch or changes the entire channel."
-          ]
-        },
-        {
-          "title": "How Reed–Solomon repair works in the experimental mode",
-          "paragraphs": [
-            "The experimental stereo DQPSK mode puts up to 64 data blocks in each group and adds 8 repair blocks. It uses a systematic Reed–Solomon erasure code: the original data blocks are transmitted in readable form, and the repair blocks contain combinations of that group’s data. A full group has 72 transmitted blocks. If 64 valid blocks remain in that group, including any needed repair blocks, the missing data can be reconstructed.",
-            "Only surviving repair blocks contribute equations. For example, five missing data blocks can be repaired if at least five valid repair blocks remain. Five missing data blocks and four missing repair blocks leave just four valid repair blocks, which is insufficient. A group can normally tolerate up to eight missing or rejected blocks total. What matters in each case is whether enough valid blocks remain in that exact group.",
-            "The encoder interleaves up to four groups so nearby positions on the tape can belong to different groups. A localized dropout can therefore become a smaller number of erasures in each group. A longer interruption or the loss of an entire stereo channel can exceed the budget in one or more groups. The repaired side is checked before it is used to assemble and verify the archive."
+            "The C60 prototype uses DQPSK modulation and adds repair blocks. These hold values calculated from a group of data blocks. The method that produces and uses those values for recovery is called Reed–Solomon. The figure calls those repair values parity.",
+            "A full group contains 64 data blocks and eight repair blocks. In the figure, only 60 data blocks arrive. All eight repair blocks are available and can rebuild the four missing ones. The limit applies to each group."
           ],
           "table": {
             "headers": [
@@ -83,15 +83,14 @@
           },
           "figure": {
             "alt": "Comparison of FSK repetition and DQPSK repair. FSK chooses the intact copy of a block; the Reed–Solomon example reconstructs four absent data packets using surviving parity.",
-            "caption": "The example uses a full group of 64 data packets and eight repair packets. Repair succeeds when enough valid parity remains for the erasures in that group. Archive and file checks still follow."
+            "caption": "In the top row TapeBytes uses the second copy of block A. In the bottom row it uses the available repair blocks to rebuild four missing data blocks."
           }
         },
         {
-          "title": "A repeatable comparison for your deck",
+          "title": "How can I measure the result on my deck?",
           "paragraphs": [
-            "Start with a small synthetic file and keep its original digest. Generate a WAV in the chosen format and decode it directly first. Record it on tape, capture a separate WAV and decode that recording. Record the rate, mode, copy count or repair count and unique blocks. Keep both captures for testing a later change without altering several settings at once.",
-            "For a software check of FSK repetitions, remove one occurrence of an indexed block from a working WAV and keep the other occurrence. Then compare a separately edited copy where both occurrences are lost. For the DQPSK repair test, the repository’s tests erase frames in a generated WAV, recover sides and compare original file bytes, then exercise a loss case that exceeds the available repair blocks. Treat those tests as controlled software experiments.",
-            "A physical pass establishes an outcome for the specific tape, deck and capture path you used. If a failure repeats at the same place, retain the original capture and inspect both channels. A clean capture or new recording at a lower rate may make more difference than adding copies to a signal that is distorted continuously."
+            "Record the same small file with one copy and then with two. Keep the profile and connections the same. Note the recording time, the distinct blocks recovered and whether the final file passes verification.",
+            "Use a separate WAV for a test of the prototype. That format includes repair blocks and handles damage differently. Compare the recovered files and the recording times."
           ]
         }
       ],
@@ -116,48 +115,48 @@
     },
     "it": {
       "slug": "copie-crc-reed-solomon",
-      "title": "Dati su musicassetta: copie, CRC32, SHA-256 e Reed–Solomon",
-      "description": "Scopri come TapeBytes verifica i blocchi con CRC32 e i file con SHA-256, quando usa le copie FSK e quando ricostruisce i blocchi con Reed–Solomon.",
-      "lead": "TapeBytes verifica la registrazione su più livelli. CRC32 aiuta a scartare i blocchi danneggiati, SHA-256 controlla i file recuperati e il metodo di recupero dipende dal formato. La FSK standard può prendere un blocco valido da un’altra copia. Il DQPSK sperimentale può ricostruire blocchi mancanti usando quelli di riparazione.",
+      "title": "Come TapeBytes recupera e verifica i dati su musicassetta",
+      "description": "Scopri a cosa servono le copie, come TapeBytes verifica il file recuperato e quando Reed–Solomon può riparare pezzi mancanti.",
+      "lead": "Hai registrato due copie, ma TapeBytes ne legge solo 115 su 116. Quel numero conta i pezzi distinti. Vediamo come l’app riconosce quelli leggibili, quando usa una seconda copia e come verifica il file.",
       "sections": [
         {
-          "title": "Il conteggio riguarda i blocchi unici dell’archivio",
+          "title": "Che cosa conta TapeBytes durante il recupero?",
           "paragraphs": [
-            "TapeBytes impacchetta i file in un archivio e lo trasmette in blocchi numerati. Un blocco dati FSK può portare fino a 1 KiB di contenuto dell’archivio. Un tratto danneggiato del nastro può alterare l’intestazione, singoli simboli o tutta una sezione. L’indice permette al decoder di sapere dove va un blocco valido, anche quando lo trova sull’altro canale o in un turno successivo.",
-            "L’avanzamento conta le diverse posizioni dell’archivio recuperate. Per esempio, un archivio di 116 blocchi registrato in due copie richiede comunque 116 blocchi distinti. Se il blocco 12 risulta valido due volte, rimane una sola posizione recuperata. Se entrambe le letture del blocco 13 falliscono, a quel punto dell’archivio rimane un vuoto.",
-            "Si parla di cancellazione, o erasure, quando si conosce la posizione di un blocco mancante oppure inutilizzabile. Il decoder può trattare così un blocco che non supera un controllo o il cui frame non viene trovato nella posizione attesa. Conoscere quali posizioni mancano permette alla modalità DQPSK di tentare la ricostruzione all’interno di ciascun gruppo."
+            "TapeBytes divide il pacchetto da registrare in pezzi numerati chiamati blocchi. Il contatore avanza quando il programma trova per la prima volta un blocco valido per una posizione. Due copie dello stesso pezzo riempiono la stessa posizione.",
+            "Con 115 su 116 manca ancora un blocco. Per completare la lettura serve una copia valida proprio del pezzo mancante o, quando il formato lo prevede, abbastanza dati per ricostruirlo."
+          ],
+          "figure": {
+            "asset": "missing-block",
+            "alt": "Nella prima copia sono leggibili A e C. Nella seconda sono leggibili A e B. Il risultato contiene A, B e C una volta ciascuno.",
+            "caption": "Conta le colonne, cioè le posizioni distinte. La seconda copia porta B e completa il gruppo. Trova anche A, che era già valido."
+          }
+        },
+        {
+          "title": "Come decide se una copia è leggibile?",
+          "paragraphs": [
+            "Durante la codifica, TapeBytes calcola un breve valore di controllo dai dati di ciascun blocco. Il metodo usato si chiama CRC32. Quando rilegge il blocco, TapeBytes rifà il calcolo e lo confronta con il valore registrato.",
+            "Se i valori non coincidono, TapeBytes scarta il blocco e continua a cercare. Il controllo segnala il problema. Nella FSK standard, la possibilità di recuperare quel blocco viene dalla prossima copia leggibile."
           ]
         },
         {
-          "title": "Che cosa controlla CRC32 sulla cassetta",
+          "title": "Che cosa controlla sull’intero file?",
           "paragraphs": [
-            "Il controllo ciclico di ridondanza ricava un valore dai byte che deve proteggere. Il lettore ripete il calcolo e confronta i risultati. In FSK TapeBytes usa CRC32 sulle intestazioni e sul contenuto dei blocchi. Il controllo dell’intestazione tutela le informazioni necessarie per interpretare la registrazione, come l’indice e la lunghezza. Il controllo sul contenuto riguarda i byte letti dal segnale dati.",
-            "Se il CRC dei dati fallisce, TapeBytes può riprovare il timing, spostare la fase di partenza o cercare lo stesso indice in una ripetizione successiva. Il controllo serve per decidere se accettare la lettura. Una sequenza di toni plausibile o un’intestazione riconosciuta da sole non bastano. Dopo aver unito i blocchi in ordine, il decoder FSK verifica anche il CRC dell’archivio.",
-            "Nel DQPSK sperimentale il modem controlla l’intestazione del frame e i byte del blocco. Se l’intestazione è valida ma il contenuto fallisce il CRC, il decoder può contare il blocco come mancante. Il lato ricostruito deve poi passare il proprio CRC. I controlli trasformano così i problemi della forma d’onda in decisioni sui singoli blocchi."
+            "Quando ha tutti i blocchi, TapeBytes rimette in ordine i pezzi e controlla il pacchetto completo. Poi calcola per ciascun file un’impronta del suo contenuto usando il metodo SHA-256 e la confronta con quella salvata durante la codifica.",
+            "Il file diventa scaricabile quando supera i controlli. Con il tuo originale a disposizione, puoi anche confrontare direttamente i due file byte per byte."
           ]
         },
         {
-          "title": "A che cosa serve SHA-256 al termine del recupero",
+          "title": "Quando aiuta registrare due copie?",
           "paragraphs": [
-            "Quando crea l’archivio, TapeBytes calcola il digest SHA-256 di ciascun file originale e lo registra nei metadati. SHA-256 produce 256 bit, di solito visualizzati come 64 caratteri esadecimali. Dopo la ricostruzione, TapeBytes calcola il digest di ogni file recuperato e lo confronta con il valore registrato. Nella modalità sperimentale verifica i file dopo la decompressione e controlla anche il digest dell’archivio impacchettato dopo il ricongiungimento dei lati.",
-            "Il controllo del file lavora a un livello diverso dal CRC dei blocchi. Un singolo blocco valido può appartenere a un archivio ancora incompleto. Il digest ti dà anche un valore da confrontare con quello calcolato in modo indipendente sul file di partenza. Per questa prova verifica i contenuti del file originale e di quello estratto. Fare l’hash del WAV generato e di quello riprodotto confronta due segnali registrati che possono differire pur consegnando gli stessi file.",
-            "I controlli verificano la coerenza con quanto registrato nell’archivio. Riservatezza e provenienza autenticata richiedono protezioni separate. Conserva a parte l’originale e il digest se vuoi ripetere il confronto in seguito."
+            "Nella FSK standard, TapeBytes registra di nuovo gli stessi blocchi. Immagina che un breve difetto copra il blocco A nella prima copia. Se il blocco A passa il controllo più avanti sul nastro, l’app può riempire quel posto.",
+            "In Dati stereo, le due copie di un blocco viaggiano su canali diversi e in momenti diversi. Una seconda copia usa più tempo sul nastro, ma dà una nuova occasione di leggere il blocco."
           ]
         },
         {
-          "title": "Come si usano le copie nella FSK standard",
+          "title": "Come può il prototipo ricostruire un blocco mancante?",
           "paragraphs": [
-            "La FSK standard permette di impostare 1, 2, 3 o 5 copie. Ogni ripetizione invia di nuovo i blocchi dell’archivio. In stereo dati, le coppie di copie dello stesso blocco occupano canali opposti e posizioni temporali diverse. In stereo con riferimento, le ripetizioni dei dati restano tutte a sinistra mentre il destro porta il pilota.",
-            "Supponi che la prima lettura trovi A e C validi ma che B fallisca il CRC. Se il secondo turno offre un B valido, TapeBytes completa l’archivio usando A, B e C. Il decoder raggruppa i blocchi validi per archivio e sceglie una lettura valida per ogni indice. Se nessuna copia registrata di B risulta leggibile, la FSK standard non dispone di un blocco di riparazione per derivare B da A e C.",
-            "Le copie occupano tempo su nastro. Se una caduta di segnale è limitata a una zona, le posizioni alternative possono fare la differenza. Valuta il compromesso contando file verificati e blocchi unici recuperati, con catture confrontabili. Un difetto persistente o la perdita di un intero canale può colpire più letture."
-          ]
-        },
-        {
-          "title": "Come funziona la riparazione Reed–Solomon del DQPSK",
-          "paragraphs": [
-            "Il DQPSK stereo sperimentale aggiunge 8 blocchi di riparazione per ogni gruppo di massimo 64 blocchi dati. Usa un codice di cancellazione Reed–Solomon sistematico: trasmette direttamente i blocchi originali e aggiunge combinazioni dei dati del gruppo. Un gruppo completo ha 72 blocchi trasmessi. Se ne rimangono 64 validi, fra dati e riparazioni, è possibile ricostruire i dati mancanti del gruppo.",
-            "Contano i blocchi di riparazione effettivamente leggibili. Per esempio, per cinque blocchi dati mancanti servono almeno cinque blocchi di riparazione validi. Se mancano cinque blocchi dati e quattro di riparazione, le riparazioni disponibili sono soltanto quattro e il recupero del gruppo non basta. Un gruppo può tollerare fino a otto blocchi mancanti o rifiutati in totale, a condizione che rimangano abbastanza blocchi validi nello stesso gruppo.",
-            "Il codificatore alterna i blocchi di un massimo di quattro gruppi, in modo che posizioni vicine sul nastro possano appartenere a gruppi diversi. Una caduta di segnale circoscritta può quindi colpire meno blocchi in ciascun gruppo. Un’interruzione lunga o la perdita di un canale stereo può superare il budget di uno o più gruppi. Prima di assemblare l’archivio, il decoder verifica il lato ricostruito."
+            "Il prototipo C60 usa la modulazione DQPSK e aggiunge blocchi di riparazione. Questi contengono valori calcolati a partire da un gruppo di blocchi dati. Il metodo che li produce e li usa per il recupero si chiama Reed–Solomon. Nei grafici, questi valori di riparazione sono indicati come parità.",
+            "Un gruppo pieno ha 64 blocchi dati e 8 di riparazione. Nel grafico arrivano solo 60 blocchi dati. Gli otto di riparazione sono disponibili e permettono di ricostruire i quattro mancanti. Il limite vale per ciascun gruppo."
           ],
           "table": {
             "headers": [
@@ -190,15 +189,14 @@
           },
           "figure": {
             "alt": "Confronto tra ripetizione FSK e riparazione DQPSK. FSK sceglie la copia integra del blocco. Nell’esempio Reed–Solomon la parità ricostruisce quattro pacchetti dati mancanti.",
-            "caption": "L’esempio usa un gruppo completo di 64 pacchetti dati e otto pacchetti di riparazione. Per recuperare i pacchetti mancanti deve restare abbastanza parità valida nello stesso gruppo. Seguono comunque i controlli dell’archivio e dei file."
+            "caption": "Nella riga superiore TapeBytes usa la seconda copia del blocco A. Nella riga inferiore ricostruisce quattro blocchi dati mancanti usando i blocchi di riparazione disponibili."
           }
         },
         {
-          "title": "Una prova ripetibile per la tua piastra",
+          "title": "Come misuro il risultato sulla mia piastra?",
           "paragraphs": [
-            "Parti da un file sintetico piccolo e conserva il digest originale. Genera un WAV nel formato scelto e verifica prima il recupero diretto. Registralo, acquisisci un WAV separato e decodifica quella cattura. Annota bitrate, modalità, numero di copie o blocchi riparati e conteggio di blocchi unici. Conserva i due WAV per ritentare la lettura in seguito senza cambiare più variabili insieme.",
-            "Per verificare le copie FSK in software, elimina da un WAV valido una sola occorrenza di un blocco e lascia intatta l’altra. Confronta il risultato con una seconda modifica che rimuove entrambe le occorrenze. I test del DQPSK cancellano frame dal WAV generato, recuperano i lati e confrontano i byte dei file originali. Comprendono anche un caso che supera la quantità di riparazioni disponibili. Questi sono esperimenti controllati sul software.",
-            "Una prova su cassetta descrive il risultato per quella piastra, quel nastro e quel collegamento. Se il problema si ripete nello stesso punto, conserva la cattura e controlla entrambi i canali. Una cattura più pulita o una nuova registrazione più lenta può aiutare più di un numero maggiore di copie, se la distorsione del segnale è continua."
+            "Registra lo stesso piccolo file prima con una copia, poi con due. Mantieni uguali il profilo e i collegamenti. Annota quanto nastro usa ciascuna prova, quanti blocchi distinti recuperi e se il file finale supera la verifica.",
+            "Per il prototipo prova un WAV separato. Quel formato trasmette blocchi di riparazione e ha un comportamento diverso in caso di danno. Confronta i file recuperati e le durate registrate."
           ]
         }
       ],
@@ -217,6 +215,324 @@
         },
         {
           "label": "TapeBytes, riparazione di cancellazioni e verifica dei lati",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/turbo-archive.js"
+        }
+      ]
+    },
+    "es": {
+      "slug": "copias-crc-reed-solomon",
+      "title": "Cómo recupera y verifica TapeBytes los datos de un casete",
+      "description": "Descubre cuándo ayuda otra copia, cómo se comprueba un archivo y cómo Reed–Solomon reconstruye bloques ausentes.",
+      "lead": "Grabaste dos copias y el contador indica 115 de 116. Esa cifra cuenta piezas distintas. Veamos cómo TapeBytes valida cada pieza y cuándo puede reparar una pérdida.",
+      "sections": [
+        {
+          "title": "¿Qué cuenta TapeBytes?",
+          "paragraphs": [
+            "TapeBytes divide el paquete en bloques numerados. El contador avanza cuando obtiene por primera vez un bloque válido para una posición. Dos copias del mismo bloque llenan la misma posición.",
+            "Con 115 de 116 falta una pieza. Hace falta leer una copia válida de ese bloque o contar con datos para reconstruirlo si el formato lo permite."
+          ],
+          "figure": {
+            "asset": "missing-block",
+            "alt": "Primera copia: se leen A y C. Segunda copia: se leen A y B. El resultado contiene A, B y C una vez cada uno.",
+            "caption": "Cuenta las columnas. La segunda copia aporta el B que faltaba. A ya era válido y el contador solo lo cuenta una vez."
+          }
+        },
+        {
+          "title": "¿Cómo sabe si una copia es válida?",
+          "paragraphs": [
+            "Al codificar se calcula un valor corto a partir de los datos de cada bloque. Ese método se llama CRC32. TapeBytes repite el cálculo al recuperar el bloque.",
+            "Si las cifras difieren, descarta esa lectura. En FSK estándar, puede recuperar la pieza si encuentra después una copia que pasa la comprobación."
+          ]
+        },
+        {
+          "title": "¿Cómo se verifica el archivo completo?",
+          "paragraphs": [
+            "Con todos los bloques, TapeBytes comprueba el paquete reconstruido. Después calcula con SHA-256 una huella de los bytes de cada archivo y la compara con la guardada al codificar.",
+            "Cuando el resultado pasa estas comprobaciones, se puede descargar. Si conservas el original, también puedes comparar los archivos byte a byte."
+          ]
+        },
+        {
+          "title": "¿Cuándo ayuda grabar dos copias?",
+          "paragraphs": [
+            "En FSK estándar, TapeBytes repite los bloques. Si se daña el bloque A de la primera copia, puede usar el A que encuentra más adelante si supera el control.",
+            "En Datos estéreo, cada copia pasa por un canal distinto en otro momento. Ocupa más tiempo, pero da otra oportunidad de leer el bloque."
+          ]
+        },
+        {
+          "title": "¿Cómo reconstruye un bloque el prototipo C60?",
+          "paragraphs": [
+            "El prototipo DQPSK genera datos adicionales de reparación con Reed–Solomon. Esos valores, llamados paridad, se calculan a partir de los bloques del grupo.",
+            "Un grupo completo tiene 64 bloques de datos y ocho de reparación. En el gráfico llegan 60 de datos y los ocho de reparación. Se pueden reconstruir los cuatro ausentes. El límite se aplica a cada grupo por separado."
+          ],
+          "table": {
+            "headers": [
+              "Bloques de datos que faltan",
+              "Bloques de reparación válidos",
+              "Resultado del grupo"
+            ],
+            "rows": [
+              [
+                "0",
+                "De 0 a 8",
+                "Bastan los bloques originales"
+              ],
+              [
+                "5",
+                "5 o más",
+                "Se pueden reconstruir los cinco bloques"
+              ],
+              [
+                "5",
+                "4",
+                "Falta un bloque de reparación válido"
+              ],
+              [
+                "9",
+                "8",
+                "La pérdida supera el margen de reparación"
+              ]
+            ]
+          },
+          "figure": {
+            "alt": "FSK elige una copia válida. En el ejemplo DQPSK, Reed–Solomon reconstruye cuatro bloques usando datos de reparación.",
+            "caption": "Arriba se lee la segunda copia de A. Abajo se reconstruyen cuatro bloques a partir de los datos de reparación disponibles."
+          }
+        },
+        {
+          "title": "¿Cómo lo compruebo en mi pletina?",
+          "paragraphs": [
+            "Graba el mismo archivo pequeño con una y con dos copias sin cambiar de perfil ni de cableado. Compara la duración, los bloques distintos recuperados y el resultado de la comprobación final.",
+            "Para probar el prototipo, graba su propio WAV. Ese formato usa bloques de reparación y puede responder de otra manera cuando falta señal."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "NIST FIPS 180-4, función SHA-256",
+          "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+        },
+        {
+          "label": "IETF RFC 5510, corrección Reed–Solomon",
+          "url": "https://datatracker.ietf.org/doc/html/rfc5510"
+        },
+        {
+          "label": "Código de TapeBytes para la codificación FSK y los bloques",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Capacidad y reparación del prototipo C60 en TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/turbo-archive.js"
+        }
+      ]
+    },
+    "fr": {
+      "slug": "copies-crc-reed-solomon",
+      "title": "Comment TapeBytes récupère et vérifie les données sur cassette",
+      "description": "Découvrez quand une copie aide, comment le fichier est vérifié et quand Reed–Solomon peut le réparer.",
+      "lead": "Vous avez enregistré deux copies et le compteur affiche 115 sur 116. Il s’agit du nombre de morceaux distincts. Voyons comment TapeBytes reconnaît un bloc valide et quand il peut combler une perte.",
+      "sections": [
+        {
+          "title": "Que compte TapeBytes pendant la récupération ?",
+          "paragraphs": [
+            "L’archive est découpée en blocs numérotés. Le compteur avance quand TapeBytes trouve un bloc valable pour une position encore vide. Deux copies du même bloc remplissent une seule place.",
+            "À 115 sur 116, il faut encore une copie lisible du bloc manquant ou assez d’informations pour le reconstituer si le format le permet."
+          ],
+          "figure": {
+            "asset": "missing-block",
+            "alt": "La première copie donne A et C. La seconde donne A et B. Le résultat contient A, B et C une seule fois chacun.",
+            "caption": "Comptez les colonnes. La seconde copie apporte le bloc B qui manquait. Le bloc A, déjà valide, ne compte qu’une fois."
+          }
+        },
+        {
+          "title": "Comment vérifie-t-il une copie ?",
+          "paragraphs": [
+            "À l’encodage, TapeBytes calcule une valeur de contrôle pour chaque bloc avec la méthode CRC32. Il recommence le calcul à la lecture.",
+            "Si les valeurs diffèrent, le bloc est écarté. En FSK standard, une autre copie du bloc peut le remplacer lorsqu’elle passe le contrôle."
+          ]
+        },
+        {
+          "title": "Comment le fichier entier est-il vérifié ?",
+          "paragraphs": [
+            "Une fois les blocs rassemblés, TapeBytes vérifie l’archive et calcule une empreinte de chaque fichier avec SHA-256. Cette empreinte doit correspondre à celle enregistrée pendant l’encodage.",
+            "Les fichiers qui passent le contrôle peuvent être téléchargés. Avec l’original, vous pouvez aussi comparer les deux fichiers octet par octet."
+          ]
+        },
+        {
+          "title": "Quand une deuxième copie aide-t-elle ?",
+          "paragraphs": [
+            "En FSK standard, TapeBytes réenregistre les mêmes blocs. Si un défaut touche le bloc A de la première copie, l’application peut prendre celui retrouvé plus loin si son contrôle réussit.",
+            "En données stéréo, les copies d’un bloc passent sur des canaux différents à des moments différents. La copie supplémentaire prend de la bande et donne une autre chance de lire le bloc."
+          ]
+        },
+        {
+          "title": "Comment le prototype répare-t-il un bloc absent ?",
+          "paragraphs": [
+            "Le prototype DQPSK ajoute des blocs calculés avec Reed–Solomon. Ils contiennent des valeurs dérivées des données du groupe, appelées données de parité.",
+            "Un groupe complet contient 64 blocs de données et huit de réparation. Dans le schéma, 60 blocs de données arrivent avec les huit blocs de réparation. On peut reconstituer les quatre qui manquent. La limite s’applique groupe par groupe."
+          ],
+          "table": {
+            "headers": [
+              "Blocs de données manquants",
+              "Blocs de réparation valides",
+              "Résultat dans le groupe"
+            ],
+            "rows": [
+              [
+                "0",
+                "De 0 à 8",
+                "Les blocs d’origine suffisent"
+              ],
+              [
+                "5",
+                "5 ou plus",
+                "Les cinq blocs peuvent être reconstruits"
+              ],
+              [
+                "5",
+                "4",
+                "Il manque un bloc de réparation valide"
+              ],
+              [
+                "9",
+                "8",
+                "La perte dépasse la marge de réparation"
+              ]
+            ]
+          },
+          "figure": {
+            "alt": "La FSK choisit une copie valide. Dans l’exemple DQPSK, Reed–Solomon reconstruit quatre blocs grâce aux données de réparation.",
+            "caption": "En haut, TapeBytes lit la seconde copie du bloc A. En bas, il reconstitue quatre blocs avec les données de réparation disponibles."
+          }
+        },
+        {
+          "title": "Comment mesurer le résultat sur ma platine ?",
+          "paragraphs": [
+            "Enregistrez le même petit fichier avec une puis deux copies, avec le même profil et les mêmes câbles. Comparez les durées, le nombre de blocs distincts et le résultat de la vérification finale.",
+            "Pour le prototype, faites un enregistrement séparé de son propre WAV. Ses blocs de réparation changent la façon dont il gère une perte de signal."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "NIST FIPS 180-4, fonction SHA-256",
+          "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+        },
+        {
+          "label": "IETF RFC 5510, correction Reed–Solomon",
+          "url": "https://datatracker.ietf.org/doc/html/rfc5510"
+        },
+        {
+          "label": "Code TapeBytes de codage FSK et de gestion des blocs",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Capacité et réparation du prototype C60 dans TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/turbo-archive.js"
+        }
+      ]
+    },
+    "de": {
+      "slug": "kopien-crc-reed-solomon",
+      "title": "Wie TapeBytes Kassettendaten wiederherstellt und prüft",
+      "description": "Erfahre, wann eine zweite Kopie hilft, wie TapeBytes Dateien prüft und wann Reed–Solomon fehlende Blöcke ersetzt.",
+      "lead": "Du hast zwei Kopien aufgenommen und der Zähler zeigt 115 von 116. Er zählt verschiedene Stücke. So prüft TapeBytes die Blöcke und schließt fehlende Stellen.",
+      "sections": [
+        {
+          "title": "Was zählt TapeBytes beim Wiederherstellen?",
+          "paragraphs": [
+            "TapeBytes unterteilt das Archiv in nummerierte Blöcke. Der Zähler steigt, sobald es einen gültigen Block für eine bislang leere Position findet. Zwei Kopien desselben Blocks füllen eine Position.",
+            "Bei 115 von 116 fehlt noch ein Block. Du brauchst eine lesbare Kopie genau dieses Stücks oder genug Informationen, um es bei einem dafür geeigneten Format wiederherzustellen."
+          ],
+          "figure": {
+            "asset": "missing-block",
+            "alt": "In der ersten Kopie sind A und C lesbar, in der zweiten A und B. Das Ergebnis enthält A, B und C je einmal.",
+            "caption": "Zähle die Spalten. Die zweite Kopie ergänzt Block B. Das bereits gültige A wird nur einmal gezählt."
+          }
+        },
+        {
+          "title": "Wie entscheidet TapeBytes, ob eine Kopie lesbar ist?",
+          "paragraphs": [
+            "Beim Kodieren berechnet TapeBytes mit CRC32 einen Prüfwert für jeden Block. Beim Lesen berechnet es ihn erneut und vergleicht ihn mit dem aufgezeichneten Wert.",
+            "Wenn die Werte abweichen, verwirft TapeBytes die Lesung. Bei Standard-FSK kann eine spätere gültige Kopie diesen Block liefern."
+          ]
+        },
+        {
+          "title": "Wie prüft TapeBytes die ganze Datei?",
+          "paragraphs": [
+            "Sobald alle Blöcke da sind, prüft TapeBytes das zusammengesetzte Archiv. Dann berechnet es pro Datei mit SHA-256 einen Fingerabdruck des Inhalts und vergleicht ihn mit dem beim Kodieren gespeicherten Wert.",
+            "Nach erfolgreicher Prüfung kannst du die Datei herunterladen. Wenn du das Original hast, kannst du beide Dateien zusätzlich Byte für Byte vergleichen."
+          ]
+        },
+        {
+          "title": "Wann hilft eine zusätzliche Kopie?",
+          "paragraphs": [
+            "Bei Standard-FSK nimmt TapeBytes die gleichen Blöcke noch einmal auf. Ist Block A in der ersten Kopie beschädigt, kann TapeBytes Block A aus der späteren Kopie verwenden, sofern er die Prüfung besteht.",
+            "Bei Stereodaten liegen die beiden Kopien auf unterschiedlichen Kanälen und zu unterschiedlichen Zeiten. Das kostet Bandzeit und gibt dir eine weitere Chance, den Block zu lesen."
+          ]
+        },
+        {
+          "title": "Wie baut der Prototyp einen fehlenden Block wieder auf?",
+          "paragraphs": [
+            "Der DQPSK-Prototyp erzeugt mit Reed–Solomon zusätzliche Reparaturblöcke. Darin stehen aus den Datenblöcken berechnete Werte, die das Diagramm als Parität bezeichnet.",
+            "Eine volle Gruppe hat 64 Daten- und acht Reparaturblöcke. Im Diagramm kommen 60 Datenblöcke und die acht Reparaturblöcke an. Damit lassen sich die vier fehlenden Datenblöcke rekonstruieren. Die Grenze gilt pro Gruppe."
+          ],
+          "table": {
+            "headers": [
+              "Fehlende Datenblöcke",
+              "Gültige Reparaturblöcke",
+              "Ergebnis für diese Gruppe"
+            ],
+            "rows": [
+              [
+                "0",
+                "0 bis 8",
+                "Die ursprünglichen Blöcke reichen aus"
+              ],
+              [
+                "5",
+                "Mindestens 5",
+                "Die fünf Blöcke lassen sich wiederherstellen"
+              ],
+              [
+                "5",
+                "4",
+                "Ein gültiger Reparaturblock fehlt"
+              ],
+              [
+                "9",
+                "8",
+                "Der Verlust überschreitet die Reparaturgrenze"
+              ]
+            ]
+          },
+          "figure": {
+            "alt": "FSK wählt eine gültige Kopie. Im DQPSK-Beispiel gewinnt Reed–Solomon vier Blöcke aus Reparaturdaten zurück.",
+            "caption": "Oben liest TapeBytes die zweite Kopie von Block A. Unten stellt es vier Datenblöcke aus den verfügbaren Reparaturblöcken wieder her."
+          }
+        },
+        {
+          "title": "Wie vergleiche ich die Ergebnisse auf meinem Deck?",
+          "paragraphs": [
+            "Nimm dieselbe kleine Datei mit einer und mit zwei Kopien auf. Behalte Profil und Anschlüsse bei. Vergleiche die Bandzeit, die Anzahl verschiedener wiederhergestellter Blöcke und die Dateiprüfung.",
+            "Für den Prototyp verwende dessen eigene WAV-Datei. Durch seine Reparaturdaten verhält sich dieses Format bei Signalausfällen anders."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "NIST FIPS 180-4, SHA-256",
+          "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+        },
+        {
+          "label": "IETF RFC 5510, Fehlerkorrektur nach Reed–Solomon",
+          "url": "https://datatracker.ietf.org/doc/html/rfc5510"
+        },
+        {
+          "label": "TapeBytes-Code für FSK-Kodierung und Blockverarbeitung",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Kapazität und Reparatur des C60-Prototyps in TapeBytes",
           "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/turbo-archive.js"
         }
       ]

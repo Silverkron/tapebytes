@@ -9,59 +9,64 @@
   "pages": {
     "en": {
       "slug": "encode-files-as-cassette-audio",
-      "title": "How to encode digital files as cassette audio",
-      "description": "Follow a file through TapeBytes from bytes and metadata to FSK tones and a recordable WAV, then verify the result with a small reproducible example.",
-      "lead": "TapeBytes packages file bytes into an archive, divides the archive into numbered blocks and maps the bits to audio tones. It writes the resulting samples to a WAV you can play into a cassette deck. A compatible decoder reads the tones and reconstructs the original file.",
+      "title": "How TapeBytes turns a file into audio for cassette",
+      "description": "Follow a small text file as TapeBytes turns it into a WAV for cassette. Learn what the tones carry and try recovering the original file.",
+      "lead": "You start with a text file and get a WAV that sounds like a series of beeps. Play that audio into a cassette deck and the tape can carry the information needed to recover the file. This guide follows the same small example all the way through, so you can also try it without a cassette deck.",
       "sections": [
         {
-          "title": "From selected files to an archive",
+          "title": "What happens to the original file?",
           "paragraphs": [
-            "The input can be text, an image or another file type. The encoder reads the file as a sequence of bytes. It builds a manifest with the file name or relative path, type, byte count and SHA-256 digest. The archive starts with a four-byte field containing the length of the UTF-8 manifest, followed by that manifest and the original file bytes in the same order as the entries.",
-            "The manifest tells the decoder where each file begins and how long it is. A saved path also lets it keep track of files that share a name in different folders. SHA-256 gives the decoder a value to compare with the hash of the recovered bytes. Someone who can rewrite a complete archive can also replace that value. Keep the original file or a separately trusted hash if you need an independent comparison.",
-            "In the standard FSK workflow, TapeBytes writes those bytes directly into the archive. A file that is already compressed, such as a ZIP or JPEG, is carried in its existing representation. Generating a WAV does not decompress it. The separate experimental DQPSK workflow can choose a lossless compressed representation for individual files before transmission."
+            "The example starts with tapebytes-demo.txt. It contains the words “TapeBytes demo” followed by a line break. The file is 15 bytes long. A byte is a unit of digital data made up of eight bits, and each bit is either a 0 or a 1. In this example, each character, including the space and the line break, takes one byte.",
+            "TapeBytes needs to carry both the contents and the name so it can give you back the same file. It puts the original bytes and details such as the file name and length into one package called an archive. The example archive takes 156 bytes, of which 15 are the original text."
           ]
         },
         {
-          "title": "How the archive becomes numbered blocks",
+          "title": "Why split the archive into numbered blocks?",
           "paragraphs": [
-            "The FSK transport divides a single archive into blocks of up to 1,024 bytes. Each block carries a 40-byte header with information such as the modulation profile, archive length, block index and copy number. Checksums cover the header and the block payload. The archive also has a CRC, so the decoder can check the result after assembling the set of blocks.",
-            "Ahead of each header is a 50 ms gap and a 32-symbol alternating preamble. The preamble and header are sent at 300 bits per second. Together with the gap, they take about 1.223 seconds per block even when the data that follows uses a faster profile. A short final block still needs a complete header. These costs explain why doubling the payload bit rate does not halve every recording.",
-            "A damaged spot can affect only some blocks. Later copies have their own headers and describe the same archive, so a valid copy can fill a missing position. A complete block set can also be assembled from different copies on different channels."
-          ]
-        },
-        {
-          "title": "How bytes become audio tones",
-          "paragraphs": [
-            "With binary FSK, each transmitted symbol carries one bit. In TapeBytes the two tones are 1,200 and 2,400 Hz for bits 0 and 1. The FSK 1,200 profile sends 1,200 symbols per second. At 48 kHz one symbol lasts 40 samples, so each byte takes eight symbols and 320 samples.",
-            "The 4-FSK 2,400 profile uses 1,200, 2,400, 3,600 and 4,800 Hz for the pairs 00, 01, 10 and 11. It still sends 1,200 symbols per second, but each symbol carries two bits. A byte therefore takes four symbols and 160 samples. For example, hexadecimal A6 is binary 10100110, so this profile emits the pairs 10, 10, 01 and 10 in order.",
-            "The tones have frequencies measured in hertz, while the symbols are counted per second and the payload rate is counted in bits per second. The encoder creates sample values for each tone and places them consecutively in the chosen channel. The higher tone frequencies also have to survive the frequency response of your deck and tape."
+            "If a worn spot on the tape makes a short stretch of audio unreadable, it helps to know exactly which part went missing. TapeBytes sends the archive in numbered chunks called blocks. A block can carry up to 1,024 bytes from the archive, so this example fits into one block.",
+            "A short, recognizable pattern marks the start of each block. Next comes the header, a small set of instructions that says which block it is and how to read it. TapeBytes also sends a check value called CRC32. When reading the block back, it calculates the value from the recovered data and rejects the block if the values differ."
           ],
           "figure": {
-            "alt": "Flowchart from the 15-byte fixture through a 156-byte archive and one CRC-protected block to FSK and a 4.013-second mono WAV.",
-            "caption": "The downloadable example uses one block at 1,200 bit/s. The 1,200 and 2,400 Hz labels are the two tone frequencies. PCM records the generated waveform at 48 kHz."
+            "asset": "block-anatomy",
+            "alt": "Scaled bar for a full block. The opening takes 1.223 seconds and the 1,024 data bytes take 3.413 seconds.",
+            "caption": "The purple segment comes before the data. A shorter block still needs it. Here the blue segment shows a full block at 2,400 bit/s."
           }
         },
         {
-          "title": "Where the encoder places the copies",
+          "title": "How does a 0 or a 1 become a sound?",
           "paragraphs": [
-            "Mono puts the archive on one data channel. Stereo with the reference enabled places the data on the left and a continuous 3 kHz timing tone on the right. Stereo data uses both channels for different data blocks. That last mode can put two blocks on tape at once, provided your playback and recording connections really keep left and right separate.",
-            "When stereo data uses two copies, their usual paired layout moves each block to the opposite channel at a different time. TapeBytes can also cross the last three blocks when that schedule is shorter. The change is signaled by format TVBLK005. TVBLK004 describes the original paired layout. The decoder uses the reported format to interpret the slot positions, including when it searches for an unreadable header.",
-            "The copy count is a choice about available recovery opportunities. Additional copies take more recording time. The capacity estimate uses the selected profile, channel mode, copies, file metadata, block overhead and any enabled spoken introduction."
+            "TapeBytes plays a lower tone for 0 and a higher tone for 1. In the example, those tones have frequencies of 1,200 and 2,400 hertz (Hz). For the sequence 0, 1, 0, you would hear a low tone, a high tone and a low tone in that order. On playback TapeBytes measures the tones in short, consecutive intervals to read the bits back.",
+            "This way of carrying data by changing the tone frequency is called frequency-shift keying (FSK). The example sends 1,200 bits per second during the data portion. The two numbers in hertz describe the pitches of the tones. The number in bits per second describes how quickly TapeBytes sends the data."
+          ],
+          "figure": {
+            "asset": "binary-tones",
+            "alt": "Three equal intervals for bits 0, 1, 0. Each outer interval contains one cycle and the middle interval contains two.",
+            "caption": "Read from left to right. The middle tone completes two cycles in the same time that the lower tone completes one."
+          }
+        },
+        {
+          "title": "What changes with more than one copy?",
+          "paragraphs": [
+            "The example uses a single audio channel (Mono) and sends each block once. If you ask TapeBytes to send two copies and a worn spot damages one, the app can use the other copy of the same block if it passes the check. Recording a second copy takes more time.",
+            "A stereo connection carries two separate audio channels, left and right. In Stereo data mode, TapeBytes can send different blocks on the two channels at the same time. To use that mode, the connection and the deck need to keep both channels separate."
           ]
         },
         {
-          "title": "From the generated signal to a recordable WAV",
+          "title": "Why does a 15-byte file produce four seconds of WAV?",
           "paragraphs": [
-            "TapeBytes writes the signal as 16-bit PCM at 48,000 samples per second per channel. A WAV header describes the sample representation and number of channels. The bytes of the original document or image are carried by the sequence of tones inside that audio. Playing it feeds an ordinary audio signal to a deck through its line input.",
-            "The spoken introduction is optional. It can identify a recording when you listen back, but it takes time on the same side of the cassette. The standard FSK waveform also has an opening timing tone, separate from the optional continuous right-channel reference. Leave room for the cassette leader and record the full WAV so that the last blocks are present."
-          ]
+            "A WAV file tells an audio player how to play a sound. TapeBytes creates the sound from the tones and saves the signal level at regular intervals. Each of those values is an audio sample. In this WAV, each second contains 48,000 samples (48 kHz), and TapeBytes uses 16 bits to store each value. That way of representing sound is called pulse-code modulation (PCM).",
+            "The WAV stores samples for the whole signal, including the opening timing tone, the block header and the data tones. That is why the 15-byte file produces about four seconds of audio. To record it, play the WAV into the cassette deck’s line input and let it run to the end."
+          ],
+          "figure": {
+            "alt": "Six steps with arrows from the 15-byte text file through the 156-byte archive and one block to two tones, audio samples and a four-second mono WAV.",
+            "caption": "Follow the arrows from the original text to the WAV. The 15 and 156 bytes describe the file and the archive. The last box shows the duration of the resulting audio."
+          }
         },
         {
-          "title": "Reproduce the example with the downloadable WAV",
+          "title": "How can I check that the file comes back?",
           "paragraphs": [
-            "The sample file tapebytes-demo.txt contains the fourteen ASCII characters TapeBytes demo followed by one line feed, hexadecimal 0A. The original is 15 bytes. With Mono, FSK 1,200, one copy, and no spoken introduction, the bundled example encodes a 156-byte archive in a single data block. Its WAV contains 192,640 sample frames and lasts about 4.013 seconds.",
-            "The WAV is 385,324 bytes. Most of it represents time on the audio line, including the opening timing signal, synchronization and payload tones. The recovered 15 bytes have SHA-256 b7879a4bab18d3ad683ad0d185d1084d7b46549200f2a313dd2e6e713176f4fb. Compare the digest before and after the round trip, as well as opening the extracted file.",
-            "First import the example WAV in Decode with Mono selected, or generate it from the supplied text file and use Verify the generated WAV. Then record it onto a cassette and decode a separate capture from the deck. A successful result on the generated WAV checks the encoder and decoder together. The second test measures what your physical recording path preserves."
+            "Select “Download the sample WAV” at the top of this page. In Decode, set the audio mode to Mono, open the From file tab and select that WAV. TapeBytes reads the tones, rebuilds the archive and checks the recovered file before offering it for download.",
+            "Check that the result is named tapebytes-demo.txt and contains “TapeBytes demo” followed by a line break. The sample text file at the top of the guide is the original. This test checks the generated audio. To test a cassette deck, record the WAV, capture the audio as it plays back from tape and run the same check on that capture."
           ]
         }
       ],
@@ -82,60 +87,64 @@
     },
     "it": {
       "slug": "codificare-file-in-audio",
-      "title": "Come codificare file digitali in audio per musicassetta",
-      "description": "Segui un file in TapeBytes, dai byte e metadati ai toni FSK e al WAV da registrare. Un esempio riproducibile mostra come verificare il recupero.",
-      "lead": "TapeBytes impacchetta i byte dei file in un archivio, divide l’archivio in blocchi numerati e rappresenta i bit con toni audio. Scrive i campioni in un WAV da riprodurre verso la piastra. Un decoder compatibile legge i toni e ricostruisce i file originali.",
+      "title": "Come TapeBytes trasforma un file in audio per cassetta",
+      "description": "Segui un file di testo mentre TapeBytes lo trasforma in un WAV da registrare su cassetta. Scopri cosa trasportano i toni e prova a recuperare il file.",
+      "lead": "Parti da un file di testo e ottieni un WAV che all’ascolto sembra una serie di bip. Se registri quel suono su cassetta, il nastro può conservare le informazioni che servono per recuperare il file. Seguiamo lo stesso esempio dall’inizio alla fine, così puoi provarlo anche senza una piastra.",
       "sections": [
         {
-          "title": "Dai file selezionati all’archivio",
+          "title": "Che cosa succede al file originale?",
           "paragraphs": [
-            "Il file di partenza può essere un testo, un’immagine o un altro documento. L’encoder legge i byte e prepara un manifest con nome o percorso relativo, tipo, dimensione e hash SHA-256. L’archivio comincia con un campo di quattro byte che indica la lunghezza del manifest UTF-8. Seguono il manifest e i byte dei singoli file, nello stesso ordine delle voci.",
-            "Il manifest indica al decoder dove comincia ogni file e quanto è lungo. Il percorso relativo aiuta a distinguere documenti con lo stesso nome in cartelle diverse. L’hash SHA-256 offre un valore da confrontare con quello dei byte recuperati. Chi può riscrivere l’intero archivio può sostituire anche quel valore. Per un confronto indipendente conserva il file originale o un hash ottenuto separatamente.",
-            "Nel percorso FSK standard, TapeBytes scrive direttamente questi byte nell’archivio. Un file già compresso, come uno ZIP o un JPEG, viene trasportato nella forma in cui si trova. La generazione del WAV lascia invariati i byte del file. Il percorso sperimentale DQPSK può invece scegliere una rappresentazione compressa senza perdita per singoli file prima della trasmissione."
+            "Il file di prova, tapebytes-demo.txt, contiene la scritta «TapeBytes demo» seguita da un a capo. In tutto sono 15 byte. Un byte è un’unità di dati composta da otto bit, ciascuno dei quali vale 0 oppure 1. In questo esempio ogni carattere, compresi lo spazio e l’a capo, occupa un byte.",
+            "Per restituirti lo stesso file, TapeBytes deve conservare sia il contenuto sia il nome. Raccoglie i byte del file e informazioni come il nome e la dimensione in un unico pacchetto, chiamato archivio. Nell’esempio l’archivio occupa 156 byte, di cui 15 sono quelli del testo originale."
           ]
         },
         {
-          "title": "Come si formano i blocchi numerati",
+          "title": "Perché dividere l’archivio in blocchi numerati?",
           "paragraphs": [
-            "Il trasporto FSK divide l’archivio in blocchi da al massimo 1.024 byte. Ogni blocco ha un’intestazione di 40 byte con informazioni come profilo di modulazione, lunghezza dell’archivio, indice del blocco e numero della copia. Le verifiche CRC coprono intestazione e dati del blocco. Un altro CRC permette di verificare l’intero archivio dopo il riassemblaggio.",
-            "Ogni intestazione è preceduta da 50 ms di pausa e da un preambolo alternato di 32 simboli. Preambolo e intestazione viaggiano a 300 bit/s. Insieme alla pausa richiedono circa 1,223 secondi per blocco, anche quando i dati che seguono usano un profilo più veloce. L’ultimo blocco può essere corto, ma la sua intestazione resta della stessa lunghezza. Raddoppiare la velocità dei dati quindi incide solo su una parte del tempo totale.",
-            "Un difetto del nastro può colpire alcuni blocchi e risparmiarne altri. Ciascuna copia ha la propria intestazione e descrive lo stesso archivio. Il decoder può così colmare una posizione mancante con una copia valida, anche se la trova sull’altro canale."
-          ]
-        },
-        {
-          "title": "Come i byte diventano toni audio",
-          "paragraphs": [
-            "Nella FSK binaria ogni simbolo porta un bit. TapeBytes usa 1.200 Hz per lo zero e 2.400 Hz per l’uno. Il profilo FSK a 1.200 bit/s trasmette 1.200 simboli al secondo. A 48 kHz ogni simbolo occupa 40 campioni, quindi un byte richiede otto simboli e 320 campioni.",
-            "Nel profilo 4-FSK a 2.400 bit/s i toni di 1.200, 2.400, 3.600 e 4.800 Hz rappresentano le coppie 00, 01, 10 e 11. La velocità resta di 1.200 simboli al secondo, ma ogni simbolo porta due bit. Un byte occupa quattro simboli e 160 campioni. Per esempio, il byte esadecimale A6 equivale a 10100110 in binario e viene trasmesso come 10, 10, 01, 10.",
-            "La frequenza di un tono si misura in hertz, i simboli si contano al secondo e la velocità dei dati si misura in bit/s. L’encoder calcola i valori dei campioni per ogni tono e li dispone uno dopo l’altro nel canale scelto. Sul nastro anche i toni più alti devono rientrare nella banda che la piastra riesce a registrare e riprodurre."
+            "Se un tratto rovinato del nastro rende illeggibile una parte dell’audio, è utile sapere esattamente quale pezzo manca. TapeBytes trasmette l’archivio in pezzi numerati, chiamati blocchi. Ogni blocco può contenere fino a 1.024 byte dell’archivio, quindi in questo esempio ne basta uno.",
+            "Una breve sequenza riconoscibile segna l’inizio di ogni blocco. Segue l’intestazione, che indica quale blocco sta arrivando e come leggerlo. TapeBytes aggiunge anche un valore di controllo chiamato CRC32. Quando rilegge il blocco, ricalcola quel valore dai dati recuperati e scarta il blocco se i due valori differiscono."
           ],
           "figure": {
-            "alt": "Diagramma dal file di esempio di 15 byte al WAV mono di 4,013 secondi, passando per un archivio di 156 byte, un blocco con CRC e la modulazione FSK.",
-            "caption": "Il file di prova usa un blocco a 1.200 bit/s. I valori 1.200 e 2.400 Hz indicano le frequenze dei due toni. Il PCM memorizza la forma d’onda a 48 kHz."
+            "asset": "block-anatomy",
+            "alt": "Barra in scala di un blocco pieno. Prima dei dati passano 1,223 secondi, poi i 1.024 byte occupano 3,413 secondi.",
+            "caption": "Il tratto viola viene prima dei dati. È necessario anche se il blocco contiene meno byte. Qui la parte azzurra mostra un blocco pieno a 2.400 bit/s."
           }
         },
         {
-          "title": "Dove finiscono i blocchi e le loro copie",
+          "title": "Come si trasformano uno 0 e un 1 in suoni?",
           "paragraphs": [
-            "La modalità mono usa un solo canale per i dati. In stereo con riferimento i dati sono a sinistra e a destra c’è un tono continuo a 3 kHz che aiuta a seguire la velocità del nastro. In stereo dati i due canali portano blocchi diversi e possono trasmetterne due nello stesso momento. Durante registrazione e acquisizione vanno mantenuti separati.",
-            "Con due copie stereo, nel layout a coppie ogni blocco passa sull’altro canale in un momento diverso. Quando i tempi lo consentono, TapeBytes incrocia anche la disposizione degli ultimi tre blocchi per accorciare la coda. TVBLK005 identifica questa disposizione, mentre TVBLK004 identifica quella a coppie. Il decoder usa il formato dichiarato per interpretare gli intervalli e per cercare eventuali intestazioni illeggibili.",
-            "Le copie aggiuntive offrono più occasioni di recuperare un blocco e allungano la registrazione. La stima che trovi in Codifica tiene conto di profilo, canali, numero di copie, metadati, blocchi ed eventuale introduzione parlata."
+            "TapeBytes usa un tono più grave per lo 0 e uno più acuto per l’1. Nell’esempio le frequenze dei due toni sono 1.200 e 2.400 hertz (Hz). La sequenza 0, 1, 0 diventa quindi un tono grave, uno acuto e uno grave, in quest’ordine. Durante la riproduzione, TapeBytes analizza il suono a brevi intervalli consecutivi per risalire ai bit.",
+            "Questo modo di trasmettere dati cambiando la frequenza del tono si chiama modulazione a spostamento di frequenza (FSK). Nell’esempio TapeBytes invia 1.200 bit al secondo durante la parte che contiene i dati. I valori in hertz indicano quanto sono acuti i toni. I bit al secondo indicano la velocità con cui viaggiano i dati."
+          ],
+          "figure": {
+            "asset": "binary-tones",
+            "alt": "Tre intervalli della stessa durata per i bit 0, 1, 0. I due intervalli esterni hanno una oscillazione, quello centrale ne ha due.",
+            "caption": "Leggi da sinistra a destra. Il tratto centrale contiene due oscillazioni nello stesso tempo in cui il tono grave ne compie una."
+          }
+        },
+        {
+          "title": "Che cosa cambia con più di una copia?",
+          "paragraphs": [
+            "Il WAV di prova usa un solo canale audio (Mono) e invia ogni blocco una sola volta. Se chiedi a TapeBytes due copie e un difetto del nastro ne danneggia una, l’app può usare l’altra copia dello stesso blocco, se supera il controllo. Registrare la seconda copia richiede più tempo.",
+            "L’audio stereo viaggia su due canali distinti, sinistro e destro. Nella modalità Dati stereo, TapeBytes può inviare blocchi diversi sui due canali nello stesso momento. Per usarla, i collegamenti e la piastra devono mantenere separati i due canali."
           ]
         },
         {
-          "title": "Dal segnale generato al WAV da registrare",
+          "title": "Perché 15 byte producono circa quattro secondi di WAV?",
           "paragraphs": [
-            "TapeBytes scrive il segnale in PCM a 16 bit con 48.000 campioni al secondo per canale. L’intestazione del WAV descrive la rappresentazione dei campioni e quanti canali sono presenti. Il contenuto del documento o dell’immagine viaggia nella sequenza dei toni. Puoi quindi riprodurre il WAV e registrarlo dall’ingresso di linea della piastra come un normale segnale audio.",
-            "L’introduzione vocale è facoltativa. Può essere utile per riconoscere una registrazione all’ascolto, ma occupa spazio sullo stesso lato. Il segnale FSK include anche un tono iniziale per la temporizzazione, distinto dal riferimento continuo facoltativo sul canale destro. Lascia margine per la parte iniziale del nastro e registra il WAV fino alla fine per conservare gli ultimi blocchi.",
-            "Trasferisci il WAV alla piastra usando l’uscita audio e il suo ingresso di linea. Regola il volume prima della registrazione e prova una cattura breve per accertarti che i picchi non saturino. Quel controllo riguarda il segnale che contiene i dati e va ripetuto se cambiano livello, collegamento o piastra."
-          ]
+            "Un file WAV contiene le informazioni che un lettore usa per riprodurre un suono. TapeBytes genera i toni e salva il livello del segnale a intervalli regolari. Ciascuno di questi valori è un campione audio. In questo WAV ci sono 48.000 campioni al secondo (48 kHz) e ogni valore occupa 16 bit. Questo modo di rappresentare il suono con numeri si chiama modulazione a codifica di impulsi (PCM).",
+            "Il WAV contiene i campioni dell’intero segnale, dal tono iniziale che aiuta a trovare il ritmo della trasmissione fino all’intestazione e ai toni dei dati. Ecco perché il file di 15 byte produce circa quattro secondi di audio. Per registrarlo, riproduci il WAV verso l’ingresso di linea della piastra e lascialo andare fino alla fine."
+          ],
+          "figure": {
+            "alt": "Sei passaggi con frecce dal testo di 15 byte all’archivio di 156 byte, poi a un blocco, due toni, campioni audio e un WAV mono di circa quattro secondi.",
+            "caption": "Segui le frecce dal testo originale al WAV. I 15 e i 156 byte indicano le dimensioni del file e dell’archivio. L’ultimo riquadro mostra la durata dell’audio ottenuto."
+          }
         },
         {
-          "title": "Riproduci l’esempio con il WAV scaricabile",
+          "title": "Come verifico che il file venga recuperato?",
           "paragraphs": [
-            "Il file tapebytes-demo.txt contiene i quattordici caratteri ASCII TapeBytes demo seguiti da un fine riga LF, esadecimale 0A. L’originale è lungo 15 byte. In Mono, FSK a 1.200 bit/s, una copia e nessuna introduzione parlata, l’esempio allegato codifica un archivio di 156 byte in un unico blocco. Il WAV contiene 192.640 frame e dura circa 4,013 secondi.",
-            "Il WAV occupa 385.324 byte. La maggior parte dello spazio rappresenta il tempo trascorso sul segnale audio, compresi tono iniziale, sincronizzazione e dati. I 15 byte recuperati hanno SHA-256 b7879a4bab18d3ad683ad0d185d1084d7b46549200f2a313dd2e6e713176f4fb. Confronta gli hash prima e dopo il passaggio, oltre a controllare il file estratto.",
-            "Importa il WAV di prova in Decodifica con Mono selezionato, oppure generalo dal testo fornito e scegli Verifica il WAV generato. Poi registra lo stesso WAV su cassetta e acquisiscilo dalla piastra come un file separato. La prima verifica esercita insieme encoder e decoder. La seconda misura che cosa ha conservato il percorso fisico."
+            "Seleziona «Scarica il WAV di prova» in alto in questa pagina. In Decodifica, scegli la modalità Mono, apri la scheda Da file e seleziona il WAV. TapeBytes legge i toni, ricostruisce l’archivio e verifica il file recuperato prima di fartelo scaricare.",
+            "Controlla che il risultato si chiami tapebytes-demo.txt e contenga «TapeBytes demo» seguito da un a capo. Il file di testo scaricabile in alto è l’originale. Questa prova verifica l’audio generato. Per verificare anche la piastra, registra il WAV, acquisisci l’audio riprodotto dal nastro e ripeti il controllo su quella registrazione."
           ]
         }
       ],
@@ -150,6 +159,240 @@
         },
         {
           "label": "Nota tecnica Microchip su modulazione e demodulazione FSK",
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ApplicationNotes/ApplicationNotes/TB3350-Freq-shitKeyModDemodulation-TCPeriph-AVR-EB-DS90003350.pdf"
+        }
+      ]
+    },
+    "es": {
+      "slug": "convertir-archivos-en-audio",
+      "title": "Cómo convierte TapeBytes un archivo en audio para casete",
+      "description": "Sigue un archivo de texto hasta el WAV que puedes grabar en cinta. Prueba después a recuperar el contenido original.",
+      "lead": "Partes de un archivo de texto y obtienes un WAV que suena como una serie de pitidos. Al grabarlos en cinta, conservas la información necesaria para recuperar el archivo. Puedes probar todo el recorrido sin pletina.",
+      "sections": [
+        {
+          "title": "¿Qué pasa con el archivo original?",
+          "paragraphs": [
+            "El archivo tapebytes-demo.txt contiene «TapeBytes demo» y un salto de línea. Son 15 bytes. Cada byte reúne ocho bits, y cada bit vale 0 o 1. En este ejemplo, cada carácter, incluido el espacio y el salto de línea, ocupa un byte.",
+            "Para devolver el archivo, TapeBytes guarda su contenido junto con el nombre y el tamaño. Ese paquete se llama archivo empaquetado. Ocupa 156 bytes, de los que 15 corresponden al texto original."
+          ]
+        },
+        {
+          "title": "¿Por qué se divide el paquete en bloques numerados?",
+          "paragraphs": [
+            "Si una zona dañada de la cinta vuelve ilegible un fragmento, conviene identificar qué parte falta. TapeBytes divide el paquete en bloques numerados de hasta 1.024 bytes. El ejemplo cabe en uno.",
+            "Un patrón de tonos marca el inicio del bloque. Después, la cabecera indica qué bloque es y cómo leerlo. Al recuperarlo, TapeBytes vuelve a calcular un valor de control llamado CRC32. Si los valores difieren, descarta el bloque."
+          ],
+          "figure": {
+            "asset": "block-anatomy",
+            "alt": "En un bloque completo, la parte inicial dura 1,223 segundos y los 1.024 bytes de datos duran 3,413 segundos.",
+            "caption": "El tramo violeta es necesario incluso para un bloque corto. El azul representa un bloque completo a 2.400 bit/s."
+          }
+        },
+        {
+          "title": "¿Cómo se convierten un 0 y un 1 en sonidos?",
+          "paragraphs": [
+            "En el ejemplo, TapeBytes usa 1.200 Hz para el 0 y 2.400 Hz para el 1. La secuencia 0, 1, 0 se convierte en un tono grave, uno agudo y uno grave. Cada tono tiene su propio intervalo de lectura.",
+            "Cambiar la frecuencia de los tonos para representar datos se llama modulación por desplazamiento de frecuencia (FSK). Los hercios indican la frecuencia del tono. Los 1.200 bits por segundo indican la velocidad de los datos en esta parte de la señal."
+          ],
+          "figure": {
+            "asset": "binary-tones",
+            "alt": "Tres intervalos iguales para 0, 1, 0. En cada extremo hay un ciclo y en el centro hay dos.",
+            "caption": "De izquierda a derecha, el tono central oscila dos veces en el tiempo que el grave oscila una sola."
+          }
+        },
+        {
+          "title": "¿Qué cambia si grabo más de una copia?",
+          "paragraphs": [
+            "El WAV de ejemplo usa un canal de audio, en modo Mono, y envía el bloque una vez. Con dos copias, si se daña la primera, TapeBytes puede usar la segunda siempre que supere la comprobación. Grabar otra copia lleva más tiempo.",
+            "En Datos estéreo, TapeBytes puede enviar bloques diferentes por la izquierda y la derecha al mismo tiempo. Para ello, la pletina y las conexiones deben conservar ambos canales por separado."
+          ]
+        },
+        {
+          "title": "¿Por qué 15 bytes generan cuatro segundos de WAV?",
+          "paragraphs": [
+            "Un WAV guarda los valores que necesita un reproductor para recrear el sonido. Cada valor indica el nivel de la señal en un instante y se llama muestra. Este WAV guarda 48.000 muestras por segundo (48 kHz), con 16 bits por muestra. Es una representación PCM.",
+            "El archivo guarda toda la señal, desde el tono inicial de sincronización hasta la cabecera y los tonos de datos. Para grabarla, reproduce el WAV completo hacia la entrada de línea de la pletina."
+          ],
+          "figure": {
+            "alt": "Seis pasos llevan el texto de 15 bytes al paquete de 156 bytes, el bloque, los tonos, las muestras y el WAV mono de unos cuatro segundos.",
+            "caption": "Sigue las flechas desde el texto original. Las primeras cifras son tamaños en bytes. El último recuadro muestra la duración del audio."
+          }
+        },
+        {
+          "title": "¿Cómo compruebo que se recupera el archivo?",
+          "paragraphs": [
+            "Pulsa «Descargar el WAV de prueba». En Decodificar, elige Mono, abre la pestaña Desde archivo y selecciona el WAV. TapeBytes lee los tonos, reconstruye el paquete y comprueba el archivo antes de ofrecer la descarga.",
+            "El resultado debe llamarse tapebytes-demo.txt y contener «TapeBytes demo» seguido de un salto de línea. Para comprobar también la pletina, graba el WAV, captura el sonido al reproducir la cinta y repite la prueba con esa captura."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Código de TapeBytes para la codificación FSK y los bloques",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Creación de WAV y tono de referencia en TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        },
+        {
+          "label": "Microchip TB3350, modulación y demodulación FSK",
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ApplicationNotes/ApplicationNotes/TB3350-Freq-shitKeyModDemodulation-TCPeriph-AVR-EB-DS90003350.pdf"
+        }
+      ]
+    },
+    "fr": {
+      "slug": "convertir-fichiers-en-audio",
+      "title": "Comment TapeBytes transforme un fichier en audio pour cassette",
+      "description": "Suivez un petit fichier texte jusqu’au WAV à enregistrer, puis essayez de récupérer son contenu d’origine.",
+      "lead": "Vous partez d’un fichier texte et obtenez un WAV qui ressemble à une suite de bips. Sur cassette, ces sons portent les informations nécessaires pour retrouver le fichier. Vous pouvez faire l’essai sans platine.",
+      "sections": [
+        {
+          "title": "Que devient le fichier d’origine ?",
+          "paragraphs": [
+            "Le fichier tapebytes-demo.txt contient « TapeBytes demo » puis un retour à la ligne. Il fait 15 octets. Un octet regroupe huit bits, chacun valant 0 ou 1. Ici, chaque caractère, y compris l’espace et le retour à la ligne, occupe un octet.",
+            "Pour vous rendre le fichier, TapeBytes conserve son contenu, son nom et sa taille dans un paquet appelé archive. Cette archive fait 156 octets, dont 15 pour le texte d’origine."
+          ]
+        },
+        {
+          "title": "Pourquoi découper l’archive en blocs numérotés ?",
+          "paragraphs": [
+            "Si une portion abîmée de la bande devient illisible, il faut savoir quel morceau manque. TapeBytes découpe l’archive en blocs numérotés de 1 024 octets au maximum. Un seul suffit pour l’exemple.",
+            "Une séquence de sons marque le début du bloc. L’en-tête indique ensuite son numéro et la façon de le lire. TapeBytes recalcule une valeur de contrôle appelée CRC32 à la lecture. Si les valeurs diffèrent, le bloc est écarté."
+          ],
+          "figure": {
+            "asset": "block-anatomy",
+            "alt": "Pour un bloc plein, la partie initiale dure 1,223 seconde et les 1 024 octets de données prennent 3,413 secondes.",
+            "caption": "Le segment violet reste nécessaire avec un bloc court. Le bleu correspond à un bloc plein à 2 400 bit/s."
+          }
+        },
+        {
+          "title": "Comment les 0 et les 1 deviennent-ils des sons ?",
+          "paragraphs": [
+            "TapeBytes utilise 1 200 Hz pour le 0 et 2 400 Hz pour le 1. La suite 0, 1, 0 donne un son grave, un son aigu et un son grave. Chaque son occupe un court intervalle de lecture.",
+            "Ce changement de fréquence s’appelle la modulation par déplacement de fréquence (FSK). Les hertz indiquent la fréquence du son. Les 1 200 bits par seconde mesurent la vitesse d’envoi des données dans cette partie du signal."
+          ],
+          "figure": {
+            "asset": "binary-tones",
+            "alt": "Trois intervalles égaux pour 0, 1, 0. Les deux intervalles aux extrémités ont un cycle et celui du milieu en a deux.",
+            "caption": "De gauche à droite, le son du milieu effectue deux cycles pendant que le grave en effectue un."
+          }
+        },
+        {
+          "title": "Que change une deuxième copie ?",
+          "paragraphs": [
+            "Le WAV de test utilise un seul canal audio, en mode Mono, et envoie le bloc une seule fois. Avec deux copies, TapeBytes peut récupérer la deuxième si la première est abîmée et que la deuxième passe le contrôle. Cette copie prend du temps sur la bande.",
+            "En mode données stéréo, TapeBytes peut envoyer des blocs différents à gauche et à droite en même temps. Les branchements et la platine doivent garder les canaux séparés."
+          ]
+        },
+        {
+          "title": "Pourquoi 15 octets donnent-ils quatre secondes de WAV ?",
+          "paragraphs": [
+            "Un WAV enregistre les valeurs dont le lecteur a besoin pour reproduire le son. Chaque valeur décrit le niveau du signal à un instant donné. C’est un échantillon. TapeBytes en stocke 48 000 par seconde (48 kHz), sur 16 bits chacun. Cette représentation s’appelle PCM.",
+            "Le WAV contient tout le signal, du son initial de synchronisation à l’en-tête et aux sons des données. Pour l’enregistrer, faites jouer le WAV jusqu’au bout sur l’entrée de ligne de la platine."
+          ],
+          "figure": {
+            "alt": "Le texte de 15 octets devient une archive de 156 octets, puis un bloc, des sons, des échantillons et un WAV mono d’environ quatre secondes.",
+            "caption": "Suivez les flèches depuis le texte original. Les premiers nombres sont des tailles en octets. La dernière case donne la durée de l’audio."
+          }
+        },
+        {
+          "title": "Comment vérifier que le fichier revient ?",
+          "paragraphs": [
+            "Téléchargez le WAV de test. Dans Décoder, choisissez Mono, ouvrez l’onglet Depuis un fichier et sélectionnez le WAV. TapeBytes lit les sons, reconstitue l’archive et vérifie le fichier avant de proposer le téléchargement.",
+            "Le résultat doit s’appeler tapebytes-demo.txt et contenir « TapeBytes demo » suivi d’un retour à la ligne. Pour vérifier aussi la platine, enregistrez le WAV sur bande, capturez la lecture de la cassette et répétez l’essai avec cette capture."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Code TapeBytes de codage FSK et de gestion des blocs",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Création du WAV et son de référence dans TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        },
+        {
+          "label": "Microchip TB3350, modulation et démodulation FSK",
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ApplicationNotes/ApplicationNotes/TB3350-Freq-shitKeyModDemodulation-TCPeriph-AVR-EB-DS90003350.pdf"
+        }
+      ]
+    },
+    "de": {
+      "slug": "dateien-in-kassettenaudio-umwandeln",
+      "title": "Wie TapeBytes eine Datei in Audio für Kassette umwandelt",
+      "description": "Verfolge eine Textdatei bis zur WAV-Aufnahme und probiere aus, wie du die Originaldatei wiederherstellst.",
+      "lead": "Aus einer Textdatei wird eine WAV-Datei, die wie eine Reihe von Pieptönen klingt. Auf Band tragen diese Töne die Informationen zur Wiederherstellung. Du kannst den Weg auch ohne Kassettendeck ausprobieren.",
+      "sections": [
+        {
+          "title": "Was passiert mit der Originaldatei?",
+          "paragraphs": [
+            "Die Beispieldatei tapebytes-demo.txt enthält „TapeBytes demo“ und einen Zeilenumbruch. Das sind 15 Byte. Ein Byte besteht aus acht Bits, die jeweils 0 oder 1 sind. Hier belegt jedes Zeichen einschließlich Leerzeichen und Zeilenumbruch ein Byte.",
+            "TapeBytes speichert Inhalt, Name und Größe zusammen, damit es die Datei später zurückgeben kann. Dieses Paket heißt Archiv. Es umfasst 156 Byte, davon 15 für den ursprünglichen Text."
+          ]
+        },
+        {
+          "title": "Warum teilt TapeBytes das Archiv in nummerierte Blöcke?",
+          "paragraphs": [
+            "Wenn eine beschädigte Bandstelle unlesbar ist, hilft die Nummer dabei, das fehlende Stück zu erkennen. TapeBytes teilt das Archiv in Blöcke mit bis zu 1.024 Byte. Das Beispiel passt in einen Block.",
+            "Ein kurzes Tonmuster markiert den Anfang. Der Blockkopf nennt die Nummer und sagt, wie die Töne zu lesen sind. Beim Lesen berechnet TapeBytes einen Prüfwert namens CRC32 erneut. Stimmen die Werte nicht überein, verwirft es den Block."
+          ],
+          "figure": {
+            "asset": "block-anatomy",
+            "alt": "Bei einem vollen Block dauert der Anfang 1,223 Sekunden. Die 1.024 Datenbytes belegen 3,413 Sekunden.",
+            "caption": "Der violette Abschnitt ist auch für einen kürzeren Block nötig. Blau zeigt die Daten eines vollen Blocks bei 2.400 bit/s."
+          }
+        },
+        {
+          "title": "Wie werden eine 0 und eine 1 zu Tönen?",
+          "paragraphs": [
+            "Im Beispiel steht ein Ton mit 1.200 Hz für 0 und einer mit 2.400 Hz für 1. Aus 0, 1, 0 wird somit tief, hoch, tief. Jeder Ton belegt ein kurzes Leseintervall.",
+            "Das Wechseln der Tonfrequenz zur Datenübertragung heißt Frequenzumtastung (FSK). Hertz beschreibt die Tonfrequenz. 1.200 Bit pro Sekunde beschreibt dagegen, wie schnell die Daten in diesem Signalabschnitt übertragen werden."
+          ],
+          "figure": {
+            "asset": "binary-tones",
+            "alt": "Drei gleich lange Intervalle für 0, 1, 0. Außen liegt je eine Schwingung und in der Mitte liegen zwei.",
+            "caption": "Lies von links nach rechts. Der mittlere Ton schwingt in derselben Zeit zweimal, in der der tiefere Ton einmal schwingt."
+          }
+        },
+        {
+          "title": "Was ändert sich mit zwei Kopien?",
+          "paragraphs": [
+            "Die Beispiel-WAV-Datei verwendet einen Audiokanal (Mono) und sendet den Block einmal. Mit zwei Kopien kann TapeBytes die zweite verwenden, wenn die erste beschädigt ist und die zweite die Prüfung besteht. Dafür braucht die Aufnahme mehr Zeit.",
+            "Im Modus Stereodaten kann TapeBytes links und rechts gleichzeitig verschiedene Blöcke senden. Kabel und Deck müssen die beiden Kanäle getrennt halten."
+          ]
+        },
+        {
+          "title": "Warum ergeben 15 Byte vier Sekunden WAV?",
+          "paragraphs": [
+            "Eine WAV-Datei enthält die Werte, die ein Player zum Wiedergeben des Tons benötigt. Ein solcher Abtastwert beschreibt den Signalpegel zu einem bestimmten Zeitpunkt. TapeBytes speichert 48.000 Werte pro Sekunde (48 kHz), mit 16 Bit je Wert. Diese Darstellung heißt PCM.",
+            "Die WAV-Datei speichert das ganze Signal vom Startton über den Blockkopf bis zu den Datentönen. Spiele die WAV-Datei bis zum Ende über den Line-Eingang des Kassettendecks ab."
+          ],
+          "figure": {
+            "alt": "Sechs Schritte vom Text mit 15 Byte über das Archiv mit 156 Byte, einen Block, Töne und Abtastwerte zur vier Sekunden langen Mono-WAV-Datei.",
+            "caption": "Folge den Pfeilen vom Originaltext aus. Die ersten Zahlen sind Größen in Byte. Das letzte Feld zeigt die Audiodauer."
+          }
+        },
+        {
+          "title": "Wie prüfe ich die Wiederherstellung?",
+          "paragraphs": [
+            "Lade die Beispiel-WAV-Datei herunter. Wähle unter Dekodieren den Modus Mono, öffne den Tab Aus Datei und wähle die WAV-Datei aus. TapeBytes liest die Töne, baut das Archiv auf und prüft die Datei vor dem Download.",
+            "Das Ergebnis muss tapebytes-demo.txt heißen und „TapeBytes demo“ mit einem Zeilenumbruch enthalten. Für einen Decktest nimm die WAV-Datei auf Band auf, zeichne die Wiedergabe auf und wiederhole die Prüfung mit dieser Aufnahme."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "TapeBytes-Code für FSK-Kodierung und Blockverarbeitung",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "WAV-Erzeugung und Referenzton in TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        },
+        {
+          "label": "Microchip TB3350, FSK-Modulation und -Demodulation",
           "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ApplicationNotes/ApplicationNotes/TB3350-Freq-shitKeyModDemodulation-TCPeriph-AVR-EB-DS90003350.pdf"
         }
       ]

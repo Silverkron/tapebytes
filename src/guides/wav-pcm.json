@@ -10,48 +10,49 @@
     "en": {
       "slug": "wav-pcm-format",
       "title": "WAV and PCM explained: from digital samples to a cassette signal",
-      "description": "Understand how TapeBytes stores a cassette signal in RIFF WAV, what 48 kHz and 16-bit PCM mean, and how to inspect a real example.",
-      "lead": "WAV describes how audio data is organized in a file. PCM represents the audio as a series of amplitude measurements. TapeBytes generates tones from the input data and writes their sample values as 48 kHz, 16-bit PCM in a WAV container.",
+      "description": "See what 48 kHz and 16-bit PCM mean, and why a small text file produces a much larger WAV.",
+      "lead": "The sample WAV lasts about four seconds and takes up about 385 kB. TapeBytes recovers a 15-byte text file from it. To see why those sizes differ, look at what the WAV stores.",
       "sections": [
         {
-          "title": "A WAV file describes an audio stream",
+          "title": "What is inside a WAV?",
           "paragraphs": [
-            "The same sequence of samples can be written with or without a file header. Raw PCM needs an external description of the sample rate, width, byte order and number of channels. A WAVE file can store that description together with the audio stream. Software uses those details to play samples at the correct interval and direct them to the intended channel.",
-            "WAVE can carry different sound encodings. TapeBytes generates linear PCM, which holds sample values directly. When a document or image is turned into cassette audio, its bytes first determine which tones to synthesize. The PCM values then describe those tones. A decoder needs the signal format and the modulation rules to turn the signal into document bytes again. A WAV parser alone can extract the audio samples."
+            "A WAV holds the numbers needed to play a sound. Each number records the signal level at one instant and is called a sample. An initial part of the file, the header, tells the player how to interpret those numbers.",
+            "TapeBytes generates tones from the file data and stores the sample values directly. This representation is called pulse-code modulation (PCM). An audio player plays the tones. To recover the text, TapeBytes also applies the rules that tell it which data those tones carry."
           ]
         },
         {
-          "title": "What 48 kHz and 16 bits tell you",
+          "title": "What do 48 kHz and 16 bits tell me?",
           "paragraphs": [
-            "Sample rate tells you how many amplitude values appear each second on each channel. TapeBytes generates 48,000 values per second per channel, an interval of roughly 20.83 microseconds between samples. A 1,200 Hz tone spans 40 samples per cycle at that rate. A 2,400 Hz tone spans 20 samples per cycle. The encoder can place several cycles in a symbol depending on the selected data rate.",
-            "Bit depth tells you how many bits store each amplitude measurement. With signed 16-bit PCM, the permitted integer values run from −32,768 to 32,767. The WAV writer scales its internal sample values, rounds to an integer and limits values at the boundaries. Bit depth affects how finely the waveform is represented. It does not determine the number of bits represented by one FSK tone.",
-            "A sample frame groups the measurements made at the same instant across all channels. In mono, one 16-bit frame occupies two bytes. In stereo, the left and right measurements form a four-byte frame. When audio is interleaved, the stereo sample sequence is left at time zero, right at time zero, left at the next instant, right at the next instant, and so on."
+            "48 kHz means TapeBytes stores 48,000 samples per second on each channel, one about every 20.83 millionths of a second. At that rate, a cycle of a 1,200 Hz tone spans 40 samples. A cycle of a 2,400 Hz tone spans 20.",
+            "16 bits means each sample value takes two bytes. In mono there is one value at each instant. In stereo, the left value comes first and the right value follows. Together they take four bytes. The chart zooms into the short interval where TapeBytes sends its first data value as a tone."
           ],
           "figure": {
-            "alt": "Stem plot of the first 24 samples of the first data symbol in the downloadable WAV. The amplitude varies from zero to a positive peak and then goes negative.",
-            "caption": "Each dot is an actual PCM sample from the example. At 48 kHz, consecutive samples are about 20.83 µs apart. The connecting line helps trace the waveform between the stored samples."
+            "alt": "Plot of the first 24 samples of a data tone from the sample WAV.",
+            "caption": "Each dot is a value stored in the sample WAV. Follow the line to see how the signal level changes from one sample to the next."
           }
         },
         {
-          "title": "How to read the RIFF chunks",
+          "title": "How does a player find the audio?",
           "paragraphs": [
-            "The first four bytes of the generated file say RIFF. The WAVE identifier follows the RIFF size field. The fmt chunk describes PCM, the channel count, sample rate, byte rate, frame size and bits per sample. Then the data chunk contains the PCM sample bytes, in little-endian order for each of the 16-bit numbers.",
-            "The simple WAVs that TapeBytes generates have a 44-byte header. That offset is a property of these files. Another valid WAV can place extra chunks before the audio, so an importer should walk the file’s chunks and use their declared sizes to find the start of data. Skipping 44 bytes works for the bundled example and can produce the wrong samples with other WAVs.",
-            "A 48 kHz stereo WAV still describes both audio channels in a single file. In data-plus-reference mode the second channel carries a 3 kHz timing tone, so the file uses the same PCM space as two-channel audio carrying data in both channels. The WAV layer describes how to play the channels. Their purpose comes from the chosen cassette transport mode.",
-            "The format fields also give you a basic consistency check. A 16-bit stereo file should report four-byte frames. At 48 kHz it should report 192,000 bytes per second. The data chunk must contain complete frames to preserve the alignment of left and right. In the example, the format fields and data size together give the same duration as the recording played at its declared rate."
-          ]
+            "The format groups information into named sections with recorded lengths. The sample WAV starts with the label RIFF. The fmt section describes how the samples are stored, and the data section contains those samples.",
+            "The WAV generated by TapeBytes has 44 bytes before its samples. Other WAVs can have extra sections, so a player follows the recorded lengths to find data instead of starting at a fixed byte."
+          ],
+          "figure": {
+            "asset": "wav-header",
+            "alt": "In the sample WAV, RIFF starts at byte 0, fmt at byte 12, the data section at byte 36 and the samples at byte 44.",
+            "caption": "The player reads the sound format before reaching the samples. In this WAV, byte 44 is the first of 385,280 bytes of audio samples."
+          }
         },
         {
-          "title": "How PCM size relates to the data rate",
+          "title": "Why is the WAV so much bigger than the text?",
           "paragraphs": [
-            "For uncompressed 16-bit PCM at 48 kHz, multiply the frame rate by the bytes per frame. Mono uses 96,000 bytes for one second of audio. Stereo uses 192,000 bytes. Add the actual WAV header and any extra chunks to get the file size. The audio stream rates are 768,000 bit/s in mono and 1,536,000 bit/s in stereo.",
-            "Compare this with a mono FSK payload sent at 1,200 bit/s. In the portion containing payload tones, the theoretical rate is 150 file-data bytes per second before the time spent on the headers, reference signals and repeated blocks. That payload rate and the much larger PCM rate describe different layers. Adding a second PCM channel doubles the byte rate of the WAV, while its effect on file transfer depends on whether it carries a timing tone or usable data.",
-            "The bundled mono example holds 192,640 frames. At two bytes per frame, the data chunk is 385,280 bytes. Adding 44 bytes gives the observed file size of 385,324 bytes and dividing 192,640 by 48,000 gives about 4.013 seconds. The 15-byte text file is restored by decoding the tones, even though its WAV takes hundreds of thousands of bytes to describe that short waveform."
+            "Multiply 48,000 instants per second by two bytes in mono or four in stereo. That gives 96,000 or 192,000 bytes for a second of audio. The moments occupied by the opening tones and checks take up space just like the tones carrying the text.",
+            "The mono example has 192,640 samples. At two bytes per sample, plus the 44 initial bytes, the WAV takes 385,324 bytes. TapeBytes rebuilds the 15-byte text by reading the sequence of tones."
           ],
           "table": {
             "headers": [
               "PCM at 48 kHz and 16 bits",
-              "Bytes per frame",
+              "Bytes at each instant",
               "Audio bytes per second"
             ],
             "rows": [
@@ -69,12 +70,10 @@
           }
         },
         {
-          "title": "Which WAV settings help the decoder",
+          "title": "How should I save a WAV captured from tape?",
           "paragraphs": [
-            "Use uncompressed PCM when exporting a tape capture and keep both channels if your recording has both. A downmix adds the two waveforms together and loses their separate channel assignments. Lossy audio compression, aggressive noise reduction and clipping can also change the tones or the timing marks that the decoder checks.",
-            "A capture device can have an input rate different from 48 kHz. TapeBytes resamples imported audio to the rate used by its decoder. When making a new export, keep the exact sample rate in the WAV header. Relabeling 44,100 samples per second as 48,000 without resampling would make the playback faster and shift the apparent tone frequencies. Correct resampling changes the sample count while preserving timing.",
-            "Keep the original capture if a file does not decode so you can retry it with different channel settings or compare it against the generated WAV. First check whether both channels are present, whether the waveform is clipped, and whether the recording spans the full transmission before changing the audio.",
-            "Choose the channel mode in Decode according to what was recorded. With a continuous reference on the right, retaining stereo makes that reference available for timing correction. With the stereo data mode, preserving both channels lets the decoder search for blocks and copies on each. A mono WAV should be read in Mono mode."
+            "Export the capture as PCM WAV. For a stereo recording, keep both channels separate. Avoid lossy audio compression and noise reduction before decoding because they can alter the tones TapeBytes needs to read.",
+            "If the interface captured at 44,100 samples per second, preserve that rate in the file. TapeBytes can adapt the samples to its own reading rate. Changing only the declared value to 48,000 would make the sound play faster."
           ]
         }
       ],
@@ -100,48 +99,49 @@
     "it": {
       "slug": "formato-wav-pcm",
       "title": "Formato WAV e PCM: dai campioni digitali all’audio per cassetta",
-      "description": "Scopri come TapeBytes scrive il PCM in un WAV RIFF, cosa significano 48 kHz e 16 bit e come verificare le dimensioni con un file reale.",
-      "lead": "WAV descrive come l’audio è organizzato in un file. Il PCM rappresenta il segnale con una sequenza di valori di ampiezza. TapeBytes genera toni a partire dai dati e ne scrive i campioni in un WAV PCM a 48 kHz e 16 bit.",
+      "description": "Scopri che cosa significano 48 kHz e 16 bit e perché un piccolo file di testo produce un WAV molto più grande.",
+      "lead": "Il WAV di prova dura circa quattro secondi e occupa circa 385 kB. Da quel suono TapeBytes recupera un testo di 15 byte. Per capire la differenza, vediamo che cosa viene salvato nel WAV.",
       "sections": [
         {
-          "title": "Un WAV descrive un flusso di campioni audio",
+          "title": "Che cosa c’è dentro un WAV?",
           "paragraphs": [
-            "La stessa sequenza di campioni può essere salvata con o senza un’intestazione. Il PCM grezzo ha bisogno di informazioni esterne per stabilire frequenza di campionamento, numero di bit, ordine dei byte e numero di canali. Il contenitore WAVE può conservare queste informazioni insieme al segnale. Il programma di riproduzione le usa per leggere i campioni all’intervallo giusto e assegnarli al canale previsto.",
-            "WAVE può contenere varie codifiche audio. TapeBytes genera PCM lineare, che contiene direttamente i valori dei campioni. Quando un documento o un’immagine vengono preparati per la cassetta, i loro byte determinano quali toni sintetizzare. I valori PCM descrivono questi toni. Per risalire al documento il decoder deve conoscere sia il formato del segnale sia le regole della modulazione. La sola lettura del WAV produce i campioni."
+            "Il WAV contiene i numeri necessari a riprodurre il suono. Ogni numero descrive il livello del segnale in un preciso istante e prende il nome di campione. Una parte iniziale del file, detta intestazione, dice al lettore come interpretare quei numeri.",
+            "TapeBytes genera toni a partire dai dati del file e salva i valori dei campioni direttamente. Questa rappresentazione si chiama PCM, da pulse-code modulation. Un lettore audio riproduce i toni. Per recuperare il testo, TapeBytes interpreta anche le regole con cui quei toni rappresentano i dati."
           ]
         },
         {
-          "title": "Che cosa indicano 48 kHz e 16 bit",
+          "title": "Che cosa mi dicono 48 kHz e 16 bit?",
           "paragraphs": [
-            "La frequenza di campionamento indica quanti valori di ampiezza vengono registrati in un secondo per ciascun canale. TapeBytes ne genera 48.000, a intervalli di circa 20,83 microsecondi. Con questa frequenza un periodo del tono a 1.200 Hz occupa 40 campioni, mentre un periodo a 2.400 Hz ne occupa 20. Il numero di periodi contenuti in ciascun simbolo dipende dalla velocità impostata.",
-            "La profondità indica quanti bit rappresentano ogni valore di ampiezza. Nel PCM a 16 bit con segno i valori interi vanno da −32.768 a 32.767. Il programma che scrive il WAV ridimensiona i campioni interni, li arrotonda a interi e limita quelli fuori intervallo. La profondità determina il dettaglio con cui si rappresenta la forma d’onda. I bit di dati rappresentati da un tono dipendono invece dalla modulazione.",
-            "Un frame raccoglie i campioni presi nello stesso istante su tutti i canali. In mono un frame a 16 bit occupa due byte. In stereo il valore sinistro e quello destro formano un frame da quattro byte. Nei WAV stereo il flusso interlaccia i canali: prima sinistra e destra del primo istante, poi sinistra e destra del successivo."
+            "48 kHz significa che TapeBytes salva 48.000 campioni al secondo per canale, uno ogni 20,83 milionesimi di secondo. A questa frequenza un ciclo del tono di 1.200 Hz occupa 40 campioni. Un ciclo del tono di 2.400 Hz ne occupa 20.",
+            "16 bit indica lo spazio usato per scrivere il valore di ogni campione, pari a due byte. In mono, a ogni istante c’è un solo valore. In stereo trovi prima il valore del canale sinistro, poi quello del destro. La coppia occupa quattro byte. Il grafico ingrandisce un breve tratto, quello in cui TapeBytes invia il primo valore dei dati con un tono."
           ],
           "figure": {
-            "alt": "Grafico dei primi 24 campioni del primo simbolo dati nel WAV scaricabile. L’ampiezza sale da zero fino a un picco positivo e poi scende sotto zero.",
-            "caption": "Ogni punto è un campione reale del file di prova. A 48 kHz passano circa 20,83 µs tra due campioni. La linea aiuta a seguire la forma d’onda tra i valori memorizzati."
+            "alt": "Grafico dei primi 24 campioni di un tono dati del WAV di prova.",
+            "caption": "Ogni punto rappresenta un valore salvato nel WAV di prova. Usa la linea per seguire come cambia il livello del segnale da un campione al successivo."
           }
         },
         {
-          "title": "Come leggere i blocchi RIFF, fmt e data",
+          "title": "Come sa il lettore dove comincia l’audio?",
           "paragraphs": [
-            "I primi quattro byte del file generato contengono la sigla RIFF. L’identificatore WAVE segue il campo della lunghezza RIFF. Il blocco fmt descrive la codifica PCM, il numero di canali, la frequenza di campionamento, i byte al secondo, la dimensione del frame e i bit per campione. Il blocco data contiene i campioni, con il byte meno significativo per primo in ciascun numero a 16 bit.",
-            "Nei WAV semplici generati da TapeBytes l’intestazione occupa 44 byte. Altri WAV validi possono avere blocchi aggiuntivi prima dell’audio. Per trovare l’inizio dei dati in un WAV generico, un lettore deve seguire le lunghezze dichiarate dei vari blocchi fino a data. Saltare 44 byte funziona per il file di esempio, ma può leggere i valori sbagliati in altri WAV.",
-            "Il WAV stereo a 48 kHz contiene i due canali nello stesso file. In modalità dati più riferimento, il secondo canale ospita un tono a 3 kHz. Lo spazio occupato dai campioni è identico a quello di un file di pari durata che usa entrambi i canali per i dati. Il WAV indica come riprodurre i canali, mentre la modalità scelta spiega a che cosa servono.",
-            "I campi del formato offrono anche un controllo di coerenza. In un file stereo a 16 bit, la dimensione del frame deve essere di quattro byte. A 48 kHz il valore previsto è di 192.000 byte al secondo. Il blocco data deve contenere frame completi per mantenere l’allineamento dei canali sinistro e destro. Nell’esempio la dimensione del blocco data e la frequenza dichiarata danno la stessa durata che si ottiene riproducendo il WAV."
-          ]
+            "Il formato organizza le informazioni in sezioni con un nome e una dimensione. Nel WAV di prova la sigla RIFF apre il file. La sezione fmt descrive come sono salvati i campioni e la sezione data li contiene.",
+            "Il WAV generato da TapeBytes ha 44 byte prima dei campioni. Un altro WAV può contenere sezioni aggiuntive, quindi un lettore cerca la sezione data seguendo le lunghezze dichiarate anziché partire sempre dallo stesso byte."
+          ],
+          "figure": {
+            "asset": "wav-header",
+            "alt": "Nel WAV di prova RIFF parte dal byte 0, fmt dal byte 12, la sezione data dal byte 36 e i campioni dal byte 44.",
+            "caption": "Il lettore incontra prima le informazioni sul suono e poi i campioni. In questo WAV il byte 44 è il primo dei 385.280 byte di campioni."
+          }
         },
         {
-          "title": "Quanto occupa il PCM rispetto ai dati trasmessi",
+          "title": "Perché il WAV è molto più grande del testo?",
           "paragraphs": [
-            "Per il PCM non compresso a 48 kHz e 16 bit, moltiplica i frame al secondo per i byte di un frame. In mono occorrono 96.000 byte per un secondo di audio. In stereo ne occorrono 192.000. Per la dimensione del file aggiungi la sua intestazione e gli eventuali blocchi accessori. Le velocità del flusso PCM sono 768.000 bit/s in mono e 1.536.000 bit/s in stereo.",
-            "Confronta questi valori con la FSK mono a 1.200 bit/s. La parte di segnale occupata dai dati ha una velocità teorica di 150 byte di dati al secondo, prima di contare il tempo necessario a intestazioni, toni di riferimento e ripetizioni. Il bitrate del PCM e quello dei dati misurano due livelli distinti. Un secondo canale raddoppia i byte PCM al secondo ma aumenta i dati trasportati solo se viene usato come canale dati.",
-            "L’esempio mono scaricabile contiene 192.640 frame. A due byte per frame, il blocco data occupa 385.280 byte. Con i 44 byte di intestazione il WAV misura 385.324 byte. Dividendo 192.640 per 48.000 si ottengono circa 4,013 secondi. Il testo da 15 byte si recupera interpretando i toni, anche se il WAV usa centinaia di migliaia di byte per descrivere quel segnale."
+            "Moltiplica 48.000 istanti al secondo per due byte in mono o quattro in stereo. Ottieni rispettivamente 96.000 o 192.000 byte al secondo di audio. Il tempo dei toni di apertura e dei controlli occupa spazio come il tempo dei toni che rappresentano il testo.",
+            "L’esempio mono contiene 192.640 campioni. Con due byte per campione e 44 byte iniziali ottieni 385.324 byte. I 15 byte del testo si ricostruiscono dalla sequenza dei toni."
           ],
           "table": {
             "headers": [
               "PCM a 48 kHz e 16 bit",
-              "Byte per frame",
+              "Byte per istante",
               "Byte audio al secondo"
             ],
             "rows": [
@@ -159,12 +159,10 @@
           }
         },
         {
-          "title": "Quali impostazioni aiutano la decodifica",
+          "title": "Come salvo un WAV registrato dalla piastra?",
           "paragraphs": [
-            "Per esportare una cattura da cassetta usa PCM non compresso e conserva entrambi i canali se sono presenti nella registrazione. Convertire lo stereo in mono somma le due forme d’onda e fa perdere l’identità dei canali. Compressione audio con perdita, riduzione aggressiva del rumore e saturazione possono alterare i toni o i marcatori di sincronismo che il decoder cerca.",
-            "L’ingresso della scheda audio può funzionare a una frequenza diversa da 48 kHz. TapeBytes ricampiona l’audio importato alla frequenza che usa il decoder. Se esporti il file con un altro programma, conserva nel WAV l’indicazione esatta della frequenza utilizzata. Dichiarare 48.000 campioni al secondo quando i valori sono stati presi a 44.100 accelera la riproduzione e sposta le frequenze dei toni. Un vero ricampionamento cambia il numero di campioni senza modificare la durata.",
-            "Se un file non viene decodificato, conserva la cattura originale per riprovare con altre impostazioni o confrontarla con il WAV generato. Controlla prima se i canali sono presenti e separati, se il livello ha saturato e se l’acquisizione copre tutta la trasmissione.",
-            "In Decodifica scegli la modalità dei canali in base alla registrazione. Quando il destro porta il riferimento continuo, un WAV stereo permette di usarlo per la correzione del timing. Quando entrambi i canali contengono dati, conservarli separati permette al decoder di cercare blocchi e copie su ciascuno. Con un WAV mono scegli invece la modalità Mono."
+            "Esporta la cattura in WAV PCM. Se la registrazione ha due canali, mantienili separati. Evita la compressione audio con perdita e la riduzione del rumore prima della decodifica, perché possono alterare proprio i toni che TapeBytes deve leggere.",
+            "Se l’interfaccia ha acquisito a 44.100 campioni al secondo, conserva quella frequenza nel file. TapeBytes può adattare i campioni alla propria frequenza di lettura. Cambiare soltanto il numero dichiarato a 48.000 farebbe riprodurre il suono più velocemente."
           ]
         }
       ],
@@ -183,6 +181,273 @@
         },
         {
           "label": "Scrittura dei WAV stereo e mono in TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        }
+      ]
+    },
+    "es": {
+      "slug": "formato-wav-pcm",
+      "title": "Qué guardan WAV y PCM en el audio para casete",
+      "description": "Descubre qué significan 48 kHz y 16 bits y por qué el WAV de prueba ocupa más que el texto que contiene.",
+      "lead": "El WAV de prueba dura unos cuatro segundos y ocupa aproximadamente 385 kB. TapeBytes recupera de ese sonido un texto de 15 bytes. Para entender la diferencia, veamos qué guarda el WAV.",
+      "sections": [
+        {
+          "title": "¿Qué hay dentro de un WAV?",
+          "paragraphs": [
+            "El WAV contiene los números necesarios para reproducir un sonido. Cada número representa el nivel de la señal en un instante y se llama muestra. La cabecera indica cómo leer esos valores.",
+            "TapeBytes genera tonos a partir de los datos y guarda sus muestras directamente. Esta representación se llama PCM. Un reproductor reconstruye el sonido y TapeBytes interpreta además sus tonos para recuperar el texto."
+          ]
+        },
+        {
+          "title": "¿Qué significan 48 kHz y 16 bits?",
+          "paragraphs": [
+            "A 48 kHz se guardan 48.000 muestras por segundo y canal. Un ciclo de un tono de 1.200 Hz ocupa 40 muestras y un ciclo a 2.400 Hz ocupa 20.",
+            "Cada muestra de 16 bits ocupa dos bytes. En mono hay un valor por instante. En estéreo se guarda primero el izquierdo y luego el derecho, cuatro bytes en total. El gráfico amplía las primeras muestras de uno de los tonos del ejemplo."
+          ],
+          "figure": {
+            "alt": "Gráfico de las primeras 24 muestras de uno de los tonos del WAV de prueba.",
+            "caption": "Cada punto es un valor guardado en el WAV. La línea guía la vista entre las muestras consecutivas."
+          }
+        },
+        {
+          "title": "¿Cómo encuentra el reproductor el comienzo del audio?",
+          "paragraphs": [
+            "El formato agrupa la información en secciones con nombre y tamaño. RIFF abre el archivo, fmt describe las muestras y data las contiene.",
+            "En el WAV de prueba hay 44 bytes antes de las muestras. Otros WAV válidos pueden incluir más secciones. El reproductor sigue sus tamaños para encontrar data."
+          ],
+          "figure": {
+            "asset": "wav-header",
+            "alt": "En el WAV de prueba, RIFF parte del byte 0, fmt del 12, data del 36 y las muestras comienzan en el 44.",
+            "caption": "El reproductor encuentra primero cómo leer el sonido. El byte 44 es el primero de los 385.280 bytes de muestras."
+          }
+        },
+        {
+          "title": "¿Por qué el WAV ocupa tanto más que el texto?",
+          "paragraphs": [
+            "Multiplica 48.000 instantes por segundo por dos bytes en mono o cuatro en estéreo. Obtienes 96.000 o 192.000 bytes por segundo. El WAV guarda también los tonos iniciales y los datos de control.",
+            "El ejemplo mono contiene 192.640 muestras. Con dos bytes por muestra y 44 bytes iniciales, son 385.324 bytes. Los 15 bytes del texto se recuperan al interpretar los tonos."
+          ],
+          "table": {
+            "headers": [
+              "PCM a 48 kHz y 16 bits",
+              "Bytes por instante",
+              "Bytes de audio por segundo"
+            ],
+            "rows": [
+              [
+                "Mono",
+                "2",
+                "96.000"
+              ],
+              [
+                "Stereo",
+                "4",
+                "192.000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "¿Cómo guardo una captura de cinta?",
+          "paragraphs": [
+            "Exporta en WAV PCM y mantén separados los canales de una grabación estéreo. La compresión de audio con pérdida y la reducción de ruido pueden cambiar los tonos que necesita TapeBytes.",
+            "Si la interfaz capturó a 44.100 muestras por segundo, conserva esa frecuencia en el archivo. TapeBytes puede adaptar las muestras. Cambiar solo el valor declarado a 48.000 aceleraría el sonido."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Microsoft, referencia de RIFF y WAVE",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-"
+        },
+        {
+          "label": "Microsoft, campos de WAVEFORMATEX",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/wmdm/-waveformatex"
+        },
+        {
+          "label": "Biblioteca del Congreso, formato WAVE con PCM lineal",
+          "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000002.shtml"
+        },
+        {
+          "label": "Creación de WAV y tono de referencia en TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        }
+      ]
+    },
+    "fr": {
+      "slug": "format-wav-pcm",
+      "title": "Ce que WAV et PCM stockent pour l’audio sur cassette",
+      "description": "Découvrez ce que signifient 48 kHz et 16 bits et pourquoi le WAV de test pèse plus que le texte qu’il transporte.",
+      "lead": "Le WAV de test dure environ quatre secondes et fait près de 385 ko. TapeBytes en récupère un texte de 15 octets. Pour comprendre cet écart, regardons ce que le WAV stocke.",
+      "sections": [
+        {
+          "title": "Que contient un WAV ?",
+          "paragraphs": [
+            "Le WAV contient les nombres qui permettent de restituer un son. Chaque nombre indique le niveau du signal à un instant et s’appelle un échantillon. L’en-tête explique comment lire ces valeurs.",
+            "TapeBytes génère les sons à partir des données et stocke directement leurs échantillons. Cette représentation s’appelle PCM. Un lecteur restitue le son et TapeBytes interprète aussi la suite de sons pour retrouver le texte."
+          ]
+        },
+        {
+          "title": "Que signifient 48 kHz et 16 bits ?",
+          "paragraphs": [
+            "À 48 kHz, TapeBytes enregistre 48 000 échantillons par seconde sur chaque canal. Un cycle d’un son à 1 200 Hz occupe 40 échantillons. Un cycle à 2 400 Hz en occupe 20.",
+            "Un échantillon de 16 bits prend deux octets. En mono, une seule valeur est enregistrée à chaque instant. En stéréo, les valeurs gauche puis droite prennent quatre octets. Le graphique agrandit les premiers échantillons d’un son de l’exemple."
+          ],
+          "figure": {
+            "alt": "Graphique des 24 premiers échantillons d’un son du WAV de test.",
+            "caption": "Chaque point est une valeur enregistrée dans le WAV. Suivez la ligne pour voir l’évolution du niveau entre deux échantillons."
+          }
+        },
+        {
+          "title": "Comment le lecteur trouve-t-il le début du son ?",
+          "paragraphs": [
+            "Le format organise les informations en sections avec un nom et une taille. Le WAV de test commence par RIFF. La section fmt décrit les échantillons et la section data les contient.",
+            "Dans cet exemple, les échantillons commencent après 44 octets. Un autre WAV peut ajouter des sections. Le lecteur suit les tailles déclarées pour parvenir à data."
+          ],
+          "figure": {
+            "asset": "wav-header",
+            "alt": "Dans le WAV de test, RIFF commence à l’octet 0, fmt à l’octet 12, data à l’octet 36 et les échantillons à l’octet 44.",
+            "caption": "Le lecteur trouve les caractéristiques du son avant les valeurs. L’octet 44 est le premier des 385 280 octets d’échantillons."
+          }
+        },
+        {
+          "title": "Pourquoi le WAV est-il bien plus gros que le texte ?",
+          "paragraphs": [
+            "Multipliez 48 000 instants par seconde par deux octets en mono ou quatre en stéréo. Vous obtenez 96 000 ou 192 000 octets par seconde. Le WAV consacre aussi de la place aux sons de départ et de contrôle.",
+            "L’exemple mono contient 192 640 échantillons. À deux octets chacun, plus 44 octets au début, le WAV fait 385 324 octets. Le texte de 15 octets est reconstruit en interprétant les sons."
+          ],
+          "table": {
+            "headers": [
+              "PCM à 48 kHz sur 16 bits",
+              "Octets par instant",
+              "Octets audio par seconde"
+            ],
+            "rows": [
+              [
+                "Mono",
+                "2",
+                "96 000"
+              ],
+              [
+                "Stereo",
+                "4",
+                "192 000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Comment enregistrer un WAV capturé sur bande ?",
+          "paragraphs": [
+            "Exportez la capture en WAV PCM. Gardez les deux canaux stéréo séparés. Une compression audio avec perte ou une réduction de bruit peut modifier les sons que TapeBytes cherche à lire.",
+            "Si l’interface a capturé à 44 100 échantillons par seconde, conservez cette fréquence dans le fichier. TapeBytes peut adapter les échantillons. Écrire simplement 48 000 dans l’en-tête accélérerait le son."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Microsoft, référence RIFF et WAVE",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-"
+        },
+        {
+          "label": "Microsoft, champs de WAVEFORMATEX",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/wmdm/-waveformatex"
+        },
+        {
+          "label": "Bibliothèque du Congrès, format WAVE avec PCM linéaire",
+          "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000002.shtml"
+        },
+        {
+          "label": "Création du WAV et son de référence dans TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        }
+      ]
+    },
+    "de": {
+      "slug": "wav-und-pcm-format",
+      "title": "Was WAV und PCM im Kassettenaudio speichern",
+      "description": "Lerne, was 48 kHz und 16 Bit bedeuten und warum die Beispiel-WAV-Datei größer als der übertragene Text ist.",
+      "lead": "Die Beispiel-WAV-Datei dauert etwa vier Sekunden und belegt rund 385 kB. Daraus gewinnt TapeBytes einen Text von 15 Byte. Der Unterschied ergibt sich daraus, was eine WAV-Datei speichert.",
+      "sections": [
+        {
+          "title": "Was steckt in einer WAV-Datei?",
+          "paragraphs": [
+            "Eine WAV-Datei enthält die Zahlen, aus denen sich ein Ton wiedergeben lässt. Jede Zahl beschreibt den Signalpegel zu einem Zeitpunkt und heißt Abtastwert. Der Dateikopf erklärt, wie der Player diese Werte liest.",
+            "TapeBytes erzeugt Töne aus den Daten und speichert ihre Abtastwerte direkt. Diese Darstellung heißt PCM. Der Player gibt den Ton wieder. TapeBytes interpretiert zusätzlich die Tonfolge, um den Text zu rekonstruieren."
+          ]
+        },
+        {
+          "title": "Was bedeuten 48 kHz und 16 Bit?",
+          "paragraphs": [
+            "Bei 48 kHz speichert TapeBytes 48.000 Abtastwerte pro Sekunde und Kanal. Eine Schwingung bei 1.200 Hz umfasst 40 Werte, bei 2.400 Hz sind es 20.",
+            "Ein Wert mit 16 Bit belegt zwei Byte. Bei Mono gibt es einen Wert pro Zeitpunkt. Bei Stereo folgt der rechte Wert auf den linken, zusammen vier Byte. Das Diagramm vergrößert die ersten Werte eines Beispieltons."
+          ],
+          "figure": {
+            "alt": "Diagramm der ersten 24 Abtastwerte eines Datentons der Beispiel-WAV-Datei.",
+            "caption": "Jeder Punkt ist ein gespeicherter Wert. Die Linie hilft dir, den Pegelverlauf von einem Wert zum nächsten zu verfolgen."
+          }
+        },
+        {
+          "title": "Wie findet ein Player den Beginn der Audiodaten?",
+          "paragraphs": [
+            "Das Format ordnet Informationen in Abschnitte mit Name und Länge. Die Datei beginnt mit RIFF. Der Abschnitt fmt beschreibt die Abtastwerte und data enthält sie.",
+            "In der Beispiel-WAV-Datei kommen 44 Byte vor den Abtastwerten. Andere WAV-Dateien können zusätzliche Abschnitte haben. Der Player folgt deshalb den gespeicherten Längen bis zu data."
+          ],
+          "figure": {
+            "asset": "wav-header",
+            "alt": "In der Beispiel-WAV beginnt RIFF bei Byte 0, fmt bei 12, data bei 36 und die Abtastwerte beginnen bei 44.",
+            "caption": "Der Player liest das Audioformat vor den Werten. Byte 44 ist das erste der 385.280 Byte mit Abtastwerten."
+          }
+        },
+        {
+          "title": "Warum ist WAV so viel größer als der Text?",
+          "paragraphs": [
+            "Multipliziere 48.000 Zeitpunkte pro Sekunde mit zwei Byte für Mono oder vier für Stereo. Das ergibt 96.000 oder 192.000 Byte pro Sekunde Audio. Auch Start- und Prüftöne belegen Platz.",
+            "Im Monobeispiel gibt es 192.640 Werte. Bei zwei Byte je Wert und 44 Byte am Anfang ergeben sich 385.324 Byte. Die 15 Textbytes entstehen erst beim Lesen der Töne."
+          ],
+          "table": {
+            "headers": [
+              "PCM mit 48 kHz und 16 Bit",
+              "Byte pro Zeitpunkt",
+              "Audio-Byte pro Sekunde"
+            ],
+            "rows": [
+              [
+                "Mono",
+                "2",
+                "96.000"
+              ],
+              [
+                "Stereo",
+                "4",
+                "192.000"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Wie speichere ich eine Aufnahme vom Band?",
+          "paragraphs": [
+            "Exportiere sie als PCM-WAV. Halte die Kanäle einer Stereoaufnahme getrennt. Verlustbehaftete Audiokompression und Rauschminderung können die Datentöne verändern.",
+            "Hat das Interface mit 44.100 Abtastwerten pro Sekunde aufgezeichnet, behalte diese Rate im Dateikopf. TapeBytes kann die Werte anpassen. Nur die Angabe auf 48.000 zu ändern würde die Wiedergabe beschleunigen."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Microsoft, Referenz zu RIFF und WAVE",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-"
+        },
+        {
+          "label": "Microsoft, Felder von WAVEFORMATEX",
+          "url": "https://learn.microsoft.com/en-us/windows/win32/wmdm/-waveformatex"
+        },
+        {
+          "label": "Library of Congress, WAVE mit linearem PCM",
+          "url": "https://www.loc.gov/preservation/digital/formats/fdd/fdd000002.shtml"
+        },
+        {
+          "label": "WAV-Erzeugung und Referenzton in TapeBytes",
           "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
         }
       ]
