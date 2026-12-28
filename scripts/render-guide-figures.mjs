@@ -396,11 +396,81 @@ function signalDamage(t){
  return plot+text(48,518,t('Compare the flattened peaks with the stretch where the wave disappears.'),{size:22,fill:color.muted});
 }
 
+function reedSolomonResend(t){
+ const x=310, step=210;
+ let plot=title(t('The cost of “send it again”'),t('Voyager 2 at Uranus · hypothetical resend'));
+ const rows=[
+  {y:195,label:'First reception',segments:['Original signal']},
+  {y:327,label:'If a resend is needed',segments:['Original signal','Request back','Signal repeated']},
+ ];
+ const colors=[color.cyan,color.violet,color.amber];
+ for(const {y,label,segments} of rows){
+  plot+=text(48,y+31,t(label),{size:24,bold:true});
+  for(const [i,segment] of segments.entries()){
+   const left=x+i*step;
+   plot+=rect(left,y,step-7,83,colors[i],'none',8);
+   plot+=text(left+(step-7)/2,y+31,t(segment),{size:20,anchor:'middle',bold:true,fill:color.background});
+   plot+=text(left+(step-7)/2,y+64,'2 h 45 min',{size:20,anchor:'middle',fill:color.background});
+  }
+ }
+ plot+=line(x+step,295,x+3*step-7,295,color.violet,3);
+ plot+=text(x+2*step,280,t('5 h 30 min more'),{size:22,anchor:'middle',bold:true,fill:color.violet});
+ return plot+text(48,521,t('The estimate counts only radio travel time.'),{size:22,fill:color.muted});
+}
+
+function reedSolomonLine(t){
+ let plot=title(t('Two points are enough'),t('A straight-line example of data recovery'));
+ const values=[1,3,5,7];
+ for(const [panel,[left,heading]] of [[48,'Before a loss'],[515,'After both originals are lost']].entries()){
+  const x=i=>left+66+101*i,y=value=>444-30*value;
+  plot+=rect(left,145,437,348,color.panel,color.grid);
+  plot+=text(left+18,178,t(heading),{size:24,bold:true});
+  for(const [i,value] of values.entries()){
+   plot+=line(x(i),y(0),x(i),y(7));
+   plot+=line(x(0),y(value),x(3),y(value));
+   plot+=text(x(0)-15,y(value)+7,value,{size:20,anchor:'end',fill:color.muted});
+   plot+=text(x(i),y(0)+26,i,{size:20,anchor:'middle',fill:color.muted});
+  }
+  plot+=line(x(0),y(0),x(3)+18,y(0),color.muted)+line(x(0),y(0),x(0),y(7)-10,color.muted);
+  plot+=line(x(0),y(values[0]),x(3),y(values[3]),color.violet,4,panel?'6 6':'');
+  for(const [i,value] of values.entries()){
+   const recovered=panel===1&&i<2;
+   plot+=recovered
+    ? dot(x(i),y(value),color.cyan,9)+dot(x(i),y(value),color.panel,5)
+    : dot(x(i),y(value),i<2?color.cyan:color.amber,8);
+  }
+ }
+ return plot+dot(63,529,color.cyan,7)+text(79,536,t('Original value'),{size:20})+
+  dot(314,529,color.amber,7)+text(330,536,t('Repair value'),{size:20})+
+  dot(572,529,color.cyan,8)+dot(572,529,color.background,4)+text(588,536,t('Recovered value'),{size:20});
+}
+
+function reedSolomonLoss(t){
+ const colors=[color.cyan,color.cyan,color.amber,color.amber];
+ const rows=[
+  {label:'Sent',values:['1','3','5','7']},
+  {label:'Two known gaps',values:['?','?','5','7']},
+  {label:'One hidden error',values:['1','6','5','7']},
+ ];
+ let plot=title(t('Missing or changed?'),t('Same data, same repair values: 5 and 7'));
+ for(const [rowIndex,row] of rows.entries()){
+  const y=166+108*rowIndex;
+  plot+=text(48,y+48,t(row.label),{size:25,bold:true});
+  for(const [i,value] of row.values.entries()){
+   const x=339+i*150,accent=value==='?'||value==='6'?color.pink:colors[i];
+   plot+=rect(x,y,126,76,color.panel,accent,10);
+   plot+=text(x+63,y+50,value,{size:34,bold:true,anchor:'middle',fill:accent});
+  }
+ }
+ return plot+text(48,520,t('The reader must locate the changed value before correcting it.'),{size:22,fill:color.muted});
+}
+
 const figures={
  'encode-audio':encoding,'wav-pcm':pcm,'decode-audio':decoding,capacity:capacityFigure,fsk,timing,stereo,redundancy,dqpsk,
  'block-anatomy':blockAnatomy,'binary-tones':binaryTones,'wav-header':wavHeader,'missing-block':missingBlock,
  'phase-shift':phaseShift,'packet-start':packetStart,'stereo-connections':stereoConnections,
  'timing-windows':timingWindows,'signal-damage':signalDamage,
+ 'reed-solomon':reedSolomonLine,'reed-solomon-loss':reedSolomonLoss,'reed-solomon-resend':reedSolomonResend,
 };
 fs.mkdirSync(directory,{recursive:true});
 for(const [id,render] of Object.entries(figures))for(const lang of languages){

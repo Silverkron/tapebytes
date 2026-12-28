@@ -67,7 +67,7 @@ function renderGuide(guide,lang,t){
   ${bullets?.length?`<ul>${bullets.map(item=>`<li>${escape(item)}</li>`).join('')}</ul>`:''}
   ${table?`<div class="guide-data" role="region" aria-labelledby="section-${i+1}" tabindex="0"><table>
    <thead><tr>${table.headers.map(label=>`<th scope="col">${escape(label)}</th>`).join('')}</tr></thead>
-   <tbody>${table.rows.map(row=>`<tr>${row.map(cell=>`<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+   <tbody>${table.rows.map(row=>`<tr>${row.map(cell=>`<td>${typeof cell==='string'?escape(cell):`<a href="${escape(cell.url)}">${escape(cell.label)}</a>`}</td>`).join('')}</tr>`).join('')}</tbody>
   </table></div>`:''}
   ${figure?`<figure class="guide-figure">
    <div class="guide-figure-view" role="region" aria-labelledby="figure-caption-${i+1}" tabindex="0">

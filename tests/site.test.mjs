@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const read=p=>fs.readFileSync(new URL('../dist/'+p,import.meta.url),'utf8');
 const siteConfig=JSON.parse(fs.readFileSync(new URL('../site.config.json',import.meta.url),'utf8'));
-const expectedArticles=['encode-audio','wav-pcm','decode-audio','capacity','fsk','timing','stereo','redundancy','dqpsk'];
+const expectedArticles=['encode-audio','wav-pcm','decode-audio','capacity','fsk','timing','stereo','redundancy','reed-solomon','dqpsk'];
 const guidePage=route=>route.article
  ? JSON.parse(fs.readFileSync(new URL('../src/guides/'+route.article+'.json',import.meta.url),'utf8')).pages[route.lang]
  : null;
@@ -169,8 +169,13 @@ test('all technical guides are indexed in each site language with localized figu
    const chapters=[...html.matchAll(/<section aria-labelledby="section-(\d+)">([\s\S]*?)<\/section>/g)];
    const figures=current.sections.filter(section=>section.figure);
    assert.equal((html.match(/<img data-guide-figure /g)||[]).length,figures.length);
-   for(const [index,{figure}] of current.sections.entries()){
+   for(const [index,{figure,table}] of current.sections.entries()){
     const chapter=chapters[index][2];
+    for(const cell of table?.rows.flat()??[]){
+     if(typeof cell==='string')continue;
+     assert.ok(chapter.includes(`href="${cell.url}"`));
+     assert.ok(markdown.includes(`[${cell.label}](${cell.url})`));
+    }
     assert.equal(chapter.includes('<img data-guide-figure '),Boolean(figure));
     if(!figure)continue;
     const figurePath=`/guide-figures/${figure.asset??entry.article}-${lang}.webp`;

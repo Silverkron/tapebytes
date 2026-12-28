@@ -1,6 +1,7 @@
 {
   "id": "redundancy",
   "related": [
+    "reed-solomon",
     "decode-audio",
     "stereo",
     "timing",

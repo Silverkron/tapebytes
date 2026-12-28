@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {encodeWav, pack} from '../src/assets/codec.js';
 
-const guideIds=['encode-audio','wav-pcm','decode-audio','capacity','fsk','timing','stereo','redundancy','dqpsk'];
+const guideIds=['encode-audio','wav-pcm','decode-audio','capacity','fsk','timing','stereo','redundancy','reed-solomon','dqpsk'];
 const guideDirectory=new URL('../src/guides/',import.meta.url);
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -26,9 +26,19 @@ export function loadTechnicalGuides(languages){
   if(!page.sections.some(section=>section.figure&&!section.figure.asset)){
    throw Error('Missing article figure: '+guide.id+' / '+lang);
   }
+  const sourceUrls=new Set();
+  for(const source of page.sources){
+   if(!source.label||new URL(source.url).protocol!=='https:')throw Error('Invalid guide source: '+guide.id+' / '+lang);
+   sourceUrls.add(source.url);
+  }
   for(const section of page.sections){
    if(!section.title||!section.paragraphs?.length||section.table?.rows.some(row=>row.length!==section.table.headers.length)){
     throw Error('Invalid guide section: '+guide.id+' / '+lang);
+   }
+   for(const row of section.table?.rows??[])for(const cell of row){
+    if(typeof cell!=='string'&&(!cell?.label||!sourceUrls.has(cell.url))){
+     throw Error('Invalid guide table link: '+guide.id+' / '+lang+' / '+section.title);
+    }
    }
    if(section.figure){
     const {asset=guide.id,alt,caption}=section.figure;
@@ -37,9 +47,6 @@ export function loadTechnicalGuides(languages){
      throw Error('Invalid guide figure: '+guide.id+' / '+lang+' / '+section.title);
     }
    }
-  }
-  for(const source of page.sources)if(!source.label||new URL(source.url).protocol!=='https:'){
-   throw Error('Invalid guide source: '+guide.id+' / '+lang);
   }
  }
  return guides;

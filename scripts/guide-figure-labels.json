@@ -53,6 +53,12 @@
     "fr": "48 kHz · 16 bits",
     "it": "48 kHz · 16 bit"
   },
+  "5 h 30 min more": {
+    "de": "5 h 30 min zusätzlich",
+    "es": "5 h 30 min más",
+    "fr": "5 h 30 min de plus",
+    "it": "5 h 30 min in più"
+  },
   "60 valid / 4 missing": {
     "de": "60 gültig / 4 fehlen",
     "es": "60 válidos / faltan 4",
@@ -77,6 +83,12 @@
     "fr": "Si la lecture échoue, on peut réessayer ou chercher une autre copie.",
     "it": "Un tentativo fallito può lasciare spazio a una rilettura o a un’altra copia."
   },
+  "A straight-line example of data recovery": {
+    "de": "Wiederherstellung am Beispiel einer Geraden",
+    "es": "Ejemplo de recuperación con una recta",
+    "fr": "Un exemple de récupération avec une droite",
+    "it": "Un esempio di recupero con una retta"
+  },
   "Accept a valid copy": {
     "de": "Gültige Kopie nehmen",
     "es": "Elige una copia válida",
@@ -88,6 +100,12 @@
     "es": "Recorrido real del WAV de prueba",
     "fr": "Parcours réel du WAV de test",
     "it": "Percorso reale del WAV di prova scaricabile"
+  },
+  "After both originals are lost": {
+    "de": "Beide Originale fehlen",
+    "es": "Cuando faltan los dos originales",
+    "fr": "Quand les deux originaux manquent",
+    "it": "Persi entrambi gli originali"
   },
   "After: 90° ahead": {
     "de": "Danach: 90° voraus",
@@ -130,6 +148,12 @@
     "es": "B viene de la segunda copia. A y C ya eran válidos en la primera.",
     "fr": "B vient de la seconde copie. A et C étaient déjà valides dans la première.",
     "it": "B arriva dalla seconda copia. A e C erano già validi nella prima."
+  },
+  "Before a loss": {
+    "de": "Vor dem Verlust",
+    "es": "Antes de la pérdida",
+    "fr": "Avant la perte",
+    "it": "Prima della perdita"
   },
   "Before the data": {
     "de": "Vor den Daten",
@@ -317,6 +341,12 @@
     "fr": "Première copie",
     "it": "Prima copia"
   },
+  "First reception": {
+    "de": "Erster Empfang",
+    "es": "Primera recepción",
+    "fr": "Première réception",
+    "it": "Prima ricezione"
+  },
   "First three bits of a byte sent in binary FSK": {
     "de": "Erste drei Bits eines Bytes in binärer FSK",
     "es": "Los tres primeros bits de un byte en FSK binaria",
@@ -401,6 +431,12 @@
     "fr": "Identifie le fichier",
     "it": "Identifica il file"
   },
+  "If a resend is needed": {
+    "de": "Bei Wiederholung",
+    "es": "Si se pide un reenvío",
+    "fr": "Avec un renvoi",
+    "it": "Con ritrasmissione"
+  },
   "Illustrative examples using the same tone": {
     "de": "Beispiele mit demselben Ton",
     "es": "Ejemplos con el mismo tono",
@@ -455,6 +491,18 @@
     "fr": "Structure du WAV TapeBytes. D’autres WAV peuvent avoir plus de sections.",
     "it": "Schema del WAV di TapeBytes. Altri file possono avere sezioni aggiuntive."
   },
+  "Missing or changed?": {
+    "de": "Fehlend oder verändert?",
+    "es": "¿Ausente o alterado?",
+    "fr": "Manquant ou altéré ?",
+    "it": "Mancante o alterato?"
+  },
+  "One hidden error": {
+    "de": "Ein verborgener Fehler",
+    "es": "Un error oculto",
+    "fr": "Une erreur à repérer",
+    "it": "Un errore da trovare"
+  },
   "One usable copy": {
     "de": "Eine nutzbare Kopie",
     "es": "Una copia válida",
@@ -472,6 +520,18 @@
     "es": "Archivo original",
     "fr": "Fichier original",
     "it": "File originale"
+  },
+  "Original signal": {
+    "de": "Erstes Signal",
+    "es": "Primera señal",
+    "fr": "Premier signal",
+    "it": "Primo segnale"
+  },
+  "Original value": {
+    "de": "Originalwert",
+    "es": "Valor original",
+    "fr": "Valeur d’origine",
+    "it": "Valore originale"
   },
   "PCM capture": {
     "de": "PCM-Aufzeichnung",
@@ -557,11 +617,29 @@
     "fr": "Récupéré",
     "it": "Recuperato"
   },
+  "Recovered value": {
+    "de": "Wiederhergestellter Wert",
+    "es": "Valor recuperado",
+    "fr": "Valeur retrouvée",
+    "it": "Valore recuperato"
+  },
+  "Repair value": {
+    "de": "Reparaturwert",
+    "es": "Valor de reparación",
+    "fr": "Valeur de réparation",
+    "it": "Valore di riparazione"
+  },
   "Repeating and repairing data": {
     "de": "Daten wiederholen und reparieren",
     "es": "Repetición y reparación de datos",
     "fr": "Répéter et réparer les données",
     "it": "Ripetizione e riparazione"
+  },
+  "Request back": {
+    "de": "Anfrage zur Sonde",
+    "es": "Petición a la sonda",
+    "fr": "Demande à la sonde",
+    "it": "Richiesta a bordo"
   },
   "Restored group": {
     "de": "Reparierte Gruppe",
@@ -574,6 +652,12 @@
     "es": "Resultado",
     "fr": "Résultat",
     "it": "Risultato"
+  },
+  "Same data, same repair values: 5 and 7": {
+    "de": "Gleiche Daten und Reparaturwerte: 5 und 7",
+    "es": "Mismos datos y valores de reparación: 5 y 7",
+    "fr": "Mêmes données et mêmes valeurs de réparation : 5 et 7",
+    "it": "Stessi dati e stessi valori di riparazione: 5 e 7"
   },
   "Sample index · 20.83 µs between samples · normalized amplitude": {
     "de": "Index · 20,83 µs zwischen Werten · normierter Pegel",
@@ -593,6 +677,12 @@
     "fr": "Envoi des données",
     "it": "Trasmissione dei dati"
   },
+  "Sent": {
+    "de": "Gesendet",
+    "es": "Enviado",
+    "fr": "Envoyé",
+    "it": "Inviato"
+  },
   "Shifting the reading window onto the right tone": {
     "de": "Das Lesefenster auf den richtigen Ton verschieben",
     "es": "Cómo alinear la lectura con el tono correcto",
@@ -604,6 +694,12 @@
     "es": "Pico por intervalo · señal del códec",
     "fr": "Crête par intervalle · sortie du codec",
     "it": "Picco del segnale per intervallo · uscita generata dal codec"
+  },
+  "Signal repeated": {
+    "de": "Erneutes Signal",
+    "es": "Señal repetida",
+    "fr": "Signal répété",
+    "it": "Segnale ripetuto"
   },
   "Size of the samples": {
     "de": "Größe der Audiodaten",
@@ -641,11 +737,29 @@
     "fr": "La barre est à l’échelle. Les trois premières cases détaillent la partie violette.",
     "it": "La barra è in scala. I primi tre riquadri spiegano il tratto viola."
   },
+  "The cost of “send it again”": {
+    "de": "Was eine Wiederholung kostet",
+    "es": "Cuánto cuesta «envíamelo otra vez»",
+    "fr": "Le coût d’un renvoi",
+    "it": "Quanto costa «rimandacelo»"
+  },
+  "The estimate counts only radio travel time.": {
+    "de": "Die Schätzung berücksichtigt nur die Laufzeit des Funksignals.",
+    "es": "La estimación solo cuenta el tiempo de viaje de la señal de radio.",
+    "fr": "L’estimation compte uniquement le trajet du signal radio.",
+    "it": "La stima conta solo il tempo di viaggio del segnale radio."
+  },
   "The pink window spans two tones. The purple window stays on the middle tone.": {
     "de": "Das rosa Fenster umfasst zwei Töne. Das violette bleibt beim mittleren Ton.",
     "es": "La ventana rosa abarca dos tonos. La violeta se queda en el central.",
     "fr": "La fenêtre rose couvre deux sons. La violette reste dans le son central.",
     "it": "La finestra rosa pesca due toni, quella viola resta nel tono centrale."
+  },
+  "The reader must locate the changed value before correcting it.": {
+    "de": "Der Empfänger muss den falschen Wert vor der Korrektur finden.",
+    "es": "El receptor debe localizar el valor alterado antes de corregirlo.",
+    "fr": "Le destinataire doit repérer la valeur altérée avant de la corriger.",
+    "it": "Chi riceve deve individuare il valore alterato prima di correggerlo."
   },
   "The samples": {
     "de": "Abtastwerte",
@@ -707,6 +821,18 @@
     "fr": "Deux façons de récupérer des blocs",
     "it": "Due meccanismi distinti per ritrovare i blocchi"
   },
+  "Two known gaps": {
+    "de": "Zwei bekannte Lücken",
+    "es": "Dos huecos conocidos",
+    "fr": "Deux places vides",
+    "it": "Due posti vuoti"
+  },
+  "Two points are enough": {
+    "de": "Zwei Punkte genügen",
+    "es": "Bastan dos puntos",
+    "fr": "Deux points suffisent",
+    "it": "Bastano due punti"
+  },
   "Unreadable": {
     "de": "Unlesbar",
     "es": "Ilegible",
@@ -730,6 +856,12 @@
     "es": "Verifica el archivo",
     "fr": "Vérifie le fichier",
     "it": "Verifica file"
+  },
+  "Voyager 2 at Uranus · hypothetical resend": {
+    "de": "Voyager 2 am Uranus · möglicher Neuversand",
+    "es": "Voyager 2 en Urano · reenvío hipotético",
+    "fr": "Voyager 2 près d’Uranus · renvoi hypothétique",
+    "it": "Voyager 2 presso Urano · ritrasmissione ipotetica"
   },
   "WAV file": {
     "de": "WAV-Datei",
