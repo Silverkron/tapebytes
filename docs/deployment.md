@@ -42,13 +42,13 @@ SITE_ORIGIN=https://OWNER.github.io BASE_PATH=/REPOSITORY INDEXABLE=1 npm run bu
 npm test
 ```
 
-Localized page titles and descriptions are stored under the `seo.*` and `desc.*` keys in the translation files. The generator embeds canonical links, reciprocal `hreflang` links, Open Graph and Twitter metadata, and structured data directly in each HTML page. It also creates `sitemap.xml` and `robots.txt`.
+Localized page titles and descriptions are stored under the `seo.*` and `desc.*` keys in the translation files. The generator embeds a canonical link and reciprocal `hreflang` alternates for the corresponding route in all five languages, with English as `x-default`. It reuses the page title and description for social metadata and the localized `WebPage` node. Interior routes have two-item breadcrumb trails. The build also creates `sitemap.xml` and `robots.txt`. [Google guidance for localized pages](https://developers.google.com/search/docs/specialty/international/localized-versions) · [Google breadcrumb requirements](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb).
 
 Indexing is enabled by default; the 404 page remains excluded. No client-side rendering is required for search engines to read the page content or metadata.
 
 Every localized page also has a static Markdown version at `index.md` alongside its `index.html` (for example `/it/guide/index.md`). HTML pages link to these versions using `rel="alternate"` and `type="text/markdown"`. The Markdown content comes from the rendered page, including the guide and its limitations, with absolute links that respect the configured domain and base path.
 
-`llms.txt` lists all 25 Markdown pages grouped by language, and `llms-full.txt` includes their complete content. These are discovery aids for AI bots. `robots.txt` allows all crawlers by default and points to the XML sitemap, which lists the canonical HTML pages and their language alternatives.
+`llms.txt` lists the published Markdown pages and technical guides grouped by language, and `llms-full.txt` includes their complete content. These are discovery aids for AI bots. `robots.txt` allows all crawlers by default and points to the XML sitemap, which lists the canonical HTML pages and their language alternatives.
 
 
-Repository Markdown is rendered by GitHub; it does not support the same metadata controls as the generated website.
+The public guide links to the repository’s technical documentation. GitHub renders the repository Markdown, and the static build manages metadata for the public site.

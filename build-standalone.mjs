@@ -12,8 +12,12 @@ const {assetVersion,basePath}=JSON.parse(read('build-info.json'));
 if(basePath)throw Error('Portable build requires BASE_PATH empty; run npm run build first.');
 const pages=Object.fromEntries(JSON.parse(read('routes.json')).map(r=>[r.path,read(r.path.slice(1)+'index.html')]));
 const voices=Object.fromEntries(['en','it','es','de','fr'].map(l=>[l,'data:audio/wav;base64,'+fs.readFileSync(path.join(base,`dist/audio/${l}.wav`)).toString('base64')]));
+const examples=Object.fromEntries(['txt','wav'].map(extension=>{
+ const file=`examples/tapebytes-demo.${extension}`,mime=extension==='wav'?'audio/wav':'text/plain';
+ return ['/'+file,`data:${mime};base64,`+fs.readFileSync(path.join(base,'dist',file)).toString('base64')];
+}));
 const url=s=>`URL.createObjectURL(new Blob([${js(s)}],{type:'text/javascript'}))`;
-const setup=`window.TAPEVAULT_OFFLINE={pages:${js(pages)},voices:${js(voices)},workerURL:${url(codec+'\n'+turbo+'\n'+worker)},captureURL:${url(capture)}};`;
+const setup=`window.TAPEVAULT_OFFLINE={pages:${js(pages)},voices:${js(voices)},examples:${js(examples)},workerURL:${url(codec+'\n'+turbo+'\n'+worker)},captureURL:${url(capture)}};`;
 const app=read('app.js').replace(/^import .*;\n/gm,'');
 const css=read('style.css').replace('/fonts/Silkscreen-Regular.ttf','data:font/ttf;base64,'+fs.readFileSync(path.join(base,'dist/fonts/Silkscreen-Regular.ttf')).toString('base64'));
 const html=read('index.html').replace(`<link rel="stylesheet" href="/style.css?v=${assetVersion}">`,`<!-- ${read('fonts/OFL.txt')} --><style>${css}</style>`).replace(`<script type="module" src="/app.js?v=${assetVersion}"></script>`,`<script>${setup}</script><script type="module">${codec}\n${app}</script>`);

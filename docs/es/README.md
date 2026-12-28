@@ -24,7 +24,11 @@ En Codificar, usa el archivo de ejemplo. Mantén Stereo y Tono de referencia act
 
 FSK ofrece 300/600/1.200 bit/s y 4-FSK 1.200/2.400 bit/s, con 1/2/3/5 copias. Con dos copias estéreo, cada bloque se repite en el canal opuesto en otro momento. No mezcles ambos canales para obtener mono.
 
-Una C60 tiene 30 minutos por cara. A 300 bit/s, el máximo teórico de un canal es 67.500 bytes antes de cabeceras, metadatos y copias. A 2.400 bit/s son 540.000 bytes. Consulta siempre la estimación de Codificar.
+Una C60 tiene 30 minutos por cara y una C90 tiene 45. Con 4-FSK a 2.400 bit/s por canal, una C90 con datos estéreo admite unos **1,19 MB por cara con una copia** o **595 kB con dos**, antes de descontar metadatos e introducción hablada. Consulta la estimación de Codificar.
+
+Para nuevos WAV estéreo, TapeBytes usa TVBLK005 si cruzar los últimos bloques acorta la grabación. El decodificador lee grabaciones anteriores y puede recuperar la sincronización sin la referencia de 3 kHz.
+
+El [prototipo C60 DQPSK estéreo](../audio-modes.md#experimental-c60-prototype) estima **4,28 MB de datos empaquetados** entre ambas caras a 6.000 bit/s por canal. Es un cálculo de software que debe verificarse con la pletina y la cinta.
 
 ## Requisitos y límites
 

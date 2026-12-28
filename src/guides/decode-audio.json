@@ -1,0 +1,157 @@
+{
+  "id": "decode-audio",
+  "related": [
+    "encode-audio",
+    "wav-pcm",
+    "timing",
+    "redundancy"
+  ],
+  "pages": {
+    "en": {
+      "slug": "decode-cassette-wav",
+      "title": "How to decode a cassette WAV back into digital files",
+      "description": "See how TapeBytes finds headers, demodulates FSK, recovers missing blocks and verifies a file. Learn how to interpret an incomplete cassette decode.",
+      "lead": "TapeBytes reads a cassette recording as audio samples, locates blocks and identifies the tones that represent data. It accepts a block after checking its CRC. When all the blocks are present, it checks the assembled archive and verifies the SHA-256 hash of each file before offering it for download.",
+      "sections": [
+        {
+          "title": "Start with an intact capture and the right channels",
+          "paragraphs": [
+            "The main FSK decoding path uses one or two PCM channels at 48 kHz. You can import the WAV you originally generated or a WAV captured from a cassette deck’s line output. When the source is a tape, the digitized audio can differ substantially from the generated samples. Background noise, level changes and small speed variations can be present even when the file is eventually recovered byte for byte.",
+            "Keep both channels separate if the recording is stereo. In data-plus-reference mode, the left channel carries the blocks and the right must preserve the continuous 3 kHz timing tone for dedicated reference correction. In stereo data mode both channels can contain blocks. For the mono example supplied here, select Mono and use the audio channel in the file. The experimental DQPSK transport has its own decoder and can assemble separately captured sides."
+          ]
+        },
+        {
+          "title": "Find the block boundaries and read the header",
+          "paragraphs": [
+            "For the current FSK block formats, the encoder sends a short synchronization pattern and a header at 300 bits per second. The decoder scans the samples at candidate phases for a format marker such as TVBLK003, TVBLK004 or TVBLK005. The marker is followed by fields that identify the modulation profile, archive length, block index, expected payload length and copy number.",
+            "The decoder validates the header CRC and checks whether those fields are consistent. An apparent marker discovered in noise does not identify a usable block by itself. A validated header gives the decoder the approximate beginning of the data and tells it which tones and symbol duration to expect in the faster payload.",
+            "When the ordinary scan misses a header, TapeBytes can use neighboring headers that it has already validated to estimate the missing slot’s position. It searches nearby and still requires the recovered header to pass validation before reading the block data. The expected position is a search hint."
+          ]
+        },
+        {
+          "title": "Read the tones at the right moment",
+          "paragraphs": [
+            "A frequency detector evaluates the signal around a candidate symbol boundary. Binary FSK uses two tones, corresponding to one bit per symbol. Four-tone FSK uses four possible tones, so a recognized symbol gives two bits. The decoder combines the detected symbols in sequence to build bytes.",
+            "When a usable right-channel reference is enabled, TapeBytes can correct the data channel’s timing by resampling it using intervals measured on the reference. For recordings without reference correction, the normal reading path can use an opening tone to estimate a constant overall speed offset if that option is enabled. It begins with fixed symbol timing and checks the resulting block.",
+            "If a block does not validate, the decoder has a separate timing recovery path that estimates nearby symbol boundaries from the data tones themselves. It can try nearby starting phases and reread the block. The recovered bytes still have to match the CRC in the block header. These retries can correct some timing errors when enough of the signal is present. Clipped or missing audio can put a block beyond recovery."
+          ]
+        },
+        {
+          "title": "Merge valid block copies without counting duplicates",
+          "paragraphs": [
+            "Blocks belong to an archive group identified by fields including the format, archive length, expected archive CRC, profile and number of copies. Within a group, each block index occupies exactly one position. If the first copy fails the payload CRC, TapeBytes can use a valid copy encountered later on the same channel or the opposite stereo channel.",
+            "The progress number counts unique block indexes recovered from that group. For example, 115 out of 116 means one block position is still missing, even if the whole recording was made with two copies. Finding another copy of a block already accepted leaves that count unchanged.",
+            "The current FSK transport selects a readable copy for each block. CRC checking can reject changed bytes, and copying gives the decoder more than one chance to read them. In the experimental DQPSK transport, Reed–Solomon repair can additionally reconstruct some missing blocks using separate repair data."
+          ]
+        },
+        {
+          "title": "Assemble the archive and check each file",
+          "paragraphs": [
+            "After collecting every block, TapeBytes places the bytes in block-index order, trims the result to the archive length and checks its CRC. The manifest then tells the application the names, types, sizes and SHA-256 hashes of the files. It extracts the specified number of bytes and computes a fresh hash for every file.",
+            "For the bundled mono example, the expected recovered file is tapebytes-demo.txt, 15 bytes. Its SHA-256 is b7879a4bab18d3ad683ad0d185d1084d7b46549200f2a313dd2e6e713176f4fb. An independently computed matching hash gives you a comparison between the recovered file and the original. The hash describes file content rather than what the audio waveform looks like.",
+            "If you want to check the file independently after download, calculate its hash with a local tool. On macOS, for example, use shasum -a 256 tapebytes-demo.txt. On Linux, sha256sum tapebytes-demo.txt is commonly available. Compare the 64 hexadecimal characters with the expected digest."
+          ]
+        },
+        {
+          "title": "Try a clean decode, then diagnose a missing block",
+          "paragraphs": [
+            "Import the bundled WAV in Decode in Mono mode and download the recovered text. Compare its hash with the value above. Repeat the test using audio captured from an actual cassette. Keeping the generated WAV as well as the separate capture makes it possible to isolate an encoding problem from a playback or recording problem.",
+            "A second software test can show exactly what duplication does. Generate 2,304 bytes with the byte at index i equal to i modulo 256, save them as blocks.bin with type application/octet-stream, and encode using stereo data, FSK 1,200 and two copies without a spoken introduction. In the current codec this produces a 2,453-byte archive with three blocks. Mute the first block’s payload in the first copy while preserving its header and the other channel. A valid second copy still gives three recovered blocks. Mute both payload copies of that block instead and the decoder reports two out of three.",
+            "For a real incomplete capture, check whether you recorded the complete WAV and retained both channels. Then check level, clipping, tape speed and channel settings. Compare with a fresh capture before editing the signal. If the original WAV works but the capture loses blocks across repeated attempts, a lower data rate or another copy is a reasonable setting for a new recording."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "TapeBytes block scanning and archive assembly",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "TapeBytes FSK timing recovery",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/fsk-timing.js"
+        },
+        {
+          "label": "TapeBytes reference correction and recording decoder",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        },
+        {
+          "label": "GNU Radio Symbol Sync reference",
+          "url": "https://wiki.gnuradio.org/index.php/Symbol_Sync"
+        }
+      ]
+    },
+    "it": {
+      "slug": "decodificare-wav-da-cassetta",
+      "title": "Come si decodifica un WAV da musicassetta per tornare ai file",
+      "description": "Scopri come TapeBytes trova le intestazioni, demodula i toni FSK, recupera i blocchi e verifica i file. Interpreta il risultato di una decodifica incompleta.",
+      "lead": "TapeBytes legge i campioni audio, individua i blocchi e riconosce i toni che trasportano i dati. Accetta ogni blocco dopo averne controllato il CRC. Quando tutti i blocchi sono presenti, verifica l’archivio ricostruito e controlla l’hash SHA-256 di ciascun file prima di renderlo scaricabile.",
+      "sections": [
+        {
+          "title": "Partire da una cattura completa con i canali giusti",
+          "paragraphs": [
+            "Il percorso principale di decodifica FSK lavora su uno o due canali PCM a 48 kHz. Puoi importare il WAV che hai generato in origine oppure un WAV acquisito dall’uscita di linea della piastra. Nella cattura da nastro i campioni possono essere sensibilmente diversi da quelli generati. Rumore di fondo, variazioni di livello e piccoli scarti di velocità possono essere presenti anche quando il file viene recuperato byte per byte.",
+            "Se la registrazione è stereo, conserva i canali separati. In modalità dati più riferimento, il sinistro porta i blocchi e il destro deve conservare il tono continuo a 3 kHz per la correzione dedicata. In stereo dati i blocchi possono essere su entrambi i canali. Per l’esempio mono qui disponibile, seleziona Mono e usa il canale audio del file. Il trasporto sperimentale DQPSK usa un proprio decoder e può assemblare i lati acquisiti separatamente."
+          ]
+        },
+        {
+          "title": "Trovare l’inizio dei blocchi e leggere l’intestazione",
+          "paragraphs": [
+            "Nei formati FSK a blocchi il trasmettitore scrive una breve sequenza di sincronizzazione e un’intestazione a 300 bit/s. Il decoder passa in rassegna i campioni con più fasi di partenza e cerca un identificatore di formato come TVBLK003, TVBLK004 o TVBLK005. L’identificatore precede i campi che indicano profilo di modulazione, lunghezza dell’archivio, indice, lunghezza prevista del blocco e numero della copia.",
+            "Il decoder controlla il CRC dell’intestazione e la coerenza dei suoi campi. Un pattern simile all’identificatore rilevato nel rumore, da solo, non basta a individuare un blocco utilizzabile. Un’intestazione valida fornisce una stima dell’inizio dei dati e indica quali toni e quale durata dei simboli aspettarsi nella parte dati più veloce.",
+            "Se la scansione iniziale salta un’intestazione, TapeBytes può sfruttare quelle vicine già validate per stimare dove cercare l’intervallo mancante. Prima di leggere il contenuto, l’intestazione recuperata deve comunque superare i controlli previsti. La posizione attesa serve a restringere la ricerca."
+          ]
+        },
+        {
+          "title": "Leggere i toni al momento giusto",
+          "paragraphs": [
+            "Un rilevatore di frequenze analizza il segnale vicino alla posizione prevista di ogni simbolo. La FSK binaria usa due toni, corrispondenti a un bit per simbolo. La 4-FSK ha quattro toni da distinguere, quindi un simbolo riconosciuto fornisce due bit. Il decoder combina in ordine i simboli rilevati per formare i byte.",
+            "Con un riferimento valido sul canale destro, TapeBytes può correggere la temporizzazione ricampionando il canale dati secondo gli intervalli misurati sul riferimento. Per le registrazioni senza correzione dedicata, se l’opzione è attiva, la lettura ordinaria può usare il tono d’apertura per stimare uno scarto di velocità costante. Comincia con intervalli tra simboli fissi e controlla il blocco ottenuto.",
+            "Se un blocco non supera il controllo, il decoder ha un percorso di recupero temporale che stima le posizioni dei simboli direttamente dai toni dei dati. Può provare fasi di partenza vicine e rileggere il blocco. I byte ricostruiti devono ancora coincidere con il CRC nell’intestazione. I nuovi tentativi possono correggere alcuni errori di timing se il segnale è presente. Campioni mancanti o saturati possono rendere il blocco irrecuperabile."
+          ]
+        },
+        {
+          "title": "Unire le copie valide senza contare i duplicati",
+          "paragraphs": [
+            "Il decoder raggruppa i blocchi in base a campi come formato, lunghezza dell’archivio, CRC atteso dell’archivio, profilo e numero di copie. In ciascun gruppo ogni indice occupa una sola posizione. Se la prima copia non supera il CRC dei dati, TapeBytes può accettare una copia valida trovata più avanti sullo stesso canale o sull’altro.",
+            "Il progresso conta gli indici distinti recuperati per quel gruppo. Per esempio, 115 su 116 significa che manca ancora un blocco, anche se la registrazione contiene due copie. Trovare una nuova copia di un blocco già accettato non incrementa il conteggio.",
+            "Nel trasporto FSK attuale il decoder seleziona una copia leggibile per ogni blocco. Il CRC scarta i byte alterati e le copie danno più occasioni per leggere lo stesso blocco. Nel trasporto sperimentale DQPSK, la correzione Reed–Solomon può anche ricostruire alcuni blocchi mancanti usando dati di riparazione separati."
+          ]
+        },
+        {
+          "title": "Riassemblare l’archivio e verificare ogni file",
+          "paragraphs": [
+            "Quando ci sono tutti i blocchi, TapeBytes dispone i byte in ordine di indice, adatta il risultato alla lunghezza dichiarata dell’archivio e ne controlla il CRC. Il manifest indica nomi, tipi, dimensioni e hash SHA-256 dei file. Il programma estrae il numero di byte dichiarato e calcola un nuovo hash per ciascun file.",
+            "Per l’esempio mono allegato, il risultato atteso è tapebytes-demo.txt, 15 byte. Ha SHA-256 b7879a4bab18d3ad683ad0d185d1084d7b46549200f2a313dd2e6e713176f4fb. Calcolare separatamente l’hash e confrontarlo con quello dell’originale permette di controllare il contenuto recuperato, indipendentemente da quanto sembrino simili le due forme d’onda.",
+            "Per verificare il risultato in modo indipendente dopo averlo scaricato, calcola l’hash con un programma locale. Su macOS puoi usare shasum -a 256 tapebytes-demo.txt. Su Linux è comune il comando sha256sum tapebytes-demo.txt. Confronta i 64 caratteri esadecimali con il digest atteso."
+          ]
+        },
+        {
+          "title": "Provare la decodifica e diagnosticare un blocco mancante",
+          "paragraphs": [
+            "Importa il WAV allegato in Decodifica, seleziona Mono e scarica il testo recuperato. Confronta il suo hash con quello riportato sopra. Ripeti la prova su un’acquisizione ottenuta riproducendo la cassetta. Conserva sia il WAV generato sia la cattura separata per distinguere un problema di codifica da un problema di riproduzione o registrazione.",
+            "Una seconda prova in software mostra l’effetto delle copie. Genera 2.304 byte con il byte di indice i uguale a i modulo 256, salvali come blocks.bin con tipo application/octet-stream e usa stereo dati, FSK a 1.200 bit/s e due copie senza introduzione vocale. Con il codec attuale l’archivio misura 2.453 byte e ha tre blocchi. Silenzia solo i dati della prima copia del primo blocco, mantenendo l’intestazione e l’altro canale. La seconda copia valida dà ancora tre blocchi recuperati. Se silenzi i dati di entrambe le copie di quel blocco, il decoder riporta due blocchi su tre.",
+            "Per una cattura reale incompleta controlla di aver registrato tutto il WAV e conservato entrambi i canali, se previsti. Poi verifica livello, saturazione, velocità del nastro e impostazione dei canali. Confronta il risultato con una nuova cattura prima di elaborare l’audio. Se il WAV originale funziona ma le catture continuano a perdere blocchi, per una nuova registrazione puoi provare un bitrate più basso o più copie."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Scansione dei blocchi e assemblaggio dell’archivio in TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Recupero del timing FSK in TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/fsk-timing.js"
+        },
+        {
+          "label": "Correzione tramite riferimento e decodifica delle registrazioni",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        },
+        {
+          "label": "Riferimento GNU Radio per la sincronizzazione dei simboli",
+          "url": "https://wiki.gnuradio.org/index.php/Symbol_Sync"
+        }
+      ]
+    }
+  }
+}

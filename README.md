@@ -6,7 +6,7 @@
 
 TapeBytes is a free, client-side **cassette data storage** application for retrocomputing enthusiasts, makers and anyone interested in data over audio. It encodes digital files into recordable WAV audio using FSK or 4-FSK and includes an experimental stereo DQPSK mode. Play the tape back into your computer to reconstruct the files and verify their integrity with CRC32 and SHA-256.
 
-[Open TapeBytes](https://tapebytes.lucasciacca.com/) · [Quick start](docs/getting-started.md) · [Troubleshooting](docs/troubleshooting.md) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/Silverkron/tapebytes/issues)
+[Open TapeBytes](https://tapebytes.lucasciacca.com/) · [Recording guide](https://tapebytes.lucasciacca.com/guide/) · [Quick start](docs/getting-started.md) · [Documentation index](docs/README.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/Silverkron/tapebytes/issues)
 
 ![TapeBytes pixel-art cassette animation with violet and cyan meters](docs/assets/cassette-preview.gif)
 
@@ -43,6 +43,10 @@ TapeBytes controls audio playback. Use the physical deck to record, play and rew
 | **Mono** | File data | Unused | A single isolated audio channel |
 
 Two-copy stereo data repeats each block on the opposite channel at a different time. The crossed layout uses both channels for the final three blocks when this shortens the recording. Keep the two channels isolated to prevent their signals from interfering. [Channel wiring, redundancy and compatibility](docs/audio-modes.md).
+
+## Technical guides
+
+The [technical guide library](https://tapebytes.lucasciacca.com/guide/#technical-guide-index) is available in English and [Italian](https://tapebytes.lucasciacca.com/it/guide/#technical-guide-index). Start with [file encoding](https://tapebytes.lucasciacca.com/guide/encode-files-as-cassette-audio/), [WAV and PCM](https://tapebytes.lucasciacca.com/guide/wav-pcm-format/) and [decoding a cassette WAV](https://tapebytes.lucasciacca.com/guide/decode-cassette-wav/). These guides share a downloadable test WAV and its original text file.
 
 ## What is implemented?
 

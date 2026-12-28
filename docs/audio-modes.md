@@ -39,9 +39,18 @@ The reference is 3 kHz on a separate channel. Sample rate (48,000 samples/s in g
 
 The raw ceiling for one data channel is `seconds × bits per second / 8`. A C60 side at 300 bit/s has a 67,500-byte ceiling before overhead; at 2,400 bit/s it is 540,000 bytes. One KiB is 1,024 bytes.
 
-Actual capacity includes metadata, block headers, synchronization, gaps, introductions and copies. Dual data approaches double capacity only for sufficiently large one-copy archives. Short files and an odd block count incur padding. Two copies use much of the gain for resilience. The UI calculates the usable estimate for your actual settings.
+Actual capacity includes metadata, block headers, synchronization, gaps, introductions and copies. Dual data approaches double capacity only for sufficiently large one-copy archives. Short files and an odd block count can leave one channel idle. The crossed layout reduces that idle time when the final block is large enough. Two copies use much of the gain for resilience. The UI calculates the usable estimate for your actual settings.
 
-No preset file-count or file-size cap is imposed, but browser memory, available tape duration and the roughly 4 GiB RIFF limit still apply. There is no automatic splitting across cassette sides. Stereo WAVs take about twice the space of equal-duration mono WAVs.
+No preset file-count or file-size cap is imposed, but browser memory, available tape duration and the roughly 4 GiB RIFF limit still apply. FSK writes one archive per generated WAV. The experimental DQPSK planner can split a packed archive across two side WAVs. Stereo WAVs take about twice the space of equal-duration mono WAVs.
+
+### C90 at 4-FSK 2,400 bit/s per channel
+
+A C90 has 45 minutes per side. These limits use both channels for data and include block headers, synchronization and pauses. Deduct file metadata and any spoken introduction from the archive budget.
+
+| Copies | Archive bytes per side | Archive bytes across both sides |
+| --- | ---: | ---: |
+| 1 | 1,190,825 | 2,381,650 |
+| 2 | 594,944 | 1,189,888 |
 
 ## Compatibility and validation
 

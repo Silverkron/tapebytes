@@ -7,6 +7,13 @@ export function pageMarkdown(html,{url,title,description,lang}){
   .replace(/<(span|i)\b[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/g,'')
   .replace(/<input\b[^>]*>/g,'')
   .replace(/<br\s*\/?\s*>/g,' ')
+  .replace(/<table\b[^>]*>([\s\S]*?)<\/table>/g,(_,table)=>{
+   const rows=Array.from(table.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g),row=>
+    Array.from(row[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g),cell=>plain(cell[1]).trim().replace(/\|/g,'\\|')));
+   if(!rows.length)return '';
+   const border=rows[0].map(()=> '---');
+   return '\n\n'+[rows[0],border,...rows.slice(1)].map(row=>'| '+row.join(' | ')+' |').join('\n')+'\n\n';
+  })
   .replace(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g,(_,href,body)=>` [${plain(body).trim()}](${new URL(plain(href),url).href}) `)
   .replace(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g,(_,level,body)=>`\n\n${'#'.repeat(Number(level))} ${plain(body)}\n\n`)
   .replace(/<li\b[^>]*>/g,'\n- ')

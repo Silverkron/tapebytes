@@ -24,7 +24,11 @@ Dans Encoder, choisissez le petit fichier d'exemple. Gardez Stereo et Signal de 
 
 FSK propose 300/600/1 200 bit/s, et 4-FSK 1 200/2 400 bit/s, avec 1/2/3/5 copies. Avec deux copies stéréo, les blocs sont répétés plus tard sur le canal opposé. Ne mélangez pas les deux canaux pour obtenir du mono.
 
-Une C60 offre 30 minutes par face. Le plafond théorique d'un canal à 300 bit/s est de 67 500 octets, et de 540 000 octets à 2 400 bit/s, avant métadonnées, en-têtes et copies. Utilisez l'estimation de l'interface pour vos fichiers.
+Une C60 dure 30 minutes par face et une C90 dure 45 minutes. En 4-FSK à 2 400 bit/s par canal avec les données sur les deux canaux, une C90 offre environ **1,19 Mo par face avec une copie** ou **595 ko avec deux**, avant les métadonnées et l’introduction parlée. Consultez l’estimation dans Encodage.
+
+Pour les nouveaux WAV stéréo, TapeBytes utilise TVBLK005 si la disposition croisée des derniers blocs raccourcit l’enregistrement. Le décodeur lit aussi les formats précédents et peut relire les blocs avec un suivi temporel sans référence 3 kHz.
+
+Le [prototype C60 DQPSK stéréo](../audio-modes.md#experimental-c60-prototype) estime environ **4,28 Mo de données empaquetées** sur les deux faces à 6 000 bit/s par canal. Cette estimation logicielle reste à vérifier avec votre platine et votre bande.
 
 ## Matériel et limites
 

@@ -4,6 +4,7 @@
 
 ### Added
 
+- Published nine technical guides in English and Italian, with a guide index, cross-links, localized metadata and Markdown versions. The encoding, WAV and decoding guides share a verified downloadable example.
 - Added an experimental stereo DQPSK transport at 4,800 and 6,000 bit/s per channel. It uses acquisition markers, a timing pilot on each channel and interleaved Reed–Solomon repair blocks to recover missing data.
 - Added per-file selection of the smallest available lossless representation among raw data, gzip and Brotli for DQPSK archives. Brotli requires browser support.
 - Added exact side planning, separate WAV downloads for sides A and B, a deterministic 2 MB test file and recovery of sides in either order. The app verifies the assembled archive and every file before offering downloads.
@@ -11,6 +12,7 @@
 
 ### Changed
 
+- Updated titles, descriptions, structured data and public guides in all five languages. The public guides now link to the repository documentation and cover C60/C90 capacity, adaptive FSK recovery and experimental DQPSK.
 - Redesigned the Encode file picker as a monochrome desktop folder. It shows a file count, total size and separate columns for name, extension and size. File-type icons include 3D models. Individual files can be removed with keyboard focus restored to the list or picker.
 - Added the `TVBLK005` stereo FSK layout. When crossing the final three blocks saves time, two rounds occupy three paired slots, with each block repeated on the opposite channel at a different time. Capacity estimates use the same layout as the encoder. The version marker is covered by the new header CRC.
 - Added build-versioned app and stylesheet URLs and a full page load when navigation encounters a different build version. The portable HTML includes the updated FSK and DQPSK workers.

@@ -1,0 +1,278 @@
+{
+  "id": "fsk",
+  "related": [
+    "encode-audio",
+    "wav-pcm",
+    "decode-audio",
+    "timing",
+    "capacity"
+  ],
+  "pages": {
+    "en": {
+      "slug": "fsk-vs-4fsk-audio",
+      "title": "FSK and 4-FSK modulation for cassette audio",
+      "description": "Learn how two FSK tones carry one bit and four tones carry two. Compare TapeBytes frequencies, symbol rates and PCM samples with a worked byte example.",
+      "lead": "Frequency-shift keying, or FSK, represents digital symbols with tones at different frequencies. Binary FSK uses two tones and carries one bit per symbol. 4-FSK uses four tones and carries two bits per symbol. In TapeBytes, 4-FSK at 2,400 bit/s uses the same symbol rate as binary FSK at 1,200 bit/s but asks the receiver to distinguish between twice as many frequencies.",
+      "sections": [
+        {
+          "title": "What is frequency-shift keying?",
+          "paragraphs": [
+            "In an audio modem, the encoder divides binary data into symbols and sends the matching tone during each symbol’s time window. A symbol is one choice from a fixed set. The choices have to be distinguishable after the signal travels through the recorder, tape and playback path. The decoder estimates which tone was present in the time window and reverses the mapping.",
+            "A run of equal symbols can sound like one long, steady tone. Each symbol still occupies its own window, even if the frequency stays the same. This is why the receiver has to recover the time boundaries as well as recognize the frequency. An incorrectly placed window can contain part of the previous or next tone.",
+            "The WAV stores the sampled waveform. The relationship between tone and symbol lives in the TapeBytes protocol. A player can reproduce the signal using the WAV header alone, while a decoder also needs to recognize the framing, timing and symbol mapping."
+          ]
+        },
+        {
+          "title": "Binary FSK carries one bit per symbol",
+          "paragraphs": [
+            "TapeBytes assigns 1,200 Hz to binary 0 and 2,400 Hz to binary 1 in its three FSK profiles. The profiles send the same pair of tones but use different symbol durations. At FSK 300, each bit takes 1/300 of a second, about 3.333 ms. At FSK 1,200, each bit takes about 0.833 ms. The high tone remains at 2,400 Hz in both profiles.",
+            "For example, the bit sequence 0 1 1 0 becomes four successive windows at 1,200 Hz, 2,400 Hz, 2,400 Hz and 1,200 Hz. At FSK 300, the four windows occupy about 13.333 ms. At FSK 1,200, they occupy about 3.333 ms. You can measure the difference without changing the tone labels or the WAV’s sample rate.",
+            "Longer windows give the receiver more samples to compare when the waveform is noisy, attenuated or mildly distorted. They also take more time to record. That is one reason to start with a slow profile on an unfamiliar tape path, test a small archive, then try a faster setting."
+          ]
+        },
+        {
+          "title": "4-FSK carries two bits per symbol",
+          "paragraphs": [
+            "Four distinct states can describe the bit pairs 00, 01, 10 and 11. In the 4-FSK 2,400 profile, TapeBytes maps those pairs in order to 1,200 Hz, 2,400 Hz, 3,600 Hz and 4,800 Hz. During a symbol window it sends one of those four tones.",
+            "Consider a byte with hexadecimal value 1B. Its binary form is 00011011. The encoder reads the pair at the most significant end first, producing 00, 01, 10 and 11. The resulting four windows contain the four frequencies in ascending order. Binary FSK needs eight windows for the same byte. At 1,200 baud, those two representations take approximately 3.333 ms and 6.667 ms respectively.",
+            "The tradeoff is the extra decision the receiver must make. A deck can attenuate higher frequencies, smooth a transition or shift apparent frequency and duration as the tape speed changes. Comparing four candidates accurately depends on a clean capture and correct timing. A profile that works well with a generated WAV can still need a recording test on your own deck."
+          ],
+          "table": {
+            "headers": [
+              "Bits in the symbol",
+              "4-FSK 2,400 tone"
+            ],
+            "rows": [
+              [
+                "00",
+                "1,200 Hz"
+              ],
+              [
+                "01",
+                "2,400 Hz"
+              ],
+              [
+                "10",
+                "3,600 Hz"
+              ],
+              [
+                "11",
+                "4,800 Hz"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Baud, bit/s, frequencies and samples measure different things",
+          "paragraphs": [
+            "Baud counts symbols per second. The data rate is the symbol rate times the number of bits in each symbol. That gives 1,200 baud × 2 bits per symbol = 2,400 bit/s for the 4-FSK 2,400 setting. The highest tone in that setting is 4,800 Hz, which describes waveform cycles per second. Neither of those rates is the PCM sample rate.",
+            "TapeBytes writes PCM at 48,000 samples per second per channel. Divide 48,000 by the symbol rate to find the samples in a nominal symbol. At 1,200 baud, that is 40 samples in about 0.833 ms. The four tones complete one, two, three or four cycles respectively over those 40 samples. To inspect the example byte, look at successive 40-sample windows inside its payload. The preamble and header appear earlier and use the fixed slower binary FSK profile.",
+            "For an isolated software check, pass Uint8Array.of(0x1B) to the codec’s encode function with profile 4fsk2400. Find the start of its data using blockLocations(1, 0, {profile: '4fsk2400'})[0].data. Split the next 160 samples into four groups of 40. Compare their strongest frequencies against the table above. This checks modulation on the generated waveform before the cassette adds any speed or level changes.",
+            "Check the position of a probe before interpreting its frequency. A window that starts on the 1,200 Hz opening tone says nothing about the payload, and a window over the block header measures binary FSK even when the data profile is 4-FSK. On a capture, slight speed changes can move those boundaries. A practical decoder therefore starts with the framing, evaluates the candidate tones in a symbol window and can retry the alignment. A recovered block also has to pass its CRC, so a clear-looking tone trace is only a signal-quality clue."
+          ]
+        },
+        {
+          "title": "TapeBytes profiles and how to choose one",
+          "paragraphs": [
+            "The table gives the payload quantities for a single data channel. It also shows why FSK 1,200 and 4-FSK 1,200 have the same planned payload duration: the binary profile uses more symbols, and the four-tone profile uses longer symbols. The two can still behave differently on a physical deck. At a fixed bitrate, compare both when you want to understand the receiver’s margin.",
+            "The profile rate excludes preamble, header, gaps and copies. Stereo data can carry different blocks on two channels. Stereo + reference uses the second channel for the timing tone. For a fair test of two profiles, keep channel mode, copy count, playback chain and source file constant, measure both final WAV durations and verify the recovered file from each recording. The combination that reduces time and still produces verified files is useful for your particular deck.",
+            "When you compare captures, use the same section of the WAV or tape and look at the tones expected for that profile. A weak 4,800 Hz component is easier to diagnose in a known sequence that contains 11 than in an arbitrary file window whose symbol is unknown. A small defined sequence makes the comparison repeatable without sending real documents through the tape."
+          ],
+          "table": {
+            "headers": [
+              "Profile",
+              "Payload per data channel",
+              "Symbol rate",
+              "Samples per symbol",
+              "Tones in Hz"
+            ],
+            "rows": [
+              [
+                "FSK 300",
+                "300 bit/s",
+                "300 baud",
+                "160",
+                "1,200 / 2,400"
+              ],
+              [
+                "FSK 600",
+                "600 bit/s",
+                "600 baud",
+                "80",
+                "1,200 / 2,400"
+              ],
+              [
+                "FSK 1,200",
+                "1,200 bit/s",
+                "1,200 baud",
+                "40",
+                "1,200 / 2,400"
+              ],
+              [
+                "4-FSK 1,200",
+                "1,200 bit/s",
+                "600 baud",
+                "80",
+                "1,200 / 1,800 / 2,400 / 3,000"
+              ],
+              [
+                "4-FSK 2,400",
+                "2,400 bit/s",
+                "1,200 baud",
+                "40",
+                "1,200 / 2,400 / 3,600 / 4,800"
+              ]
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "TapeBytes profile definitions and FSK encoder",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Microchip TB3350, binary FSK modulation and demodulation",
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ApplicationNotes/ApplicationNotes/TB3350-Freq-shitKeyModDemodulation-TCPeriph-AVR-EB-DS90003350.pdf"
+        },
+        {
+          "label": "GNU Radio Symbol Sync reference",
+          "url": "https://wiki.gnuradio.org/index.php/Symbol_Sync"
+        }
+      ]
+    },
+    "it": {
+      "slug": "modulazione-fsk-4fsk-audio",
+      "title": "Come funzionano FSK e 4-FSK nell’audio per musicassetta",
+      "description": "Scopri come FSK e 4-FSK trasformano i bit in toni. Confronta baud, bit/s e campioni PCM dei profili TapeBytes con un esempio di codifica di un byte.",
+      "lead": "La FSK, o modulazione a spostamento di frequenza, rappresenta i simboli digitali con toni a frequenze diverse. La FSK binaria usa due toni e trasporta un bit per simbolo. La 4-FSK ne usa quattro e trasporta due bit per simbolo. In TapeBytes, la 4-FSK a 2.400 bit/s usa lo stesso numero di simboli al secondo della FSK binaria a 1.200 bit/s e richiede al decoder di distinguere quattro frequenze.",
+      "sections": [
+        {
+          "title": "Che cos’è la modulazione FSK?",
+          "paragraphs": [
+            "In un modem audio, l’encoder divide i dati binari in simboli, poi riproduce il tono corrispondente durante la finestra temporale di ciascun simbolo. Un simbolo è una scelta all’interno di un insieme. Le frequenze devono restare distinguibili dopo il passaggio attraverso il registratore, il nastro e il percorso di riproduzione. Il decoder stima quale tono era presente nella finestra e applica la corrispondenza inversa.",
+            "Una sequenza di simboli uguali può suonare come un unico tono prolungato. Ogni simbolo occupa comunque la propria finestra, anche se la frequenza resta uguale. Per questo il ricevitore deve individuare sia la frequenza sia i confini temporali: una finestra spostata può includere parte del tono che precede o segue il simbolo.",
+            "Il WAV conserva i campioni della forma d’onda. La relazione fra toni e simboli dipende dal protocollo di TapeBytes. Un lettore audio può riprodurre il segnale leggendo l’intestazione del WAV. Il decoder deve anche riconoscere la struttura dei blocchi, la temporizzazione e l’associazione fra frequenze e simboli."
+          ]
+        },
+        {
+          "title": "FSK binaria: un bit per simbolo",
+          "paragraphs": [
+            "Nei tre profili FSK TapeBytes associa 1.200 Hz al bit 0 e 2.400 Hz al bit 1. I profili usano gli stessi toni ma cambiano la durata dei simboli. In FSK 300, ogni bit dura 1/300 di secondo, circa 3,333 ms. In FSK 1.200 dura circa 0,833 ms. Il tono più alto resta a 2.400 Hz in entrambi i casi.",
+            "Per esempio, la sequenza 0 1 1 0 occupa quattro finestre consecutive a 1.200 Hz, 2.400 Hz, 2.400 Hz e 1.200 Hz. In FSK 300 le quattro finestre durano complessivamente circa 13,333 ms. In FSK 1.200 durano circa 3,333 ms. Puoi misurare la differenza mantenendo invariate sia le frequenze dei toni sia la frequenza di campionamento del WAV.",
+            "Finestre più lunghe danno al ricevitore più campioni da confrontare quando il segnale è rumoroso, attenuato o moderatamente distorto. Richiedono anche più tempo per registrare lo stesso file. Su una piastra che non conosci, conviene partire da un profilo lento con un piccolo archivio e provare una velocità maggiore dopo aver verificato il recupero."
+          ]
+        },
+        {
+          "title": "4-FSK: due bit per simbolo",
+          "paragraphs": [
+            "Quattro stati distinti possono rappresentare le coppie 00, 01, 10 e 11. Nel profilo 4-FSK 2.400, TapeBytes associa le coppie nell’ordine a 1.200 Hz, 2.400 Hz, 3.600 Hz e 4.800 Hz. In ciascuna finestra trasmette uno dei quattro toni.",
+            "Prendiamo il byte di valore esadecimale 1B. In binario è 00011011. L’encoder legge prima la coppia più significativa e ottiene 00, 01, 10 e 11. Le quattro finestre contengono così i quattro toni in ordine crescente. La FSK binaria richiede otto finestre per lo stesso byte. A 1.200 baud, le due codifiche durano rispettivamente circa 3,333 ms e 6,667 ms.",
+            "Il ricevitore deve distinguere più frequenze. Una piastra può attenuare i toni più alti, smussare le transizioni o modificare la frequenza e la durata apparenti quando la velocità del nastro varia. Per scegliere con precisione fra quattro toni servono un’acquisizione pulita e una buona temporizzazione. Un profilo verificato sul WAV generato va provato anche con una registrazione sulla tua piastra."
+          ],
+          "table": {
+            "headers": [
+              "Bit del simbolo",
+              "Tono in 4-FSK 2.400"
+            ],
+            "rows": [
+              [
+                "00",
+                "1.200 Hz"
+              ],
+              [
+                "01",
+                "2.400 Hz"
+              ],
+              [
+                "10",
+                "3.600 Hz"
+              ],
+              [
+                "11",
+                "4.800 Hz"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Baud, bit al secondo, frequenza del tono e campioni",
+          "paragraphs": [
+            "I baud misurano il numero di simboli al secondo. Moltiplica la velocità dei simboli per i bit associati a ciascuno: in 4-FSK 2.400, 1.200 baud × 2 bit per simbolo danno 2.400 bit/s. Il tono più alto del profilo è a 4.800 Hz, che misura quanti cicli della forma d’onda passano in un secondo. La frequenza di campionamento del PCM è un’altra grandezza.",
+            "TapeBytes salva il segnale PCM a 48.000 campioni al secondo per canale. Dividendo 48.000 per 1.200 baud ottieni 40 campioni per simbolo, in circa 0,833 ms. I quattro toni compiono rispettivamente uno, due, tre o quattro cicli in quei 40 campioni. Per osservare il byte di esempio, esamina quattro finestre consecutive da 40 campioni nei dati del blocco. Il preambolo e l’intestazione vengono prima e usano il profilo FSK binario più lento.",
+            "Per una verifica isolata in software, passa Uint8Array.of(0x1B) alla funzione encode del codec usando il profilo 4fsk2400. Individua l’inizio dei dati con blockLocations(1, 0, {profile: '4fsk2400'})[0].data. Suddividi i 160 campioni successivi in gruppi da 40 e confronta le frequenze dominanti con la tabella delle quattro coppie. La prova misura il segnale generato prima che il nastro introduca variazioni di velocità o livello.",
+            "Controlla la posizione della finestra di misura prima di interpretare la frequenza. Una misura sul tono iniziale a 1.200 Hz non descrive i dati, mentre una misura sopra l’intestazione rileva la FSK binaria anche quando il profilo dei dati è 4-FSK. In un’acquisizione, piccoli cambi di velocità possono muovere questi confini. Il decoder si aggancia alla struttura dei blocchi, confronta i toni candidati nella finestra del simbolo e può ripetere l’allineamento. Il blocco deve poi superare il CRC. Una traccia visivamente pulita è un indizio sulla qualità del segnale, non una conferma del recupero."
+          ]
+        },
+        {
+          "title": "Profili TapeBytes e come scegliere il tuo",
+          "paragraphs": [
+            "La tabella riporta le grandezze del segnale durante la trasmissione dei dati su un canale. FSK 1.200 e 4-FSK 1.200 danno la stessa durata prevista per i byte utili: il profilo binario usa più simboli, mentre quello a quattro toni usa simboli più lunghi. Sul nastro possono comunque dare risultati diversi. A parità di velocità, provali entrambi per capire quale lascia più margine al ricevitore.",
+            "Il bitrate del profilo esclude intestazioni, pause, preamboli e copie. I dati stereo possono occupare entrambi i canali con blocchi diversi. In modalità Stereo + riferimento, il secondo canale porta il tono di sincronizzazione. Per confrontare due profili, usa lo stesso file, le stesse copie, la stessa modalità dei canali e la stessa catena audio. Misura la durata dei due WAV e verifica i file dopo aver registrato e riprodotto le cassette.",
+            "Per confrontare le acquisizioni, usa lo stesso tratto del WAV o del nastro e cerca i toni previsti per il profilo. Una componente a 4.800 Hz troppo debole si individua più facilmente in una sequenza nota che contiene il simbolo 11. In una finestra presa a caso non sai quale tono aspettarti. Una sequenza di prova definita rende il confronto ripetibile senza registrare documenti personali."
+          ],
+          "table": {
+            "headers": [
+              "Profilo",
+              "Dati per canale",
+              "Velocità dei simboli",
+              "Campioni per simbolo",
+              "Toni in Hz"
+            ],
+            "rows": [
+              [
+                "FSK 300",
+                "300 bit/s",
+                "300 baud",
+                "160",
+                "1.200 / 2.400"
+              ],
+              [
+                "FSK 600",
+                "600 bit/s",
+                "600 baud",
+                "80",
+                "1.200 / 2.400"
+              ],
+              [
+                "FSK 1.200",
+                "1.200 bit/s",
+                "1.200 baud",
+                "40",
+                "1.200 / 2.400"
+              ],
+              [
+                "4-FSK 1.200",
+                "1.200 bit/s",
+                "600 baud",
+                "80",
+                "1.200 / 1.800 / 2.400 / 3.000"
+              ],
+              [
+                "4-FSK 2.400",
+                "2.400 bit/s",
+                "1.200 baud",
+                "40",
+                "1.200 / 2.400 / 3.600 / 4.800"
+              ]
+            ]
+          }
+        }
+      ],
+      "sources": [
+        {
+          "label": "Profili di modulazione e generazione FSK di TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Microchip TB3350, modulazione e demodulazione FSK binaria",
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ApplicationNotes/ApplicationNotes/TB3350-Freq-shitKeyModDemodulation-TCPeriph-AVR-EB-DS90003350.pdf"
+        },
+        {
+          "label": "GNU Radio, documentazione sul recupero del timing dei simboli",
+          "url": "https://wiki.gnuradio.org/index.php/Symbol_Sync"
+        }
+      ]
+    }
+  }
+}

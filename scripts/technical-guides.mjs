@@ -1,0 +1,46 @@
+import fs from 'node:fs';
+import {encodeWav, pack} from '../src/assets/codec.js';
+
+const guideIds=['encode-audio','wav-pcm','decode-audio','capacity','fsk','timing','stereo','redundancy','dqpsk'];
+const guideDirectory=new URL('../src/guides/',import.meta.url);
+const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function loadTechnicalGuides(){
+ const guides=guideIds.map(id=>{
+  const guide=JSON.parse(fs.readFileSync(new URL(id+'.json',guideDirectory),'utf8'));
+  if(guide.id!==id||!Array.isArray(guide.related)||guide.related.some(link=>link===id||!guideIds.includes(link))){
+   throw Error('Invalid guide metadata: '+id);
+  }
+  return guide;
+ });
+ const slugs=new Set();
+ for(const guide of guides)for(const lang of ['en','it']){
+  const page=guide.pages[lang];
+  const slug=lang+'/'+page?.slug;
+  if(!page||!slugPattern.test(page.slug)||slugs.has(slug)||!page.title||!page.description||!page.lead||!Array.isArray(page.sections)||page.sections.length<5||!page.sources?.length){
+   throw Error('Invalid guide page: '+guide.id+' / '+lang);
+  }
+  slugs.add(slug);
+  for(const section of page.sections){
+   if(!section.title||!section.paragraphs?.length||section.table?.rows.some(row=>row.length!==section.table.headers.length)){
+    throw Error('Invalid guide section: '+guide.id+' / '+lang);
+   }
+  }
+  for(const source of page.sources)if(!source.label||new URL(source.url).protocol!=='https:'){
+   throw Error('Invalid guide source: '+guide.id+' / '+lang);
+  }
+ }
+ return guides;
+}
+
+export const hasGuideExample=id=>['encode-audio','wav-pcm','decode-audio'].includes(id);
+
+export async function writeGuideExample(){
+ const name='tapebytes-demo';
+ const bytes='TapeBytes demo\n';
+ const archive=await pack([new File([bytes],name+'.txt',{type:'text/plain'})]);
+ const {wav}=encodeWav(archive.payload,undefined,undefined,{profile:'fsk1200'});
+ fs.mkdirSync('dist/examples',{recursive:true});
+ fs.writeFileSync('dist/examples/'+name+'.txt',bytes);
+ fs.writeFileSync('dist/examples/'+name+'.wav',new Uint8Array(wav));
+}

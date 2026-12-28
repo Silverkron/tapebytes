@@ -1,0 +1,270 @@
+{
+  "id": "capacity",
+  "related": [
+    "stereo",
+    "fsk",
+    "dqpsk"
+  ],
+  "pages": {
+    "en": {
+      "slug": "cassette-data-storage-capacity",
+      "title": "How much data can a C60 or C90 cassette hold?",
+      "description": "Compare C60 and C90 data capacity in bytes per side and per tape. See how 4-FSK bitrate, stereo channels, block overhead and copies change the TapeBytes estimate.",
+      "lead": "With 4-FSK at 2,400 bit/s per data channel, TapeBytes fits about 0.79 MB of archive data on one C60 side or 1.19 MB on one C90 side using stereo data and one copy. With two copies, those estimates fall to about 0.40 MB and 0.59 MB per side. These are software estimates for nominal tape lengths without a spoken introduction. Your file allowance is smaller once the archive includes its file manifest.",
+      "sections": [
+        {
+          "title": "How long is one side of a C60 or C90?",
+          "paragraphs": [
+            "A C60 gives you a nominal 30 minutes per side, or 1,800 seconds. A C90 gives you 45 minutes per side, or 2,700 seconds. Set the duration for the side you are recording in Encode. For a total across both sides, calculate the budget for each side and add them. For the FSK workflow, prepare one WAV per side.",
+            "These durations refer to tape time. If you have already recorded part of a side, start with the remaining time. A non-recordable leader and variation in a deck’s real running time matter when the WAV nearly fills the side. Leave room at the end and check that the recording reaches the final block.",
+            "Keep the archive size and the WAV size separate. The archive is the data being sent by the audio signal. The WAV stores the audio samples of that signal, so a long stereo recording can occupy tens or hundreds of megabytes on a computer while carrying a much smaller file through the cassette."
+          ]
+        },
+        {
+          "title": "What bitrate, stereo and copies contribute",
+          "paragraphs": [
+            "A quick ceiling before overhead is seconds × bits per second per data channel × data channels ÷ 8 ÷ copies. A C60 side at 2,400 bit/s has 1,800 × 2,400 ÷ 8 = 540,000 bytes of raw capacity with one channel and one copy. Both channels carrying data would raise that ceiling to 1,080,000 bytes for one copy, or bring it back to 540,000 for two copies.",
+            "Count data channels rather than WAV channels. In Stereo + reference, the right channel carries a 3 kHz timing tone and the left channel carries the archive. For the same profile and copy count, its planned duration matches mono. With the reference switched off in stereo, TapeBytes can send different indexed blocks simultaneously on left and right.",
+            "Copies trade capacity for another chance to read a block. Stereo data with two copies places repeats on opposite channels and at different times. That can help when a dropout damages one attempt or when a channel has problems. The nominal bitrate describes how fast a data channel sends bits while active. It cannot tell you whether your deck records those bits reliably."
+          ]
+        },
+        {
+          "title": "C60 and C90 capacity in TapeBytes at 2,400 bit/s",
+          "paragraphs": [
+            "Every row below uses 4-FSK at 2,400 bit/s per data channel, a nominal side length and no spoken introduction. The estimates include the encoder’s block overhead and fixed timing. The archive budget includes metadata as well as file bytes. The two-side figures assume separate FSK WAVs with the same settings on both sides.",
+            "Values are exact byte counts from the software model. A decimal MB is 1,000,000 bytes and a KiB is 1,024 bytes. Use bytes when comparing a file near the limit. The amounts do not guarantee that the chosen modulation will survive a playback on your deck.",
+            "For a capacity table, the practical upper bound is the largest archive size whose planned duration still fits the side. The estimate can jump at a block boundary when one more byte requires a new block or changes how the last stereo slots are filled. Avoid scaling a small test file’s measured duration as if every byte cost the same. In the source codec, capacity([], 1800, 0, {profile: '4fsk2400', stereoData: true, redundancy: 2}) returns the raw-file budget for an empty selection. Add its overhead field to obtain the 396,288-byte archive limit used in the table."
+          ],
+          "table": {
+            "headers": [
+              "Cassette",
+              "Data channels",
+              "Copies",
+              "Archive bytes per side",
+              "Archive bytes across both sides"
+            ],
+            "rows": [
+              [
+                "C60",
+                "1",
+                "1",
+                "397,079",
+                "794,158"
+              ],
+              [
+                "C60",
+                "1",
+                "2",
+                "198,539",
+                "397,078"
+              ],
+              [
+                "C60",
+                "2",
+                "1",
+                "793,367",
+                "1,586,734"
+              ],
+              [
+                "C60",
+                "2",
+                "2",
+                "396,288",
+                "792,576"
+              ],
+              [
+                "C90",
+                "1",
+                "1",
+                "595,881",
+                "1,191,762"
+              ],
+              [
+                "C90",
+                "1",
+                "2",
+                "297,940",
+                "595,880"
+              ],
+              [
+                "C90",
+                "2",
+                "1",
+                "1,190,825",
+                "2,381,650"
+              ],
+              [
+                "C90",
+                "2",
+                "2",
+                "594,944",
+                "1,189,888"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Why the archive budget is below the raw bitrate ceiling",
+          "paragraphs": [
+            "The FSK encoder packages the files into an archive and divides it into blocks of up to 1,024 bytes. Each block needs an initial gap, a preamble and a header. TapeBytes sends the preamble and 40-byte block header at 300 symbols per second using binary FSK. Together with the 50 ms gap, that is about 1.223 seconds before the data in each block. A full block of 1,024 data bytes takes about 3.413 seconds at 2,400 bit/s.",
+            "Long labels and more files increase the metadata. The archive records items such as file names, lengths and SHA-256 values. A spoken introduction, if selected, consumes tape time too. These costs explain why the same combined size may fit differently when it is spread across many files.",
+            "For a reproducible check, model one 100,000-byte file named demo.bin with MIME type application/octet-stream, no spoken introduction, 4-FSK 2,400, stereo data and two copies. The archive is 100,149 bytes across 98 logical blocks. TapeBytes plans about 456.14 seconds, or 7 minutes and 36 seconds. This is the generated signal duration, before allowance for the physical leader or any manually left gap.",
+            "The same distinction matters when comparing one big file with many smaller ones. For a test with no private data, keep the total file size constant, create a second selection with several named binary files and read both estimates in Encode. The profile and number of copies stay the same. The change in duration comes from how the manifest grows and where the resulting payload falls relative to the block boundaries."
+          ]
+        },
+        {
+          "title": "What changes at the end of a side and in DQPSK",
+          "paragraphs": [
+            "A stereo data slot ends when the longer of its two blocks finishes. Each channel has its own block, so a short last block or an odd block count can leave some channel time unused. The TVBLK005 layout crosses the final copies when doing so saves time. A decoder that supports earlier layouts can still distinguish older recordings by the format identifier.",
+            "The experimental DQPSK planner uses a different transport. At 6,000 bit/s per data channel, its plan allows 2,140,160 packed bytes per nominal C60 side, or about 4.28 MB across both sides. This is planned packed data after the transport’s overhead and repair allocation. Compression and metadata affect the number of original file bytes that fit, and the number is not a measured physical tape capacity.",
+            "To decide whether a selection fits, use the actual files and settings in Encode. Compare its planned duration with the time you have left, then verify the recovered files after a real record-and-playback test. A smaller file at a setting your deck can reproduce is a more useful result than an archive that fits the theoretical budget but fails on playback."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "TapeBytes FSK codec and duration calculation",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "TapeBytes DQPSK volume and capacity planning",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/turbo-archive.js"
+        },
+        {
+          "label": "TapeBytes audio modes and capacity reference",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/docs/audio-modes.md"
+        }
+      ]
+    },
+    "it": {
+      "slug": "capacita-musicassetta-c60-c90",
+      "title": "Quanti dati contiene una musicassetta C60 o C90?",
+      "description": "Calcola quanti byte puoi registrare su una C60 o C90 con TapeBytes. Confronta capacità per lato, numero di copie e canali dati in 4-FSK.",
+      "lead": "Con 4-FSK a 2.400 bit/s per canale dati, TapeBytes stima circa 0,79 MB di archivio per lato di una C60 e 1,19 MB per lato di una C90, usando dati stereo e una copia. Con due copie la stima scende a circa 0,40 MB e 0,59 MB per lato. I valori partono dalla durata nominale e non includono l’introduzione vocale. Una parte dell’archivio è riservata ai metadati dei file.",
+      "sections": [
+        {
+          "title": "Quanti minuti dura un lato di una C60 o C90?",
+          "paragraphs": [
+            "Una C60 ha una durata nominale di 30 minuti per lato, pari a 1.800 secondi. Una C90 offre 45 minuti per lato, pari a 2.700 secondi. In Codifica imposta la durata del lato che stai registrando. Per stimare il totale della cassetta, calcola lo spazio per ciascun lato e somma i risultati. In FSK prepara un WAV per lato.",
+            "La durata riguarda il tempo di registrazione del nastro. Se una parte del lato è già occupata, usa il tempo che rimane. Quando il WAV arriva quasi a fine lato, contano anche il tratto iniziale non registrabile e la durata effettiva sulla piastra. Lascia un margine e controlla che la registrazione includa l’ultimo blocco.",
+            "Separa la dimensione dell’archivio da quella del WAV. L’archivio contiene i byte trasmessi dal segnale. Il WAV memorizza i campioni audio, quindi una registrazione stereo abbastanza lunga può richiedere decine o centinaia di megabyte sul computer anche se la cassetta trasporta un file molto più piccolo."
+          ]
+        },
+        {
+          "title": "Come contano bit al secondo, canali dati e copie",
+          "paragraphs": [
+            "Per stimare un limite prima dell’overhead, moltiplica i secondi disponibili per il bitrate di ciascun canale dati e per il numero dei canali dati. Dividi per otto e per il numero di copie. Per un lato C60 a 2.400 bit/s, con un canale dati e una copia, il conto è 1.800 × 2.400 ÷ 8 = 540.000 byte. Con due canali dati si arriva a 1.080.000 byte per una copia. Registrando due copie, il limite torna a 540.000 byte.",
+            "Conta i canali impiegati per l’archivio, al di là del numero di canali del WAV. In modalità Stereo + riferimento, il canale destro porta un tono di sincronizzazione a 3 kHz e il sinistro porta i dati. A parità di profilo e copie, la durata prevista è la stessa del mono. Disattivando il riferimento in stereo, TapeBytes trasmette contemporaneamente blocchi distinti a sinistra e a destra.",
+            "Le copie riducono la capacità disponibile in cambio di un’altra possibilità di leggere il blocco. Con due copie su dati stereo, i blocchi ripetuti passano su canali opposti e a istanti diversi. Questo può aiutare con una caduta di segnale o con un problema su un canale. Il bitrate nominale descrive la velocità del segnale mentre trasmette dati. La velocità affidabile della tua piastra si verifica con un recupero reale."
+          ]
+        },
+        {
+          "title": "Tabella C60 e C90 in TapeBytes a 2.400 bit/s",
+          "paragraphs": [
+            "Tutti gli esempi usano 4-FSK a 2.400 bit/s per canale dati, la durata nominale del lato e nessuna introduzione vocale. Le stime includono l’overhead dei blocchi e i tempi fissi dell’encoder. Il budget dell’archivio comprende i metadati oltre ai byte dei file. I totali sui due lati corrispondono a due WAV FSK separati con le stesse impostazioni.",
+            "I numeri sono byte calcolati dal software. Un MB decimale è pari a 1.000.000 di byte e un KiB a 1.024 byte. Se un file è vicino al limite, confronta i byte. Queste cifre dipendono dal formato e la qualità della registrazione va verificata sulla tua attrezzatura.",
+            "Il limite indicato in tabella è la dimensione massima di un archivio che rientra nella durata prevista del lato. La durata può anche cambiare a scatti: un solo byte può richiedere un blocco aggiuntivo o cambiare il riempimento degli ultimi slot stereo. Per questo la durata di un piccolo file di prova non va moltiplicata come se ogni byte avesse lo stesso costo. Nel codec puoi usare capacity([], 1800, 0, {profile: '4fsk2400', stereoData: true, redundancy: 2}) e sommare il campo overhead al budget dei file. Il risultato è il limite di 396.288 byte di archivio riportato in tabella."
+          ],
+          "table": {
+            "headers": [
+              "Cassetta",
+              "Canali dati",
+              "Copie",
+              "Byte di archivio per lato",
+              "Byte di archivio sui due lati"
+            ],
+            "rows": [
+              [
+                "C60",
+                "1",
+                "1",
+                "397.079",
+                "794.158"
+              ],
+              [
+                "C60",
+                "1",
+                "2",
+                "198.539",
+                "397.078"
+              ],
+              [
+                "C60",
+                "2",
+                "1",
+                "793.367",
+                "1.586.734"
+              ],
+              [
+                "C60",
+                "2",
+                "2",
+                "396.288",
+                "792.576"
+              ],
+              [
+                "C90",
+                "1",
+                "1",
+                "595.881",
+                "1.191.762"
+              ],
+              [
+                "C90",
+                "1",
+                "2",
+                "297.940",
+                "595.880"
+              ],
+              [
+                "C90",
+                "2",
+                "1",
+                "1.190.825",
+                "2.381.650"
+              ],
+              [
+                "C90",
+                "2",
+                "2",
+                "594.944",
+                "1.189.888"
+              ]
+            ]
+          }
+        },
+        {
+          "title": "Perché lo spazio utile è inferiore al limite da bitrate",
+          "paragraphs": [
+            "L’encoder FSK raccoglie i file in un archivio e lo divide in blocchi da al massimo 1.024 byte. Ogni blocco ha una pausa iniziale, un preambolo e un’intestazione. Il preambolo e i 40 byte dell’intestazione viaggiano a 300 simboli al secondo in FSK binaria. Con la pausa di 50 ms, passano circa 1,223 secondi prima dei dati di ciascun blocco. Trasmettere i 1.024 byte di un blocco pieno richiede circa 3,413 secondi a 2.400 bit/s.",
+            "Aggiungere file o usare nomi più lunghi aumenta i metadati. L’archivio registra informazioni come nomi dei file, lunghezze e valori SHA-256. Se selezioni l’introduzione vocale, anche quella occupa del tempo. Per questo la stessa somma di byte distribuita fra molti file può avere una durata diversa.",
+            "Per riprodurre un esempio, considera un solo file demo.bin da 100.000 byte con tipo MIME application/octet-stream, nessuna introduzione vocale, 4-FSK 2.400, dati stereo e due copie. L’archivio è da 100.149 byte e occupa 98 blocchi logici. TapeBytes calcola circa 456,14 secondi, ovvero 7 minuti e 36 secondi. È la durata del segnale generato, a cui puoi aggiungere un margine per il nastro iniziale o per le pause nella registrazione.",
+            "Per osservare la differenza senza usare dati personali, puoi confrontare un file binario di prova con più file che abbiano insieme la stessa dimensione. Mantieni le stesse impostazioni di profilo e copie e leggi le due stime in Codifica. La durata può cambiare perché il manifesto dell’archivio cresce e si sposta il punto in cui terminano i dati rispetto ai confini dei blocchi."
+          ]
+        },
+        {
+          "title": "Ultimo blocco stereo e confronto con DQPSK",
+          "paragraphs": [
+            "Uno slot stereo termina quando finisce il più lungo dei suoi due blocchi. Un blocco finale corto o un numero dispari di blocchi può lasciare parte di un canale in silenzio. Il layout TVBLK005 incrocia le ultime copie quando questa disposizione riduce la durata. Il decoder distingue le registrazioni precedenti tramite l’identificativo del formato.",
+            "La modalità sperimentale DQPSK usa un trasporto separato. A 6.000 bit/s per canale dati, il pianificatore indica 2.140.160 byte impacchettati per lato nominale di una C60, circa 4,28 MB sui due lati. La stima tiene conto dell’overhead del suo trasporto e dello spazio riservato alla riparazione. Compressione e metadati incidono su quanti byte del file originale entrano. La stima va verificata su nastro e piastra.",
+            "Per sapere se una selezione entra in cassetta, usa i file reali e le impostazioni che userai in Codifica. Confronta la durata prevista con il tempo rimasto. Dopo aver registrato e riprodotto il nastro, verifica i file recuperati. Questo passaggio ti permette di scegliere un profilo sulla base della resa del tuo impianto."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Codec FSK di TapeBytes e calcolo della durata",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Pianificazione di capacità e volumi DQPSK",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/turbo-archive.js"
+        },
+        {
+          "label": "Documentazione TapeBytes su modalità audio e capacità",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/docs/audio-modes.md"
+        }
+      ]
+    }
+  }
+}

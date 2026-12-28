@@ -24,7 +24,11 @@ Wähle beim Kodieren die kleine Beispieldatei. Lass Stereo und Referenzton aktiv
 
 FSK bietet 300/600/1.200 bit/s, 4-FSK 1.200/2.400 bit/s, jeweils mit 1/2/3/5 Kopien. Zwei Kopien wiederholen die Blöcke später auf dem jeweils anderen Kanal. L und R nicht zu Mono zusammenmischen.
 
-Eine C60 hat 30 Minuten pro Seite. Bei 300 bit/s sind theoretisch 67.500 Byte pro Datenkanal möglich, bei 2.400 bit/s 540.000 Byte — jeweils vor Verwaltungsdaten, Pausen und Kopien. Maßgeblich ist die Schätzung beim Kodieren.
+Eine C60 hat 30 Minuten pro Seite, eine C90 hat 45. Bei Stereo-Daten mit 4-FSK und 2.400 bit/s pro Kanal fasst eine C90 etwa **1,19 MB pro Seite mit einer Kopie** oder **595 kB mit zwei Kopien**, vor Metadaten und Sprachansage. Verwende die Schätzung unter Kodieren.
+
+Für neue Stereo-WAVs nutzt TapeBytes TVBLK005, wenn die gekreuzte Anordnung der letzten Blöcke die Aufnahme verkürzt. Ältere Aufnahmen bleiben lesbar. Die adaptive Zeitkorrektur kann fehlende Blöcke auch ohne die 3-kHz-Referenz erneut lesen.
+
+Der [C60-Prototyp mit Stereo-DQPSK](../audio-modes.md#experimental-c60-prototype) bietet laut Softwareplanung rund **4,28 MB gepackte Daten** auf zwei Seiten bei 6.000 bit/s pro Kanal. Prüfe den Wert mit deinem Deck und Band.
 
 ## Voraussetzungen und Grenzen
 

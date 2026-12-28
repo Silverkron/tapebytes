@@ -32,7 +32,11 @@ Sono disponibili 300, 600 e 1.200 bit/s in FSK, 1.200 e 2.400 bit/s in 4-FSK, co
 
 ## Capacità e limiti
 
-Una C60 ha 30 minuti per lato. A 300 bit/s il limite teorico di un canale dati è 67.500 byte prima dell'overhead; a 2.400 bit/s è 540.000 byte. Usa la stima di Codifica: intestazioni, copie e introduzione occupano spazio. Non è prevista la suddivisione automatica fra lati.
+Una C60 offre 30 minuti per lato e una C90 ne offre 45. Con 4-FSK a 2.400 bit/s per canale e due canali dati, una C90 offre circa **1,19 MB per lato con una copia** o **595 kB con due**, prima di sottrarre metadati dei file e introduzione vocale. Usa la stima di Codifica per i tuoi file.
+
+Per i nuovi WAV stereo, TapeBytes usa TVBLK005 quando la disposizione incrociata degli ultimi blocchi riduce la durata. Il decoder legge anche le registrazioni precedenti e può riprovare il recupero del timing senza il riferimento a 3 kHz.
+
+Il [prototipo C60 DQPSK stereo](../audio-modes.md#experimental-c60-prototype) stima circa **4,28 MB di dati impacchettati** sui due lati a 6.000 bit/s per canale. Il valore viene dal calcolo del software e va verificato con piastra e nastro.
 
 Il riferimento aiuta a correggere le variazioni di velocità, ma non ripara campioni mancanti o audio saturato. L'affidabilità dipende da nastro, piastra e scheda audio. Conserva gli originali. TapeBytes non è un decoder universale per cassette di computer storici né un convertitore di musica in MP3.
 

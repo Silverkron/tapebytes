@@ -40,4 +40,4 @@ The worker unpacks recovered archives and verifies their files before returning 
 
 ## Static website
 
-Five routes in five languages produce 25 HTML pages. The browser enhances navigation and tools; primary text and metadata are present in HTML. The portable export embeds routes, scripts, fonts and spoken WAV introductions. There is no application server for file conversion.
+Five core routes in five languages and nine technical guides in English and Italian produce 43 HTML pages. The browser enhances navigation and tools; primary text and metadata are present in HTML. The portable export embeds routes, scripts, fonts and spoken WAV introductions. There is no application server for file conversion.

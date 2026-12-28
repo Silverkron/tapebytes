@@ -1,0 +1,150 @@
+{
+  "id": "encode-audio",
+  "related": [
+    "wav-pcm",
+    "fsk",
+    "capacity",
+    "decode-audio"
+  ],
+  "pages": {
+    "en": {
+      "slug": "encode-files-as-cassette-audio",
+      "title": "How to encode digital files as cassette audio",
+      "description": "Follow a file through TapeBytes from bytes and metadata to FSK tones and a recordable WAV, then verify the result with a small reproducible example.",
+      "lead": "TapeBytes packages file bytes into an archive, divides the archive into numbered blocks and maps the bits to audio tones. It writes the resulting samples to a WAV you can play into a cassette deck. A compatible decoder reads the tones and reconstructs the original file.",
+      "sections": [
+        {
+          "title": "From selected files to an archive",
+          "paragraphs": [
+            "The input can be text, an image or another file type. The encoder reads the file as a sequence of bytes. It builds a manifest with the file name or relative path, type, byte count and SHA-256 digest. The archive starts with a four-byte field containing the length of the UTF-8 manifest, followed by that manifest and the original file bytes in the same order as the entries.",
+            "The manifest tells the decoder where each file begins and how long it is. A saved path also lets it keep track of files that share a name in different folders. SHA-256 gives the decoder a value to compare with the hash of the recovered bytes. Someone who can rewrite a complete archive can also replace that value. Keep the original file or a separately trusted hash if you need an independent comparison.",
+            "In the standard FSK workflow, TapeBytes writes those bytes directly into the archive. A file that is already compressed, such as a ZIP or JPEG, is carried in its existing representation. Generating a WAV does not decompress it. The separate experimental DQPSK workflow can choose a lossless compressed representation for individual files before transmission."
+          ]
+        },
+        {
+          "title": "How the archive becomes numbered blocks",
+          "paragraphs": [
+            "The FSK transport divides a single archive into blocks of up to 1,024 bytes. Each block carries a 40-byte header with information such as the modulation profile, archive length, block index and copy number. Checksums cover the header and the block payload. The archive also has a CRC, so the decoder can check the result after assembling the set of blocks.",
+            "Ahead of each header is a 50 ms gap and a 32-symbol alternating preamble. The preamble and header are sent at 300 bits per second. Together with the gap, they take about 1.223 seconds per block even when the data that follows uses a faster profile. A short final block still needs a complete header. These costs explain why doubling the payload bit rate does not halve every recording.",
+            "A damaged spot can affect only some blocks. Later copies have their own headers and describe the same archive, so a valid copy can fill a missing position. A complete block set can also be assembled from different copies on different channels."
+          ]
+        },
+        {
+          "title": "How bytes become audio tones",
+          "paragraphs": [
+            "With binary FSK, each transmitted symbol carries one bit. In TapeBytes the two tones are 1,200 and 2,400 Hz for bits 0 and 1. The FSK 1,200 profile sends 1,200 symbols per second. At 48 kHz one symbol lasts 40 samples, so each byte takes eight symbols and 320 samples.",
+            "The 4-FSK 2,400 profile uses 1,200, 2,400, 3,600 and 4,800 Hz for the pairs 00, 01, 10 and 11. It still sends 1,200 symbols per second, but each symbol carries two bits. A byte therefore takes four symbols and 160 samples. For example, hexadecimal A6 is binary 10100110, so this profile emits the pairs 10, 10, 01 and 10 in order.",
+            "The tones have frequencies measured in hertz, while the symbols are counted per second and the payload rate is counted in bits per second. The encoder creates sample values for each tone and places them consecutively in the chosen channel. The higher tone frequencies also have to survive the frequency response of your deck and tape."
+          ]
+        },
+        {
+          "title": "Where the encoder places the copies",
+          "paragraphs": [
+            "Mono puts the archive on one data channel. Stereo with the reference enabled places the data on the left and a continuous 3 kHz timing tone on the right. Stereo data uses both channels for different data blocks. That last mode can put two blocks on tape at once, provided your playback and recording connections really keep left and right separate.",
+            "When stereo data uses two copies, their usual paired layout moves each block to the opposite channel at a different time. TapeBytes can also cross the last three blocks when that schedule is shorter. The change is signaled by format TVBLK005. TVBLK004 describes the original paired layout. The decoder uses the reported format to interpret the slot positions, including when it searches for an unreadable header.",
+            "The copy count is a choice about available recovery opportunities. Additional copies take more recording time. The capacity estimate uses the selected profile, channel mode, copies, file metadata, block overhead and any enabled spoken introduction."
+          ]
+        },
+        {
+          "title": "From the generated signal to a recordable WAV",
+          "paragraphs": [
+            "TapeBytes writes the signal as 16-bit PCM at 48,000 samples per second per channel. A WAV header describes the sample representation and number of channels. The bytes of the original document or image are carried by the sequence of tones inside that audio. Playing it feeds an ordinary audio signal to a deck through its line input.",
+            "The spoken introduction is optional. It can identify a recording when you listen back, but it takes time on the same side of the cassette. The standard FSK waveform also has an opening timing tone, separate from the optional continuous right-channel reference. Leave room for the cassette leader and record the full WAV so that the last blocks are present."
+          ]
+        },
+        {
+          "title": "Reproduce the example with the downloadable WAV",
+          "paragraphs": [
+            "The sample file tapebytes-demo.txt contains the fourteen ASCII characters TapeBytes demo followed by one line feed, hexadecimal 0A. The original is 15 bytes. With Mono, FSK 1,200, one copy, and no spoken introduction, the bundled example encodes a 156-byte archive in a single data block. Its WAV contains 192,640 sample frames and lasts about 4.013 seconds.",
+            "The WAV is 385,324 bytes. Most of it represents time on the audio line, including the opening timing signal, synchronization and payload tones. The recovered 15 bytes have SHA-256 b7879a4bab18d3ad683ad0d185d1084d7b46549200f2a313dd2e6e713176f4fb. Compare the digest before and after the round trip, as well as opening the extracted file.",
+            "First import the example WAV in Decode with Mono selected, or generate it from the supplied text file and use Verify the generated WAV. Then record it onto a cassette and decode a separate capture from the deck. A successful result on the generated WAV checks the encoder and decoder together. The second test measures what your physical recording path preserves."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "TapeBytes encoder, archive layout and modulation profiles",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "TapeBytes stereo and reference WAV generation",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        },
+        {
+          "label": "Microchip technical note on FSK modulation and demodulation",
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ApplicationNotes/ApplicationNotes/TB3350-Freq-shitKeyModDemodulation-TCPeriph-AVR-EB-DS90003350.pdf"
+        }
+      ]
+    },
+    "it": {
+      "slug": "codificare-file-in-audio",
+      "title": "Come codificare file digitali in audio per musicassetta",
+      "description": "Segui un file in TapeBytes, dai byte e metadati ai toni FSK e al WAV da registrare. Un esempio riproducibile mostra come verificare il recupero.",
+      "lead": "TapeBytes impacchetta i byte dei file in un archivio, divide l’archivio in blocchi numerati e rappresenta i bit con toni audio. Scrive i campioni in un WAV da riprodurre verso la piastra. Un decoder compatibile legge i toni e ricostruisce i file originali.",
+      "sections": [
+        {
+          "title": "Dai file selezionati all’archivio",
+          "paragraphs": [
+            "Il file di partenza può essere un testo, un’immagine o un altro documento. L’encoder legge i byte e prepara un manifest con nome o percorso relativo, tipo, dimensione e hash SHA-256. L’archivio comincia con un campo di quattro byte che indica la lunghezza del manifest UTF-8. Seguono il manifest e i byte dei singoli file, nello stesso ordine delle voci.",
+            "Il manifest indica al decoder dove comincia ogni file e quanto è lungo. Il percorso relativo aiuta a distinguere documenti con lo stesso nome in cartelle diverse. L’hash SHA-256 offre un valore da confrontare con quello dei byte recuperati. Chi può riscrivere l’intero archivio può sostituire anche quel valore. Per un confronto indipendente conserva il file originale o un hash ottenuto separatamente.",
+            "Nel percorso FSK standard, TapeBytes scrive direttamente questi byte nell’archivio. Un file già compresso, come uno ZIP o un JPEG, viene trasportato nella forma in cui si trova. La generazione del WAV lascia invariati i byte del file. Il percorso sperimentale DQPSK può invece scegliere una rappresentazione compressa senza perdita per singoli file prima della trasmissione."
+          ]
+        },
+        {
+          "title": "Come si formano i blocchi numerati",
+          "paragraphs": [
+            "Il trasporto FSK divide l’archivio in blocchi da al massimo 1.024 byte. Ogni blocco ha un’intestazione di 40 byte con informazioni come profilo di modulazione, lunghezza dell’archivio, indice del blocco e numero della copia. Le verifiche CRC coprono intestazione e dati del blocco. Un altro CRC permette di verificare l’intero archivio dopo il riassemblaggio.",
+            "Ogni intestazione è preceduta da 50 ms di pausa e da un preambolo alternato di 32 simboli. Preambolo e intestazione viaggiano a 300 bit/s. Insieme alla pausa richiedono circa 1,223 secondi per blocco, anche quando i dati che seguono usano un profilo più veloce. L’ultimo blocco può essere corto, ma la sua intestazione resta della stessa lunghezza. Raddoppiare la velocità dei dati quindi incide solo su una parte del tempo totale.",
+            "Un difetto del nastro può colpire alcuni blocchi e risparmiarne altri. Ciascuna copia ha la propria intestazione e descrive lo stesso archivio. Il decoder può così colmare una posizione mancante con una copia valida, anche se la trova sull’altro canale."
+          ]
+        },
+        {
+          "title": "Come i byte diventano toni audio",
+          "paragraphs": [
+            "Nella FSK binaria ogni simbolo porta un bit. TapeBytes usa 1.200 Hz per lo zero e 2.400 Hz per l’uno. Il profilo FSK a 1.200 bit/s trasmette 1.200 simboli al secondo. A 48 kHz ogni simbolo occupa 40 campioni, quindi un byte richiede otto simboli e 320 campioni.",
+            "Nel profilo 4-FSK a 2.400 bit/s i toni di 1.200, 2.400, 3.600 e 4.800 Hz rappresentano le coppie 00, 01, 10 e 11. La velocità resta di 1.200 simboli al secondo, ma ogni simbolo porta due bit. Un byte occupa quattro simboli e 160 campioni. Per esempio, il byte esadecimale A6 equivale a 10100110 in binario e viene trasmesso come 10, 10, 01, 10.",
+            "La frequenza di un tono si misura in hertz, i simboli si contano al secondo e la velocità dei dati si misura in bit/s. L’encoder calcola i valori dei campioni per ogni tono e li dispone uno dopo l’altro nel canale scelto. Sul nastro anche i toni più alti devono rientrare nella banda che la piastra riesce a registrare e riprodurre."
+          ]
+        },
+        {
+          "title": "Dove finiscono i blocchi e le loro copie",
+          "paragraphs": [
+            "La modalità mono usa un solo canale per i dati. In stereo con riferimento i dati sono a sinistra e a destra c’è un tono continuo a 3 kHz che aiuta a seguire la velocità del nastro. In stereo dati i due canali portano blocchi diversi e possono trasmetterne due nello stesso momento. Durante registrazione e acquisizione vanno mantenuti separati.",
+            "Con due copie stereo, nel layout a coppie ogni blocco passa sull’altro canale in un momento diverso. Quando i tempi lo consentono, TapeBytes incrocia anche la disposizione degli ultimi tre blocchi per accorciare la coda. TVBLK005 identifica questa disposizione, mentre TVBLK004 identifica quella a coppie. Il decoder usa il formato dichiarato per interpretare gli intervalli e per cercare eventuali intestazioni illeggibili.",
+            "Le copie aggiuntive offrono più occasioni di recuperare un blocco e allungano la registrazione. La stima che trovi in Codifica tiene conto di profilo, canali, numero di copie, metadati, blocchi ed eventuale introduzione parlata."
+          ]
+        },
+        {
+          "title": "Dal segnale generato al WAV da registrare",
+          "paragraphs": [
+            "TapeBytes scrive il segnale in PCM a 16 bit con 48.000 campioni al secondo per canale. L’intestazione del WAV descrive la rappresentazione dei campioni e quanti canali sono presenti. Il contenuto del documento o dell’immagine viaggia nella sequenza dei toni. Puoi quindi riprodurre il WAV e registrarlo dall’ingresso di linea della piastra come un normale segnale audio.",
+            "L’introduzione vocale è facoltativa. Può essere utile per riconoscere una registrazione all’ascolto, ma occupa spazio sullo stesso lato. Il segnale FSK include anche un tono iniziale per la temporizzazione, distinto dal riferimento continuo facoltativo sul canale destro. Lascia margine per la parte iniziale del nastro e registra il WAV fino alla fine per conservare gli ultimi blocchi.",
+            "Trasferisci il WAV alla piastra usando l’uscita audio e il suo ingresso di linea. Regola il volume prima della registrazione e prova una cattura breve per accertarti che i picchi non saturino. Quel controllo riguarda il segnale che contiene i dati e va ripetuto se cambiano livello, collegamento o piastra."
+          ]
+        },
+        {
+          "title": "Riproduci l’esempio con il WAV scaricabile",
+          "paragraphs": [
+            "Il file tapebytes-demo.txt contiene i quattordici caratteri ASCII TapeBytes demo seguiti da un fine riga LF, esadecimale 0A. L’originale è lungo 15 byte. In Mono, FSK a 1.200 bit/s, una copia e nessuna introduzione parlata, l’esempio allegato codifica un archivio di 156 byte in un unico blocco. Il WAV contiene 192.640 frame e dura circa 4,013 secondi.",
+            "Il WAV occupa 385.324 byte. La maggior parte dello spazio rappresenta il tempo trascorso sul segnale audio, compresi tono iniziale, sincronizzazione e dati. I 15 byte recuperati hanno SHA-256 b7879a4bab18d3ad683ad0d185d1084d7b46549200f2a313dd2e6e713176f4fb. Confronta gli hash prima e dopo il passaggio, oltre a controllare il file estratto.",
+            "Importa il WAV di prova in Decodifica con Mono selezionato, oppure generalo dal testo fornito e scegli Verifica il WAV generato. Poi registra lo stesso WAV su cassetta e acquisiscilo dalla piastra come un file separato. La prima verifica esercita insieme encoder e decoder. La seconda misura che cosa ha conservato il percorso fisico."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Encoder, struttura dell’archivio e profili di modulazione di TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/codec.js"
+        },
+        {
+          "label": "Generazione dei WAV stereo e del riferimento in TapeBytes",
+          "url": "https://github.com/Silverkron/tapebytes/blob/main/src/assets/reference.js"
+        },
+        {
+          "label": "Nota tecnica Microchip su modulazione e demodulazione FSK",
+          "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ApplicationNotes/ApplicationNotes/TB3350-Freq-shitKeyModDemodulation-TCPeriph-AVR-EB-DS90003350.pdf"
+        }
+      ]
+    }
+  }
+}

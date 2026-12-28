@@ -25,7 +25,7 @@ The legacy decoder has a limited header-search window. Current block-format scan
 
 ## Reference tone missing, mixed or invalid
 
-Reference mode needs data on L and a separate continuous 3 kHz signal on R. If the recording was created without the reference, uncheck Reference tone in Decode. If the WAV has only one channel, use Mono or re-capture stereo.
+Dedicated reference correction uses data on L and a continuous 3 kHz tone on R. For data-only stereo recordings, select Stereo and turn **Reference tone** off. If a selected pilot is missing or invalid, TapeBytes can try the data channels and accept a verified archive. For a one-channel WAV, select Mono or capture again in stereo.
 
 Check that the OS/interface is not summing channels, that cabling preserves stereo, and that the deck really recorded the channels separately. A correct original WAV does not prove the physical recording path stayed stereo. The frequency readout is an estimate for the pilot, not proof that the file will decode.
 
@@ -47,13 +47,13 @@ Input Playback monitors only the left channel. With data/reference recordings th
 
 ## CRC, SHA-256 or incomplete-block errors
 
-The decoder does not offer files whose required checks fail. Re-capture at a lower recording level if clipped; try a lower data rate or more copies for a new recording. Clean and maintain the deck according to its manual. Neither redundancy nor pilot correction guarantees recovery from severely damaged audio.
+The block count is the number of unique blocks recovered. A recording with two copies still needs one valid read of each block. The FSK decoder can retry starting phases and reread missing headers before reporting a partial result. If it still falls short, try a fresh capture. For a new recording, try a lower level if clipped, a lower data rate or more copies. Clean and maintain the deck according to its manual. Neither redundancy nor pilot correction guarantees recovery from severely damaged audio.
 
 Several archives can be recovered from one capture, but the result is not an inventory of every transmission that existed on the cassette. Incomplete archives may not be recovered. Compare recovered filenames with your own recording log.
 
 ## Browser permission or output selection problems
 
-Use HTTPS or localhost. Grant input permission to the intended site, select the right device, and check whether another application is holding it exclusively. If output selection is unavailable in the browser, choose the device in OS settings. Browser support is feature-dependent; this project does not claim an exhaustive browser compatibility matrix.
+Use HTTPS or localhost. Studio and Decode list available devices when opened. If your interface is missing, use **Refresh** in Studio or **Refresh inputs** in Decode. Grant audio permission if prompted, select the device, and check whether another application is holding it exclusively. If output selection is unavailable in the browser, choose the device in OS settings. Browser support is feature-dependent; this project does not claim an exhaustive browser compatibility matrix.
 
 ## Slow operation or large recordings
 
