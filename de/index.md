@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/de/
 
-TapeBytes — Digitale Dateien auf Kassette speichern
+Digitale Dateien auf Kassette speichern — TapeBytes
 
-Speichere kleine Dateien mit TapeBytes auf Audiokassette. Audio erzeugen, aufnehmen und geprüfte Dateien im Browser wiederherstellen. Kostenlos und lokal.
+Wandle Dateien in Kassettenaudio um, nimm das WAV auf und stelle geprüfte Dateien im Browser wieder her. Mit FSK, 4-FSK und experimentellem Stereo-DQPSK.
 
 DATEN AUF KASSETTE / IM BROWSER
 
@@ -32,6 +32,6 @@ Von Dateien auf Band und zurück 01 — 03
 
 ## Daten auf Audiokassetten speichern
 
-Für Retrocomputing-Begeisterte, Maker und alle, die digitale Daten durch analogen Klang übertragen möchten.
+Erzeuge und dekodiere ein WAV im Browser. Die Anleitung erklärt die Aufnahme, die Kapazität und die Wiederherstellung mit deinem Deck.
 
-[Anleitung →](https://tapebytes.lucasciacca.com/de/guide/)
+[Anleitung zur Kassettenaufnahme lesen](https://tapebytes.lucasciacca.com/de/guide/)

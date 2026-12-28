@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/es/
 
-TapeBytes — Guarda archivos digitales en casete
+Guardar archivos digitales en casete — TapeBytes
 
-Guarda archivos pequeños en casete con TapeBytes. Genera audio, graba la cinta y recupera archivos verificados en el navegador. Gratis y con procesamiento local.
+Convierte archivos en audio para casete, graba el WAV y recupera archivos verificados en el navegador. Prueba FSK, 4-FSK y DQPSK estéreo experimental.
 
 DATOS EN CASETE / EN EL NAVEGADOR
 
@@ -32,6 +32,6 @@ De los archivos a la cinta, y de vuelta 01 — 03
 
 ## Cómo guardar datos en cintas de casete
 
-Para aficionados a la retroinformática, makers y personas interesadas en transmitir datos digitales mediante sonido analógico.
+Prueba a generar y decodificar un WAV en el navegador. Consulta los pasos de grabación, las estimaciones de capacidad y las opciones de recuperación.
 
-[Guía →](https://tapebytes.lucasciacca.com/es/guide/)
+[Lee la guía para grabar en casete](https://tapebytes.lucasciacca.com/es/guide/)

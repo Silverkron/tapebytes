@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/fr/encode/
 
-Encoder des fichiers en audio pour cassette — TapeBytes
+Convertir des fichiers en WAV pour cassette — TapeBytes
 
-Convertissez des fichiers et dossiers en audio pour cassette. Choisissez modulation et redondance, estimez la capacité et générez un WAV dans le navigateur.
+Convertissez des fichiers et dossiers en audio pour cassette. Estimez la capacité et générez un WAV en FSK ou 4-FSK avec le nombre de copies souhaité.
 
 01 / DES FICHIERS AU SON
 
@@ -25,9 +25,9 @@ Déposez les fichiers ici
 Taille totale 0 B
 Fichiers sélectionnés 0
 
-Nom Extension Taille Retirer
-
-Dossier vide
+| Nom | Extension | Taille | Retirer |
+| --- | --- | --- | --- |
+| Dossier vide |
 
 02
 

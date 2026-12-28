@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/it/studio/
 
-Registra dati su cassetta: livelli e uscita — TapeBytes
+Registrare un WAV su musicassetta: Studio — TapeBytes
 
-Registra un WAV TapeBytes su musicassetta. Seleziona l’uscita audio, calibra i livelli e mantieni separati i canali dati e riferimento.
+Apri un WAV salvato o usa quello generato in Codifica. Scegli l’uscita, calibra i livelli e avvia la riproduzione con il conto alla rovescia.
 
 02 / DALL’AUDIO AL NASTRO
 

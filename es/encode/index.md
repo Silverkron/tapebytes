@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/es/encode/
 
-De archivos a audio para casete — TapeBytes
+Convertir archivos a WAV para casete — TapeBytes
 
-Convierte archivos y carpetas en audio para casete. Elige modulación y redundancia, estima la capacidad y genera un WAV en el navegador.
+Convierte archivos y carpetas en audio para casete. Calcula la capacidad de la cinta y genera un WAV con FSK, 4-FSK y el número de copias que elijas.
 
 01 / DE ARCHIVOS A AUDIO
 
@@ -25,9 +25,9 @@ Arrastra los archivos aquí
 Tamaño total 0 B
 Archivos seleccionados 0
 
-Nombre Extensión Tamaño Quitar
-
-Carpeta vacía
+| Nombre | Extensión | Tamaño | Quitar |
+| --- | --- | --- | --- |
+| Carpeta vacía |
 
 02
 

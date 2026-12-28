@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/de/studio/
 
-Daten auf Kassette aufnehmen: Audio — TapeBytes
+WAV auf Kassette aufnehmen: Studio — TapeBytes
 
-Nimm eine TapeBytes-WAV auf Kassette auf. Wähle den Audioausgang, kalibriere die Pegel und halte Daten- und Referenzkanal getrennt.
+Öffne eine gespeicherte WAV-Datei oder verwende die unter Kodieren erzeugte Datei. Wähle den Audioausgang, prüfe den Pegel und starte den Countdown.
 
 02 / AUDIO AUF KASSETTE
 

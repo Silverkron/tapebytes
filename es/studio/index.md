@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/es/studio/
 
-Grabar datos en casete: ajustes de audio — TapeBytes
+Grabar un WAV en casete: Estudio — TapeBytes
 
-Graba un WAV de TapeBytes en casete. Selecciona la salida, calibra los niveles y mantén separados los canales de datos y referencia.
+Abre un WAV guardado o usa el generado en Codificar. Selecciona la salida, calibra el nivel e inicia la reproducción con una cuenta atrás.
 
 02 / DE AUDIO A CINTA
 

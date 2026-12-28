@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/es/decode/
 
-Recuperar archivos del audio de casete — TapeBytes
+Recuperar archivos de casete o WAV — TapeBytes
 
-Recupera archivos TapeBytes desde un WAV grabado o una entrada estéreo, con corrección de velocidad y verificación CRC32 y SHA-256.
+Recupera archivos desde un WAV grabado o una entrada estéreo. TapeBytes sigue las variaciones de velocidad y verifica los archivos con CRC32 y SHA-256.
 
 03 / DE AUDIO A ARCHIVOS
 
@@ -98,6 +98,6 @@ Corregir automáticamente la desviación constante de velocidad
 
 La corrección global usa el tono inicial y se ha probado con desviaciones de hasta ±5 %. Si faltan bloques FSK, TapeBytes busca sus cabeceras y sigue las variaciones de velocidad incluso sin el tono. Cada archivo debe superar todos los controles de integridad.
 
-Para corregir la velocidad, el piloto inicial debe estar en los primeros 60 segundos. Los bloques TVBLK003 pueden encontrarse después. TVFSK001/002 siguen siendo legibles.
+El tono inicial permite corregir un desvío constante en los primeros 60 segundos. El decodificador puede encontrar bloques TVBLK003–005 más adelante. La sincronización adaptativa también puede releer bloques sin ese tono.
 
 Archivos recuperados VERIFICADO

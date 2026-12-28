@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/studio/
 
-Record data on cassette: audio setup — TapeBytes
+Record a WAV onto cassette: Studio — TapeBytes
 
-Record a TapeBytes WAV onto cassette. Select your audio output, calibrate recording levels and keep data and reference channels separate.
+Open a saved WAV or use one from Encode. Select the audio output, calibrate recording levels and start playback with a countdown.
 
 02 / AUDIO TO TAPE
 

@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/decode/
 
-Recover files from cassette audio — TapeBytes
+Recover files from cassette audio or WAV — TapeBytes
 
-Recover TapeBytes files from a recorded WAV or stereo audio input, with tape-speed correction and CRC32 and SHA-256 integrity checks.
+Recover files from a recorded WAV or stereo audio input. TapeBytes tracks timing changes and verifies recovered files with CRC32 and SHA-256.
 
 03 / AUDIO TO FILES
 
@@ -98,6 +98,6 @@ Correct constant tape-speed offset automatically
 
 Global speed correction uses the opening tone and has been tested with offsets up to ±5%. For missing FSK blocks, TapeBytes searches for their headers and tracks speed changes even without the tone. Every file must pass all integrity checks.
 
-The initial pilot should start within the first 60 seconds for speed correction. TVBLK003 blocks can be found later. TVFSK001/002 files remain readable.
+The initial tone can correct a constant speed offset within the opening 60 seconds. The scanner can find TVBLK003–005 blocks later in the recording. Adaptive timing can also retry blocks without the tone.
 
 Recovered files VERIFIED

@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/fr/
 
-TapeBytes — Stocker des fichiers sur cassette audio
+Stocker des fichiers sur cassette audio — TapeBytes
 
-Stockez de petits fichiers sur cassette avec TapeBytes. Générez l’audio, enregistrez et récupérez des fichiers vérifiés dans le navigateur. Gratuit et local.
+Convertissez vos fichiers en audio pour cassette, enregistrez le WAV et récupérez les fichiers vérifiés dans le navigateur. FSK, 4-FSK et DQPSK stéréo expérimental.
 
 DONNÉES SUR CASSETTE / DANS LE NAVIGATEUR
 
@@ -32,6 +32,6 @@ Des fichiers à la bande, et retour 01 — 03
 
 ## Comment stocker des données sur cassette audio
 
-Pour les passionnés de rétro-informatique, les makers et tous ceux qui s’intéressent au transport de données numériques par le son analogique.
+Essayez de générer puis décoder un WAV dans le navigateur. Le guide présente les étapes d’enregistrement, la capacité et les options de récupération.
 
-[Guide →](https://tapebytes.lucasciacca.com/fr/guide/)
+[Lire le guide d’enregistrement sur cassette](https://tapebytes.lucasciacca.com/fr/guide/)

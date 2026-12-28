@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/
 
-TapeBytes — Store digital files on cassette tapes
+Store digital files on cassette tape — TapeBytes
 
-Store small files on cassette tapes with TapeBytes. Encode audio, record your tape and recover verified files in your browser. Free, with local processing.
+Turn digital files into cassette audio, record the WAV and recover verified files in your browser. Try FSK, 4-FSK and experimental stereo DQPSK.
 
 CASSETTE DATA STORAGE / IN YOUR BROWSER
 
@@ -32,6 +32,6 @@ From files to tape, and back 01 — 03
 
 ## How to store data on cassette tapes
 
-For retrocomputing enthusiasts, makers and anyone interested in how digital data travels through analog sound.
+Try a WAV round trip in your browser, then find the recording steps, tape capacity estimates and recovery options for your deck.
 
-[Guide →](https://tapebytes.lucasciacca.com/guide/)
+[Read the cassette recording guide](https://tapebytes.lucasciacca.com/guide/)

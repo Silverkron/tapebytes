@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/fr/studio/
 
-Enregistrer des données sur cassette — TapeBytes
+Enregistrer un WAV sur cassette avec Studio — TapeBytes
 
-Enregistrez un WAV TapeBytes sur cassette. Choisissez la sortie audio, calibrez les niveaux et séparez les canaux de données et de référence.
+Ouvrez un WAV existant ou utilisez celui généré dans Encodage. Choisissez la sortie audio, réglez le niveau et lancez la lecture avec un compte à rebours.
 
 02 / DU SON À LA CASSETTE
 

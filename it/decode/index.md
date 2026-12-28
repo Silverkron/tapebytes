@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/it/decode/
 
-Recupera file dall’audio della cassetta — TapeBytes
+Recuperare file da cassetta o da WAV — TapeBytes
 
-Recupera file TapeBytes da un WAV registrato o dall’ingresso stereo, con correzione della velocità del nastro e controlli CRC32 e SHA-256.
+Recupera file da un WAV registrato o dall’ingresso stereo. TapeBytes segue le variazioni di velocità e verifica i file con CRC32 e SHA-256.
 
 03 / DALL’AUDIO AI FILE
 
@@ -98,6 +98,6 @@ Correggi automaticamente lo scostamento costante di velocità
 
 La correzione globale usa il tono iniziale ed è stata provata con scostamenti fino a ±5%. Per i blocchi FSK mancanti, TapeBytes cerca le intestazioni e segue le variazioni di velocità anche senza tono. Ogni file deve superare tutti i controlli di integrità.
 
-Per correggere la velocità, il tono pilota iniziale deve trovarsi nei primi 60 secondi. I blocchi TVBLK003 possono essere trovati anche dopo. I file TVFSK001/002 restano leggibili.
+Il tono iniziale può correggere uno scarto costante nei primi 60 secondi. Il decoder trova blocchi TVBLK003–005 anche più avanti nella registrazione. La correzione adattiva può rileggere i blocchi anche senza il tono.
 
 File recuperati VERIFICATO

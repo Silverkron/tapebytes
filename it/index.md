@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/it/
 
-TapeBytes — Salva file digitali su musicassetta
+Salvare file su musicassetta — TapeBytes
 
-Salva piccoli file su musicassetta con TapeBytes. Genera l’audio, registra il nastro e recupera file verificati nel browser. Gratuito, con elaborazione locale.
+Trasforma file digitali in audio per musicassetta, registra il WAV e recupera i file verificati nel browser. Prova FSK, 4-FSK e DQPSK stereo sperimentale.
 
 DATI SU MUSICASSETTA / NEL BROWSER
 
@@ -32,6 +32,6 @@ Dai file al nastro, e ritorno 01 — 03
 
 ## Come salvare dati su musicassetta
 
-Per appassionati di retrocomputing, maker e chi vuole capire come i dati digitali possono viaggiare attraverso il suono analogico.
+Prova a generare e decodificare un WAV nel browser, poi consulta i passaggi di registrazione, le stime di capacità e le opzioni di recupero.
 
-[Guida →](https://tapebytes.lucasciacca.com/it/guide/)
+[Leggi la guida per registrare su musicassetta](https://tapebytes.lucasciacca.com/it/guide/)

@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/encode/
 
-Files to cassette audio: WAV encoder — TapeBytes
+Convert files to cassette audio WAV — TapeBytes
 
-Convert files and folders into cassette data audio. Choose modulation and redundancy, estimate tape capacity and generate a WAV in your browser.
+Convert files and folders to cassette audio. Estimate tape capacity and generate a WAV with selectable FSK, 4-FSK and copy counts.
 
 01 / FILES TO AUDIO
 
@@ -25,9 +25,9 @@ Drop files here
 Total size 0 B
 Selected files 0
 
-Name Extension Size Remove
-
-Empty folder
+| Name | Extension | Size | Remove |
+| --- | --- | --- | --- |
+| Empty folder |
 
 02
 

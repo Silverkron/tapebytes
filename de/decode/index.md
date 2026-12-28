@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/de/decode/
 
-Dateien aus Kassettenaudio wiederherstellen — TapeBytes
+Dateien aus Kassette oder WAV wiederherstellen — TapeBytes
 
-Stelle TapeBytes-Dateien aus einer WAV-Aufnahme oder einem Stereoeingang wieder her, mit Bandgeschwindigkeitskorrektur sowie CRC32- und SHA-256-Prüfung.
+Stelle Dateien aus einer WAV-Aufnahme oder einem Stereoeingang wieder her. TapeBytes folgt Schwankungen der Bandgeschwindigkeit und prüft CRC32 und SHA-256.
 
 03 / AUDIO ZU DATEIEN
 
@@ -98,6 +98,6 @@ Konstante Bandgeschwindigkeitsabweichung automatisch korrigieren
 
 Die globale Geschwindigkeitskorrektur nutzt den Startton und wurde mit Abweichungen bis ±5 % getestet. Bei fehlenden FSK-Blöcken sucht TapeBytes deren Kopfzeilen und verfolgt auch ohne Startton die Geschwindigkeitsschwankungen. Jede Datei muss alle Integritätsprüfungen bestehen.
 
-Zur Geschwindigkeitskorrektur muss der anfängliche Pilot in den ersten 60 Sekunden liegen. TVBLK003-Blöcke können später gefunden werden. TVFSK001/002 bleiben lesbar.
+Der Startton hilft in den ersten 60 Sekunden bei der Korrektur eines konstanten Tempofehlers. TVBLK003–005-Blöcke können auch später gefunden werden. Die adaptive Zeitkorrektur kann Blöcke auch ohne Startton erneut lesen.
 
 Wiederhergestellte Dateien GEPRÜFT

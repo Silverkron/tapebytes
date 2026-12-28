@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/it/encode/
 
-Da file ad audio per musicassetta — TapeBytes
+Convertire file in WAV per musicassetta — TapeBytes
 
-Converti file e cartelle in audio per musicassetta. Scegli modulazione e ridondanza, stima la capacità del nastro e genera un WAV nel browser.
+Converti file e cartelle in audio per musicassetta. Stima la capacità e genera un WAV con FSK, 4-FSK e il numero di copie che scegli.
 
 01 / DAI FILE ALL’AUDIO
 
@@ -25,9 +25,9 @@ Trascina qui i file
 Spazio totale 0 B
 File selezionati 0
 
-Nome Estensione Dimensione Rimuovi
-
-Cartella vuota
+| Nome | Estensione | Dimensione | Rimuovi |
+| --- | --- | --- | --- |
+| Cartella vuota |
 
 02
 

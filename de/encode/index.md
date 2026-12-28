@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/de/encode/
 
-Dateien als Kassettenaudio kodieren — TapeBytes
+Dateien in Kassetten-WAV umwandeln — TapeBytes
 
-Wandle Dateien und Ordner in Kassettenaudio um. Wähle Modulation und Redundanz, schätze die Kapazität und erzeuge eine WAV-Datei im Browser.
+Wandle Dateien und Ordner in Kassettenaudio um. Schätze die Bandkapazität und erzeuge ein WAV mit FSK, 4-FSK und der gewünschten Kopienzahl.
 
 01 / DATEIEN ZU AUDIO
 
@@ -25,9 +25,9 @@ Dateien hier ablegen
 Gesamtgröße 0 B
 Ausgewählte Dateien 0
 
-Name Endung Größe Entfernen
-
-Leerer Ordner
+| Name | Endung | Größe | Entfernen |
+| --- | --- | --- | --- |
+| Leerer Ordner |
 
 02
 

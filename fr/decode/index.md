@@ -2,9 +2,9 @@
 
 Source: https://tapebytes.lucasciacca.com/fr/decode/
 
-Récupérer des fichiers depuis une cassette — TapeBytes
+Récupérer des fichiers depuis une cassette ou un WAV — TapeBytes
 
-Récupérez des fichiers TapeBytes depuis un WAV enregistré ou une entrée stéréo, avec correction de vitesse et vérifications CRC32 et SHA-256.
+Récupérez des fichiers depuis un WAV enregistré ou une entrée stéréo. TapeBytes suit les variations de vitesse et vérifie les fichiers avec CRC32 et SHA-256.
 
 03 / DU SON AUX FICHIERS
 
@@ -98,6 +98,6 @@ Corriger automatiquement l’écart constant de vitesse
 
 La correction globale utilise le signal initial et a été testée avec des écarts allant jusqu’à ±5 %. Si des blocs FSK manquent, TapeBytes recherche leurs en-têtes et suit les variations de vitesse même sans ce signal. Chaque fichier doit réussir tous les contrôles d’intégrité.
 
-Pour corriger la vitesse, le pilote initial doit être dans les 60 premières secondes. Les blocs TVBLK003 peuvent être trouvés après. TVFSK001/002 restent lisibles.
+Le signal initial peut corriger un écart de vitesse constant dans les 60 premières secondes. Le décodeur peut trouver des blocs TVBLK003–005 plus loin dans l’enregistrement. Le suivi temporel adaptatif peut aussi relire les blocs sans ce signal.
 
 Fichiers récupérés VÉRIFIÉ
