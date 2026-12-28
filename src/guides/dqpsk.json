@@ -77,6 +77,10 @@
                 "4,280,240"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Two bars show the C60 packed archive budget per side. The 4,800 bit/s profile fits about 1.743 MB and the 6,000 bit/s profile about 2.140 MB.",
+            "caption": "The planner allows 1,742,808 or 2,140,120 bytes per 30-minute side after deducting the 40-byte volume header. This is a calculation for the generated WAV. Physical capacity still needs testing on the target deck."
           }
         },
         {
@@ -175,6 +179,10 @@
                 "4.280.240"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Due barre mostrano il budget di archivio impacchettato per lato C60. Il profilo da 4.800 bit/s offre circa 1,743 MB, quello da 6.000 bit/s circa 2,140 MB.",
+            "caption": "Il pianificatore stima 1.742.808 o 2.140.120 byte per lato da 30 minuti dopo aver sottratto l’intestazione di volume da 40 byte. Il calcolo riguarda il WAV generato. La resa fisica va verificata sulla piastra."
           }
         },
         {

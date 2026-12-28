@@ -4,7 +4,7 @@ import {PROFILES} from './src/assets/codec.js';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pageMarkdown} from './scripts/page-markdown.mjs';
-import {hasGuideExample,loadTechnicalGuides,writeGuideExample} from './scripts/technical-guides.mjs';
+import {guideFigurePath,hasGuideExample,loadTechnicalGuides,writeGuideExample} from './scripts/technical-guides.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 process.chdir(root);
 const config=JSON.parse(fs.readFileSync('site.config.json','utf8'));
@@ -61,7 +61,7 @@ function renderGuide(guide,lang,t){
  const {title,lead,sections,sources}=guide.pages[lang];
  const name='tapebytes-demo';
  const toc=sections.map((section,i)=>`<li><a href="#section-${i+1}" data-guide-section>${escape(section.title)}</a></li>`).join('');
- const chapters=sections.map(({title,paragraphs,bullets,table},i)=>`<section aria-labelledby="section-${i+1}">
+ const chapters=sections.map(({title,paragraphs,bullets,table,figure},i)=>`<section aria-labelledby="section-${i+1}">
   <h2 id="section-${i+1}">${escape(title)}</h2>
   ${paragraphs.map(p=>`<p>${escape(p)}</p>`).join('')}
   ${bullets?.length?`<ul>${bullets.map(item=>`<li>${escape(item)}</li>`).join('')}</ul>`:''}
@@ -69,6 +69,12 @@ function renderGuide(guide,lang,t){
    <thead><tr>${table.headers.map(label=>`<th scope="col">${escape(label)}</th>`).join('')}</tr></thead>
    <tbody>${table.rows.map(row=>`<tr>${row.map(cell=>`<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
   </table></div>`:''}
+  ${figure?`<figure class="guide-figure">
+   <div class="guide-figure-view" role="region" aria-labelledby="figure-caption-${i+1}" tabindex="0">
+    <img data-guide-figure src="${guideFigurePath(guide.id,lang)}" alt="${escape(figure.alt)}" width="1000" height="560" loading="lazy" decoding="async">
+   </div>
+   <figcaption id="figure-caption-${i+1}">${escape(figure.caption)}</figcaption>
+  </figure>`:''}
  </section>`).join('');
  const downloads=hasGuideExample(guide.id)?`<section class="guide-example panel">
   <h2>${t('articles.example')}</h2>
@@ -227,7 +233,7 @@ function render(lang,page,guide){
    webPage.mainEntity={'@id':url+'#article'};
    schema['@graph'].push({'@type':'TechArticle','@id':url+'#article',headline:article.title,description,inLanguage:lang,
     mainEntityOfPage:{'@id':webPage['@id']},author:{'@type':'Organization',name:'TapeBytes',url:homeUrl},
-    citation:article.sources.map(source=>source.url)});
+    image:origin+guideFigurePath(guide.id,lang),citation:article.sources.map(source=>source.url)});
   }
   schema['@graph'].push(webPage);
  }

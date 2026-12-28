@@ -27,7 +27,11 @@
             "Binary FSK sends one bit per symbol. At 1,200 bit/s, each bit takes about 0.833 ms. A 1 KiB data block contains 8,192 bits, so transmitting its payload alone takes about 6.83 seconds. If the decoder that reads it assumes the nominal rate and playback runs 0.06% fast the whole time, the last bit arrives about 4.1 ms earlier than expected. That is nearly five nominal symbol intervals.",
             "This calculation describes a reader using a fixed clock for the entire payload. A decoder that reacquires timing or follows the incoming signal can limit the accumulated error. To reproduce the arithmetic, divide 8,192 by 1,200, then multiply the duration by 0.0006. To express the result as symbol intervals, multiply the time difference by 1,200. The calculation excludes the preamble and header and gives no measured failure threshold.",
             "The reading window matters because it can contain pieces of two adjacent tones when a boundary slips. If their energies are close, the strongest candidate can change as the window moves a few samples. The problem can look intermittent even when the average playback speed barely changes. The example uses binary FSK. At the same number of bits per second, 4-FSK carries two bits per symbol and uses fewer, longer symbol intervals."
-          ]
+          ],
+          "figure": {
+            "alt": "Line chart where a constant 0.06% speed offset grows from zero to 4.10 ms over a 6.83-second FSK block, equivalent to about five symbols.",
+            "caption": "Calculated example for a 1 KiB payload at binary FSK 1,200 bit/s. The dashed line marks one symbol. The graph isolates a constant offset from the faster variations called wow and flutter."
+          }
         },
         {
           "title": "What the opening tone and the 3 kHz reference do",
@@ -105,7 +109,11 @@
             "La FSK binaria trasmette un bit per simbolo. A 1.200 bit/s ogni bit dura circa 0,833 ms. Un blocco dati da 1 KiB contiene 8.192 bit, quindi richiede circa 6,83 secondi per la sola trasmissione del contenuto. Se la riproduzione resta più veloce dello 0,06% e il decoder usa il ritmo nominale, l’ultimo bit arriva circa 4,1 ms prima del previsto. È uno spostamento di quasi cinque simboli.",
             "Il conto descrive una lettura che usa un clock fisso per tutto il blocco. Un decoder che si riaggancia o segue il segnale in ingresso può contenere lo scarto. Puoi rifare il calcolo dividendo 8.192 per 1.200 e moltiplicando la durata per 0,0006. Per passare dai secondi al numero d’intervalli, moltiplica il risultato per 1.200. Preambolo e intestazione sono esclusi. La stima serve a capire l’ordine di grandezza dell’errore che si accumula.",
             "Se la finestra di lettura si sposta verso il confine fra due simboli, contiene una parte del tono precedente e una parte del successivo. Lo spostamento di pochi campioni può cambiare quale tono risulta più forte. Questo spiega perché un problema sembri intermittente anche con una velocità media quasi corretta. L’esempio usa la FSK binaria. A parità di bit/s, 4-FSK porta due bit per simbolo e richiede meno simboli al secondo."
-          ]
+          ],
+          "figure": {
+            "alt": "Grafico di uno scarto costante dello 0,06%: da zero a 4,10 ms in un blocco FSK da 6,83 secondi, circa cinque simboli.",
+            "caption": "Esempio calcolato per 1 KiB di dati con FSK binaria a 1.200 bit/s. Il tratteggio marca un simbolo. Il grafico mostra lo scarto costante, separato dalle variazioni di wow e flutter."
+          }
         },
         {
           "title": "A cosa servono il tono iniziale e il riferimento a 3 kHz",

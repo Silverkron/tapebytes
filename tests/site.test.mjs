@@ -162,6 +162,18 @@ test('all technical guides are indexed in English and Italian with real content 
    const techArticle=graph.find(node=>node['@type']==='TechArticle');
    assert.equal(techArticle.headline,current.title);
    assert.deepEqual(techArticle.citation,current.sources.map(source=>source.url));
+   const figure=current.sections.find(section=>section.figure).figure;
+   const figurePath=`/guide-figures/${entry.article}-${lang}.webp`;
+   const figureUrl=info.origin+info.basePath+figurePath;
+   assert.equal(techArticle.image,figureUrl);
+   assert.equal((html.match(/<img data-guide-figure /g)||[]).length,1);
+   assert.ok(html.includes(`src="${info.basePath+figurePath}"`));
+   assert.ok(html.includes(`alt="${figure.alt.replaceAll('&','&amp;')}"`));
+   assert.ok(html.includes(figure.caption));
+   assert.ok(markdown.includes(`![${figure.alt}](${figureUrl})`));
+   assert.ok(markdown.includes(figure.caption));
+   const image=fs.readFileSync(new URL('../dist'+figurePath,import.meta.url));
+   assert.equal(image.toString('ascii',8,12),'WEBP');
    if(['encode-audio','wav-pcm','decode-audio'].includes(entry.article)){
     for(const extension of ['txt','wav'])assert.ok(html.includes(`href="${info.basePath}/examples/tapebytes-demo.${extension}"`));
    }

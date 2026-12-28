@@ -4,6 +4,7 @@
 
 ### Added
 
+- Added localized diagrams and codec-generated or calculated figures to all nine technical guides, with captions and alternative text in the online, Markdown, and portable editions.
 - Published nine technical guides in English and Italian, with a guide index, cross-links, localized metadata and Markdown versions. The encoding, WAV and decoding guides share a verified downloadable example.
 - Added an experimental stereo DQPSK transport at 4,800 and 6,000 bit/s per channel. It uses acquisition markers, a timing pilot on each channel and interleaved Reed–Solomon repair blocks to recover missing data.
 - Added per-file selection of the smallest available lossless representation among raw data, gzip and Brotli for DQPSK archives. Brotli requires browser support.

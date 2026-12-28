@@ -42,7 +42,11 @@
             "Blocks belong to an archive group identified by fields including the format, archive length, expected archive CRC, profile and number of copies. Within a group, each block index occupies exactly one position. If the first copy fails the payload CRC, TapeBytes can use a valid copy encountered later on the same channel or the opposite stereo channel.",
             "The progress number counts unique block indexes recovered from that group. For example, 115 out of 116 means one block position is still missing, even if the whole recording was made with two copies. Finding another copy of a block already accepted leaves that count unchanged.",
             "The current FSK transport selects a readable copy for each block. CRC checking can reject changed bytes, and copying gives the decoder more than one chance to read them. In the experimental DQPSK transport, Reed–Solomon repair can additionally reconstruct some missing blocks using separate repair data."
-          ]
+          ],
+          "figure": {
+            "alt": "Decoder flowchart: PCM capture, preamble, block header, tone and timing recovery, block CRC, archive and file verification.",
+            "caption": "The preamble and header locate the data symbols. The decoder accepts a valid copy of each block, then verifies the assembled archive and the SHA-256 of each file."
+          }
         },
         {
           "title": "Assemble the archive and check each file",
@@ -115,7 +119,11 @@
             "Il decoder raggruppa i blocchi in base a campi come formato, lunghezza dell’archivio, CRC atteso dell’archivio, profilo e numero di copie. In ciascun gruppo ogni indice occupa una sola posizione. Se la prima copia non supera il CRC dei dati, TapeBytes può accettare una copia valida trovata più avanti sullo stesso canale o sull’altro.",
             "Il progresso conta gli indici distinti recuperati per quel gruppo. Per esempio, 115 su 116 significa che manca ancora un blocco, anche se la registrazione contiene due copie. Trovare una nuova copia di un blocco già accettato non incrementa il conteggio.",
             "Nel trasporto FSK attuale il decoder seleziona una copia leggibile per ogni blocco. Il CRC scarta i byte alterati e le copie danno più occasioni per leggere lo stesso blocco. Nel trasporto sperimentale DQPSK, la correzione Reed–Solomon può anche ricostruire alcuni blocchi mancanti usando dati di riparazione separati."
-          ]
+          ],
+          "figure": {
+            "alt": "Schema del decoder: acquisizione PCM, preambolo, intestazione, lettura dei toni, CRC del blocco e verifica di archivio e file.",
+            "caption": "Il preambolo e l’intestazione individuano i simboli dati. Il decoder recupera una copia valida di ogni blocco, poi verifica l’archivio ricostruito e lo SHA-256 di ciascun file."
+          }
         },
         {
           "title": "Riassemblare l’archivio e verificare ogni file",

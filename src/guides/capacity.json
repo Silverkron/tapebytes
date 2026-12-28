@@ -101,6 +101,10 @@
                 "1,189,888"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Horizontal bar chart of stereo 4-FSK archive budgets per side. The C60 fits about 0.793 MB with one copy and 0.396 MB with two. The C90 fits about 1.191 MB with one and 0.595 MB with two.",
+            "caption": "Calculated with the TapeBytes planner for stereo data at 2,400 bit/s per channel and no introduction. The bars show the archive budget, including space for file metadata, before adding any audio introduction."
           }
         },
         {
@@ -231,6 +235,10 @@
                 "1.189.888"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Grafico a barre del budget archivio per lato in 4-FSK stereo: C60 0,793 MB con una copia e 0,396 MB con due. C90 1,191 MB con una copia e 0,595 MB con due.",
+            "caption": "Calcolo del pianificatore TapeBytes per dati stereo a 2.400 bit/s per canale, senza introduzione. Nel budget dell’archivio rientrano anche i metadati dei file."
           }
         },
         {

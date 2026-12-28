@@ -26,7 +26,11 @@
             "Sample rate tells you how many amplitude values appear each second on each channel. TapeBytes generates 48,000 values per second per channel, an interval of roughly 20.83 microseconds between samples. A 1,200 Hz tone spans 40 samples per cycle at that rate. A 2,400 Hz tone spans 20 samples per cycle. The encoder can place several cycles in a symbol depending on the selected data rate.",
             "Bit depth tells you how many bits store each amplitude measurement. With signed 16-bit PCM, the permitted integer values run from −32,768 to 32,767. The WAV writer scales its internal sample values, rounds to an integer and limits values at the boundaries. Bit depth affects how finely the waveform is represented. It does not determine the number of bits represented by one FSK tone.",
             "A sample frame groups the measurements made at the same instant across all channels. In mono, one 16-bit frame occupies two bytes. In stereo, the left and right measurements form a four-byte frame. When audio is interleaved, the stereo sample sequence is left at time zero, right at time zero, left at the next instant, right at the next instant, and so on."
-          ]
+          ],
+          "figure": {
+            "alt": "Stem plot of the first 24 samples of the first data symbol in the downloadable WAV. The amplitude varies from zero to a positive peak and then goes negative.",
+            "caption": "Each dot is an actual PCM sample from the example. At 48 kHz, consecutive samples are about 20.83 µs apart. The connecting line helps trace the waveform between the stored samples."
+          }
         },
         {
           "title": "How to read the RIFF chunks",
@@ -112,7 +116,11 @@
             "La frequenza di campionamento indica quanti valori di ampiezza vengono registrati in un secondo per ciascun canale. TapeBytes ne genera 48.000, a intervalli di circa 20,83 microsecondi. Con questa frequenza un periodo del tono a 1.200 Hz occupa 40 campioni, mentre un periodo a 2.400 Hz ne occupa 20. Il numero di periodi contenuti in ciascun simbolo dipende dalla velocità impostata.",
             "La profondità indica quanti bit rappresentano ogni valore di ampiezza. Nel PCM a 16 bit con segno i valori interi vanno da −32.768 a 32.767. Il programma che scrive il WAV ridimensiona i campioni interni, li arrotonda a interi e limita quelli fuori intervallo. La profondità determina il dettaglio con cui si rappresenta la forma d’onda. I bit di dati rappresentati da un tono dipendono invece dalla modulazione.",
             "Un frame raccoglie i campioni presi nello stesso istante su tutti i canali. In mono un frame a 16 bit occupa due byte. In stereo il valore sinistro e quello destro formano un frame da quattro byte. Nei WAV stereo il flusso interlaccia i canali: prima sinistra e destra del primo istante, poi sinistra e destra del successivo."
-          ]
+          ],
+          "figure": {
+            "alt": "Grafico dei primi 24 campioni del primo simbolo dati nel WAV scaricabile. L’ampiezza sale da zero fino a un picco positivo e poi scende sotto zero.",
+            "caption": "Ogni punto è un campione reale del file di prova. A 48 kHz passano circa 20,83 µs tra due campioni. La linea aiuta a seguire la forma d’onda tra i valori memorizzati."
+          }
         },
         {
           "title": "Come leggere i blocchi RIFF, fmt e data",

@@ -5,6 +5,8 @@ const guideIds=['encode-audio','wav-pcm','decode-audio','capacity','fsk','timing
 const guideDirectory=new URL('../src/guides/',import.meta.url);
 const slugPattern=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+export const guideFigurePath=(id,lang)=>`/guide-figures/${id}-${lang}.webp`;
+
 export function loadTechnicalGuides(){
  const guides=guideIds.map(id=>{
   const guide=JSON.parse(fs.readFileSync(new URL(id+'.json',guideDirectory),'utf8'));
@@ -21,6 +23,10 @@ export function loadTechnicalGuides(){
    throw Error('Invalid guide page: '+guide.id+' / '+lang);
   }
   slugs.add(slug);
+  const figures=page.sections.filter(section=>section.figure);
+  if(figures.length!==1||!figures[0].figure.alt||!figures[0].figure.caption||!fs.existsSync(new URL('../src/assets'+guideFigurePath(guide.id,lang),import.meta.url))){
+   throw Error('Missing reviewed figure: '+guide.id+' / '+lang);
+  }
   for(const section of page.sections){
    if(!section.title||!section.paragraphs?.length||section.table?.rows.some(row=>row.length!==section.table.headers.length)){
     throw Error('Invalid guide section: '+guide.id+' / '+lang);

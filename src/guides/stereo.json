@@ -95,6 +95,10 @@
                 "A₂"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Two stereo schedules for the same three blocks. TVBLK004 leaves one channel idle in each final slot and takes 30.70 seconds overall. TVBLK005 crosses the copies in three paired slots and takes 25.90 seconds.",
+            "caption": "Both schedules come from the codec for a 2,828-byte archive with two copies at 1,200 bit/s per channel. Blocks A, B and C retain both copies. Only this specific example saves 4.80 seconds."
           }
         },
         {
@@ -214,6 +218,10 @@
                 "A₂"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Due disposizioni stereo degli stessi tre blocchi. TVBLK004 lascia un canale inattivo negli ultimi intervalli e dura 30,70 secondi. TVBLK005 incrocia le copie in tre intervalli accoppiati e dura 25,90 secondi.",
+            "caption": "Entrambi gli schemi provengono dal codec per un archivio da 2.828 byte con due copie a 1.200 bit/s per canale. I blocchi A, B e C mantengono entrambe le copie. In questo esempio si risparmiano 4,80 secondi."
           }
         },
         {

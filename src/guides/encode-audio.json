@@ -35,7 +35,11 @@
             "With binary FSK, each transmitted symbol carries one bit. In TapeBytes the two tones are 1,200 and 2,400 Hz for bits 0 and 1. The FSK 1,200 profile sends 1,200 symbols per second. At 48 kHz one symbol lasts 40 samples, so each byte takes eight symbols and 320 samples.",
             "The 4-FSK 2,400 profile uses 1,200, 2,400, 3,600 and 4,800 Hz for the pairs 00, 01, 10 and 11. It still sends 1,200 symbols per second, but each symbol carries two bits. A byte therefore takes four symbols and 160 samples. For example, hexadecimal A6 is binary 10100110, so this profile emits the pairs 10, 10, 01 and 10 in order.",
             "The tones have frequencies measured in hertz, while the symbols are counted per second and the payload rate is counted in bits per second. The encoder creates sample values for each tone and places them consecutively in the chosen channel. The higher tone frequencies also have to survive the frequency response of your deck and tape."
-          ]
+          ],
+          "figure": {
+            "alt": "Flowchart from the 15-byte fixture through a 156-byte archive and one CRC-protected block to FSK and a 4.013-second mono WAV.",
+            "caption": "The downloadable example uses one block at 1,200 bit/s. The 1,200 and 2,400 Hz labels are the two tone frequencies. PCM records the generated waveform at 48 kHz."
+          }
         },
         {
           "title": "Where the encoder places the copies",
@@ -104,7 +108,11 @@
             "Nella FSK binaria ogni simbolo porta un bit. TapeBytes usa 1.200 Hz per lo zero e 2.400 Hz per l’uno. Il profilo FSK a 1.200 bit/s trasmette 1.200 simboli al secondo. A 48 kHz ogni simbolo occupa 40 campioni, quindi un byte richiede otto simboli e 320 campioni.",
             "Nel profilo 4-FSK a 2.400 bit/s i toni di 1.200, 2.400, 3.600 e 4.800 Hz rappresentano le coppie 00, 01, 10 e 11. La velocità resta di 1.200 simboli al secondo, ma ogni simbolo porta due bit. Un byte occupa quattro simboli e 160 campioni. Per esempio, il byte esadecimale A6 equivale a 10100110 in binario e viene trasmesso come 10, 10, 01, 10.",
             "La frequenza di un tono si misura in hertz, i simboli si contano al secondo e la velocità dei dati si misura in bit/s. L’encoder calcola i valori dei campioni per ogni tono e li dispone uno dopo l’altro nel canale scelto. Sul nastro anche i toni più alti devono rientrare nella banda che la piastra riesce a registrare e riprodurre."
-          ]
+          ],
+          "figure": {
+            "alt": "Diagramma dal file di esempio di 15 byte al WAV mono di 4,013 secondi, passando per un archivio di 156 byte, un blocco con CRC e la modulazione FSK.",
+            "caption": "Il file di prova usa un blocco a 1.200 bit/s. I valori 1.200 e 2.400 Hz indicano le frequenze dei due toni. Il PCM memorizza la forma d’onda a 48 kHz."
+          }
         },
         {
           "title": "Dove finiscono i blocchi e le loro copie",

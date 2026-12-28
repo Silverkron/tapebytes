@@ -60,6 +60,10 @@
                 "4,800 Hz"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Waveform for byte 0x1B. Four equal symbol intervals show 00 at 1,200 Hz, 01 at 2,400 Hz, 10 at 3,600 Hz and 11 at 4,800 Hz.",
+            "caption": "Signal produced by the 4-FSK 2,400 bit/s encoder. Each of the four symbols occupies 40 samples at 48 kHz, about 0.833 ms, and represents two bits."
           }
         },
         {
@@ -193,6 +197,10 @@
                 "4.800 Hz"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Forma d’onda del byte 0x1B. Quattro intervalli uguali rappresentano 00 a 1.200 Hz, 01 a 2.400 Hz, 10 a 3.600 Hz e 11 a 4.800 Hz.",
+            "caption": "Segnale prodotto dal profilo 4-FSK a 2.400 bit/s. Ogni simbolo occupa 40 campioni a 48 kHz, circa 0,833 ms, e rappresenta due bit."
           }
         },
         {

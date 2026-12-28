@@ -80,6 +80,10 @@
                 "Recovery exceeds the group’s repair budget"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Comparison of FSK repetition and DQPSK repair. FSK chooses the intact copy of a block; the Reed–Solomon example reconstructs four absent data packets using surviving parity.",
+            "caption": "The example uses a full group of 64 data packets and eight repair packets. Repair succeeds when enough valid parity remains for the erasures in that group. Archive and file checks still follow."
           }
         },
         {
@@ -183,6 +187,10 @@
                 "La perdita supera il budget del gruppo"
               ]
             ]
+          },
+          "figure": {
+            "alt": "Confronto tra ripetizione FSK e riparazione DQPSK. FSK sceglie la copia integra del blocco. Nell’esempio Reed–Solomon la parità ricostruisce quattro pacchetti dati mancanti.",
+            "caption": "L’esempio usa un gruppo completo di 64 pacchetti dati e otto pacchetti di riparazione. Per recuperare i pacchetti mancanti deve restare abbastanza parità valida nello stesso gruppo. Seguono comunque i controlli dell’archivio e dei file."
           }
         },
         {

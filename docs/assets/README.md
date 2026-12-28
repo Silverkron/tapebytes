@@ -25,3 +25,24 @@ To refresh: build a local preview without GTM, repeat the built-in sample flow,
 capture actual pages without fabricating meter activity, and record the new source
 revision/date here. Do not include device identifiers, private files or tokens.
 Use descriptive alt text and keep a static alternative for animated media.
+
+## Technical guide figures
+
+The nine technical figures are published in English and Italian as optimized
+WebP files under `src/assets/guide-figures/`. Each has a localized caption and
+alternative text in the guide content. The workflow diagrams are schematic. The PCM and FSK graphics use samples from the encoder, the capacity
+and stereo charts use the planners, and the timing figure shows a calculated
+constant offset. The DQPSK chart reports software-planned packed bytes after
+the volume header. Its bars do not represent a physical tape measurement.
+
+To regenerate the figures, use Node.js 22+, ImageMagick 7 and Resvg. Install
+Resvg outside the project; the normal site build reads the committed WebP files.
+
+```sh
+npm install --prefix /tmp/tapebytes-figure-tools --no-audit --no-fund @resvg/resvg-js@2.6.2
+NODE_PATH=/tmp/tapebytes-figure-tools/node_modules node scripts/render-guide-figures.mjs
+```
+
+Review both languages after regenerating. Check that the labels fit, the axis
+units are visible, and that simulated or calculated values remain distinguishable
+from recorded measurements.
