@@ -45,3 +45,48 @@ test('capacity and sample count include stereo padding and copies at block bound
 });
 
 test('two-copy reference mode keeps the data channel compatible and verifies through the pilot',async()=>{const {referenceWav,correctReference}=await import('../src/assets/reference.js');const pair=channels(referenceWav(payload,new Float32Array(),()=>{},{profile:'4fsk2400',redundancy:2}).wav);const result=decodeChannels([correctReference(...pair).samples],()=>{},{autoSpeed:false});assert.deepEqual(result.payload,payload);assert.equal(result.version,3);assert.equal(result.redundancy,2);});
+
+test('crossed stereo tail uses three slots per pair of copies whenever it saves time',()=>{
+ const bytes=Uint8Array.from({length:2828},(_,i)=>(i*73+19)%251);
+ for(const redundancy of [2,3,5]){
+  const opts={profile:'fsk1200',redundancy,stereoData:true};
+  const old=layout(bytes.length,0,{...opts,stereoVersion:4});
+  const plan=layout(bytes.length,0,opts);
+  const locations=blockLocations(bytes.length,0,opts);
+  const slots=Map.groupBy(locations,location=>location.start);
+  assert.equal(plan.stereoVersion,5);
+  assert.equal(slots.size,3*Math.floor(redundancy/2)+2*(redundancy%2));
+  assert.equal(plan.samples,Math.max(...locations.map(location=>location.end))+RATE/4);
+  assert.ok(Math.abs((old.duration-plan.duration)-Math.floor(redundancy/2)*4.796666666666667)<1e-8);
+  assert.deepEqual([...slots.values()].slice(0,3).map(slot=>slot.map(({index,copy,channel})=>[index,copy,channel])),[
+   [[0,0,0],[1,0,1]],
+   [[1,1,0],[2,0,1]],
+   [[2,1,0],[0,1,1]],
+  ]);
+  const wav=stereoDataWav(bytes,new Float32Array(),()=>{},opts);
+  assert.equal(wav.wav.byteLength,plan.wavBytes);
+  const lanes=channels(wav.wav);
+  for(const lane of lanes)assert.deepEqual(decodeChannels([lane]).payload,bytes);
+  const middle=[...slots.values()][1];
+  for(const lane of lanes)lane.fill(0,middle[0].start,Math.max(...middle.map(location=>location.end)));
+  const recovered=decodeChannels(lanes.reverse());
+  assert.equal(recovered.version,5);
+  assert.deepEqual(recovered.payload,bytes);
+ }
+});
+
+test('stereo preserves the old layout when crossing would take longer and reads eligible old WAVs',()=>{
+ const opts={profile:'fsk1200',redundancy:2,stereoData:true};
+ const short=layout(2050,0,opts), oldShort=layout(2050,0,{...opts,stereoVersion:4});
+ assert.deepEqual(short,oldShort);
+ const bytes=Uint8Array.from({length:2828},(_,i)=>(i*97+53)%251);
+ const old=stereoDataWav(bytes,new Float32Array(),()=>{},{...opts,stereoVersion:4});
+ const result=decodeChannels(channels(old.wav));
+ assert.equal(result.version,4);
+ assert.deepEqual(result.payload,bytes);
+ const fit=layout(bytes.length,0,opts).duration;
+ const budget=capacity([],fit,0,opts);
+ const ceiling=budget.budget+budget.overhead;
+ assert.ok(layout(ceiling,0,opts).duration<=fit);
+ assert.ok(layout(ceiling+1,0,opts).duration>fit);
+});

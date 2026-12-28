@@ -49,6 +49,17 @@ export function stereoDataWav(payload,intro=new Float32Array(),progress=()=>{},o
 // across a gap between independent recordings; each pilot is validated separately.
 export function decodeRecording(channels,progress=()=>{},options={}){
  if(!options.reference)return decodeAllChannels(channels,progress,options);
+ try{return decodeWithReference(channels,progress);}
+ catch(error){
+  if(!['E_PILOT','E_PILOT_CHANNELS'].includes(error.message))throw error;
+  // A stereo data recording can be loaded while reference mode is selected.
+  // Let the archive and block CRCs validate the fallback to audio data.
+  try{return decodeAllChannels(channels,progress,options);}
+  catch(fallback){if(fallback.message==='E_SIGNAL')throw error;throw fallback;}
+ }
+}
+
+function decodeWithReference(channels,progress){
  const [data,pilot]=channels;if(!pilot||pilot.length!==data.length)throw Error('E_PILOT_CHANNELS');
  const spans=[];const window=480;let start=0,quiet=-1;
  for(let i=0;i<pilot.length;i+=window){

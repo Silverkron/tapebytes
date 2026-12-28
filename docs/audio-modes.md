@@ -19,7 +19,7 @@ Archives are divided into 1 KiB blocks. Each has an index and CRC. With one-copy
 | 1 | Block A | Block B |
 | 2 | Block B | Block A |
 
-Copies cross channels at different times. Three and five copies continue this pattern. The decoder keeps valid blocks belonging to the same archive; redundancy is repeated data, not Reed–Solomon error correction.
+Copies cross channels at different times. When two rounds of the last three blocks can be written faster together, the stereo writer schedules them as A₁/B₁, B₂/C₁ and C₂/A₂. For three or five copies it applies the same schedule to each pair of rounds, then writes the final round in the paired layout. A short enough last block still uses the original layout because its separate slots take less time. The decoder keeps valid blocks belonging to the same archive; redundancy is repeated data, not Reed–Solomon error correction.
 
 An isolated channel of a complete dual-data recording with two or more copies can contain every block. One-copy multi-block recordings require both channels. **An L+R downmix is not an isolated channel** and cannot reliably separate the simultaneous signals.
 
@@ -45,6 +45,20 @@ No preset file-count or file-size cap is imposed, but browser memory, available 
 
 ## Compatibility and validation
 
-Mono/data + reference use `TVBLK003`; stereo data uses `TVBLK004`. The decoder retains support for `TVFSK001` and `TVFSK002`. Older TapeBytes releases cannot read the new stereo format. Save a matching decoder with a long-lived experiment.
+Mono and data with reference use `TVBLK003`. Stereo data uses `TVBLK004` for the original paired layout and `TVBLK005` when it uses the crossed tail. The format version identifies the slot order used for recovery. `TVBLK005` also covers the version marker in the header CRC. The decoder can read both stereo layouts as well as `TVBLK003`, `TVFSK001` and `TVFSK002`. Recordings using the crossed tail require an updated decoder.
 
-Dual-data mode estimates a constant speed offset per channel rather than applying the continuous reference correction. Its software tests cover different profiles, channel loss, dropout and timing offsets. Reliable performance on a specific deck still needs a physical round trip.
+The FSK decoder first tries the existing fixed-speed read, including the optional constant correction per channel from the opening tone. If blocks are missing, it uses the recorded headers and the confidence of the data tones to track symbol timing. It can reread damaged headers and look near the expected positions of missing blocks. This recovery also works without the opening tone or a dedicated reference channel and uses the existing block and archive CRCs. The file hashes still have to pass before download.
+
+The crossed tail uses the same modulation, block size and copy counts. Tests cover changing speed, channel loss and short dropouts. Recording quality and recovery on any particular deck still need a physical round trip.
+
+## Experimental C60 prototype
+
+1. In **Encode**, select the files and tape length, then open **C60 prototype · stereo data**. Choose 4,800 or 6,000 bit/s per channel and prepare the files. **Prepare 2 MB test file** uses deterministic pseudorandom bytes to exercise tape capacity without depending on compression.
+2. Download side A and, when offered, side B. Record each WAV to its own tape side using both channels. The prototype uses an in-band timing pilot on each channel. Use a wired stereo connection and capture the playback as lossless stereo audio. Avoid a mono mix.
+3. In **Decode → From a file**, open the recorded WAVs in either order. The decoder remembers the first verified side for the current browser session. When both sides are present, it checks the complete archive and the original files before offering downloads.
+
+The prototype uses multicarrier DQPSK with periodic acquisition markers and a pilot-tracked sampling clock. Frames carry a header CRC and a block CRC. A systematic Reed–Solomon group of up to 64 data blocks has 8 repair blocks, interleaved over up to four groups. This can rebuild up to eight missing or rejected blocks in a group when enough valid repair blocks remain. A full stereo channel loss can exceed that budget.
+
+The plan uses the actual packed bytes. It compares original bytes, gzip and Brotli per file. Brotli is used when the encoding browser exposes both compression and decompression for it, and an archive that uses Brotli needs a decoder browser with Brotli support. The side and archive checksums cover the packed data, and SHA-256 also verifies each decompressed file. The experimental frame format is separate from TVBLK003/004/005.
+
+At 6,000 bit/s per channel a nominal C60 can hold about **4.28 MB of packed data** using the implemented frame sizes and parity. This figure assumes 30 minutes per side. The software proof can erase sections of a generated WAV, but tape bandwidth, speed variations, capture quality and contiguous damage still have to be measured with real hardware.

@@ -4,9 +4,9 @@
 
 **Turn small files into audio. Record them on a cassette. Recover and verify them in your browser.**
 
-TapeBytes is a free, client-side **cassette data storage** application for retrocomputing enthusiasts, makers and anyone interested in data over audio. It uses FSK modulation to encode digital files into a WAV signal that an ordinary cassette deck can record. Play the tape back into your computer to reconstruct the files and verify their integrity with CRC32 and SHA-256.
+TapeBytes is a free, client-side **cassette data storage** application for retrocomputing enthusiasts, makers and anyone interested in data over audio. It encodes digital files into recordable WAV audio using FSK or 4-FSK and includes an experimental stereo DQPSK mode. Play the tape back into your computer to reconstruct the files and verify their integrity with CRC32 and SHA-256.
 
-[Open TapeBytes](https://tapebytes.lucasciacca.com/) · [Quick start](docs/getting-started.md) · [Troubleshooting](docs/troubleshooting.md) · [Documentation](docs/README.md) · [Report a bug](https://github.com/Silverkron/tapebytes/issues)
+[Open TapeBytes](https://tapebytes.lucasciacca.com/) · [Quick start](docs/getting-started.md) · [Troubleshooting](docs/troubleshooting.md) · [Documentation](docs/README.md) · [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/Silverkron/tapebytes/issues)
 
 ![TapeBytes pixel-art cassette animation with violet and cyan meters](docs/assets/cassette-preview.gif)
 
@@ -14,7 +14,7 @@ TapeBytes is a free, client-side **cassette data storage** application for retro
 
 ## Try it without a tape deck
 
-1. Open **Encode** and choose **Use a small sample file**.
+1. Open **Encode** and choose **Sample file**.
 2. Keep **Stereo** and **Reference tone** enabled. You can disable the spoken introduction for this quick check.
 3. Select **Generate WAV audio**.
 4. Open **Decode → From file → Verify the generated WAV**.
@@ -29,10 +29,10 @@ This checks the software path without cables. To test your recorder, record the 
 | Step | What you do | What TapeBytes does |
 | --- | --- | --- |
 | **Encode** | Choose files, tape length, speed and copies | Builds an archive, estimates capacity and generates audio |
-| **Studio** | Connect LINE IN, calibrate, press REC on the deck | Plays the WAV after a countdown; shows waveform and spectrum |
+| **Studio** | Use the generated WAV or open a saved one, calibrate and press REC on the deck | Plays the WAV after a countdown and displays its waveform and spectrum |
 | **Decode** | Capture LINE OUT or open a recorded WAV | Recovers complete archives and verifies files before download |
 
-The app controls audio playback, **not the cassette deck's transport**. You press REC, PLAY and rewind on the physical machine.
+TapeBytes controls audio playback. Use the physical deck to record, play and rewind the cassette.
 
 ## Choose the right channel mode
 
@@ -42,21 +42,23 @@ The app controls audio playback, **not the cassette deck's transport**. You pres
 | **Stereo, reference off** | Data blocks | Other data blocks | Higher capacity; both channels needed with one copy |
 | **Mono** | File data | Unused | A single isolated audio channel |
 
-Two-copy stereo data repeats each block on the opposite channel in a later time slot. This trades capacity for recovery. Never mix L and R together to make mono: the simultaneous signals can interfere. [Channel wiring, redundancy and compatibility](docs/audio-modes.md).
+Two-copy stereo data repeats each block on the opposite channel at a different time. The crossed layout uses both channels for the final three blocks when this shortens the recording. Keep the two channels isolated to prevent their signals from interfering. [Channel wiring, redundancy and compatibility](docs/audio-modes.md).
 
 ## What is implemented?
 
 - FSK at **300, 600 or 1,200 bit/s**; 4-FSK at **1,200 or 2,400 bit/s**.
 - One, two, three or five copies; recovery combines valid blocks from matching archives.
-- File and folder selection, capacity estimates and optional spoken introductions.
-- Stereo reference correction, separate L/R visualizers and live reference-frequency readout.
+- A desktop-style file picker with drag and drop, additive file and folder selection, file-type icons, individual removal and a live capacity estimate.
+- Optional spoken introductions and direct import of saved WAVs in Studio.
+- Audio-device discovery on opening Studio or Decode, separate L/R visualizers and a live reference-frequency readout.
+- FSK recovery with a dedicated stereo reference or adaptive timing for missing blocks, including header recovery and phase retries.
 - WAV import, browser audio capture and capture downloads.
 - **Consecutive archives:** recover multiple files from separate transmissions in one recording.
 - **Auto stop:** enabled by default; waits **1 second** after detected signal disappears. Choose a longer wait for gaps between archives.
 - English, Italian, Spanish, German and French; light, dark and system themes.
 - Static HTML pages, browser workers and local file processing. No application backend or account is required.
 
-Physical recovery depends on the tape, recorder, audio interface and levels. Software tests cover stereo, redundancy, reference correction and consecutive archives; they do not certify every hardware setup. [Known limits and validation status](docs/limitations.md).
+Physical recovery depends on the tape, recorder, audio interface and signal levels. Software tests cover timing variations, stereo redundancy, reference correction, consecutive archives and experimental erasure repair. [Known limits and validation status](docs/limitations.md).
 
 ## Equipment
 
@@ -75,7 +77,11 @@ A C60 has **30 minutes per side**, not 60. Theoretical one-data-channel ceilings
 | 1,200 bit/s | 270,000 | 263.7 |
 | 2,400 bit/s | 540,000 | 527.3 |
 
-Headers, metadata, gaps, introductions and copies reduce usable file capacity. Dual-data stereo can approach twice the single-channel capacity for large archives with one copy; padding matters for small files. **Use Encode's live estimate for an actual recording.** [Capacity and format details](docs/audio-modes.md#capacity).
+Headers, metadata, gaps, introductions and copies reduce usable file capacity. With 4-FSK at 2,400 bit/s and both channels carrying data, a C90 holds about **1.19 MB per side with one copy** or **595 kB per side with two copies**, before deducting file metadata and any spoken introduction. **Use Encode's live estimate for your recording.** [Capacity and format details](docs/audio-modes.md#capacity).
+
+## Experimental C60 stereo mode
+
+Open **C60 prototype · stereo data** in Encode to try DQPSK at 4,800 or 6,000 bit/s per channel. The mode compares raw, gzip and Brotli storage, exports separate WAVs for the cassette sides and can import the sides in either order. Timing pilots and Reed–Solomon repair help recover damaged recordings. At 6,000 bit/s per channel, the software plan fits about **4.28 MB of packed data** on a nominal C60. This estimate needs verification on your deck and tape. [Experimental recording workflow](docs/audio-modes.md#experimental-c60-prototype).
 
 ## Screenshots
 

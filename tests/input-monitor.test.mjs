@@ -55,6 +55,15 @@ test('auto stop waits for sustained signal, ignores initial silence and short in
 test('auto stop considers both channels and respects disabled state and configured duration',()=>{const a=autoStopHarness(2);a.h.S.autoStopSeconds=3;a.feed([0,.1],60);assert.equal(a.stops(),0);a.feed([0,0],31);assert.equal(a.stops(),1);const b=autoStopHarness();b.h.S.autoStop=false;b.feed([.1],5);b.feed([0],100);assert.equal(b.stops(),0);});
 test('auto stop follows the normal flush, WAV and decode path without dropping received chunks',async()=>{const h=harness();h.S.autoStop=true;h.S.autoStopSeconds=3;await h.scope.startCapture(new AbortController().signal);const c=h.S.capture,realStop=h.scope.stopCapture;let finished;h.scope.stopCapture=()=>finished=realStop();const tone=Float32Array.from({length:4800},(_,i)=>.1*Math.sin(2*Math.PI*1200*i/48000));for(let i=0;i<3;i++)c.node.port.onmessage({data:tone});for(let i=0;i<31&&!c.stopping;i++)c.node.port.onmessage({data:new Float32Array(4800)});assert.ok(finished);const received=c.size;await finished;assert.equal(h.S.capture,null);assert.equal(h.scope.recovered.length,received);assert.ok(h.S.monitor);});
 
+function loadDeviceRefresh(h,id,renderDevices=()=>{}){
+ const picker={id};
+ Object.assign(h.scope,{$:key=>key===id?picker:null,renderDevices,deviceScanId:0});
+ h.S.devices=[];
+ const start=source.indexOf('function isSelectableDevice(');
+ const end=source.indexOf('function renderDevices(',start);
+ vm.runInNewContext(source.slice(start,end),h.scope);
+}
+
  test('manual reference OFF survives device selection, refresh and capture startup',async()=>{
  const h=harness(48000,2);h.S.decodeStereo=true;h.S.referenceDecode=true;
  h.scope.on=(id,event,callback)=>{h.scope[id]=callback;};
@@ -66,9 +75,8 @@ test('auto stop follows the normal flush, WAV and decode path without dropping r
  h.scope['reference-decode']({target:{checked:false}});
  h.scope.input({target:{value:'fasttrack'}});
  h.scope.navigator.mediaDevices.enumerateDevices=async()=>[];
- h.scope.renderDevices=()=>{};
- vm.runInNewContext(source.split('\n').find(l=>l.startsWith('async function devices(')),h.scope);
- await h.scope.devices('audioinput',new AbortController().signal);
+ loadDeviceRefresh(h,'input');
+ await h.scope.refreshAudioDevices(new AbortController().signal);
  await h.scope.startCapture(new AbortController().signal);
  assert.equal(h.S.decodeStereo,true);
  assert.equal(h.S.referenceDecode,false);
@@ -76,3 +84,29 @@ test('auto stop follows the normal flush, WAV and decode path without dropping r
  assert.equal(h.S.capture.channels,2);
  await h.scope.cleanupCapture(h.S.capture);await h.scope.stopMonitor();
  });
+
+for(const [id,kind] of [['output','audiooutput'],['input','audioinput']]){
+ test(`lists ${kind} on entry and opens the microphone only on manual refresh when necessary`,async()=>{
+  const h=harness();
+  const initial=[{kind,deviceId:'default',label:''}];
+  const expanded=[...initial,{kind,deviceId:'usb',label:'USB Audio'}];
+  const other={kind:id==='input'?'audiooutput':'audioinput',deviceId:'existing',label:'Existing device'};
+  let available=initial;
+  let rendered=0;
+  loadDeviceRefresh(h,id,()=>{rendered++;});
+  h.S.devices=[other];
+  h.scope.navigator.mediaDevices.enumerateDevices=async()=>available;
+  await h.scope.refreshAudioDevices();
+  assert.equal(h.requests,0);
+  assert.deepEqual(Array.from(h.S.devices),[other,...initial]);
+  const getUserMedia=h.scope.navigator.mediaDevices.getUserMedia;
+  h.scope.navigator.mediaDevices.getUserMedia=async()=>{available=expanded;return getUserMedia();};
+  await h.scope.refreshAudioDevices(new AbortController().signal);
+  assert.equal(h.requests,1);
+  assert.equal(h.tracks[0].stopped,true);
+  assert.deepEqual(Array.from(h.S.devices),[other,...expanded]);
+  await h.scope.refreshAudioDevices(new AbortController().signal);
+  assert.equal(h.requests,1);
+  assert.equal(rendered,3);
+ });
+}

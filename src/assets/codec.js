@@ -1,3 +1,5 @@
+import {readTrackedFskBlock,recoverTrackedFskHeader} from './fsk-timing.js';
+
 export const RATE=48000,BAUD=300,SPB=160,MAX_PAYLOAD=0xffffffff;
 export const PROFILES=[
  {id:'fsk300',label:'FSK · 300 bit/s',rate:300,bits:1,tones:[1200,2400]},
@@ -29,16 +31,42 @@ export async function unpack(payload){if(payload.length<4)throw Error('E_ARCHIVE
 // TVBLK003: independent 1024-byte blocks, each with a robust 300-bit/s header.
 export const BLOCK_BYTES=1024, BLOCK_HEADER_BYTES=40, BLOCK_PREAMBLE=32;
 export const BLOCK_FIXED=RATE/20+(BLOCK_PREAMBLE+BLOCK_HEADER_BYTES*8)*SPB;
+const BLOCK_MAGIC = [3, 4, 5].map(version => new TextEncoder().encode('TVBLK00' + version));
+
+function blockHeaderCRC(body, version) {
+ if (version < 5) return crc32(body);
+ // The new layout depends on the version even when all other header fields
+ // are identical to the older layout. Protect that discriminator as well.
+ const protectedBytes = new Uint8Array(8 + body.length);
+ protectedBytes.set(BLOCK_MAGIC[version - 3]);
+ protectedBytes.set(body, 8);
+ return crc32(protectedBytes);
+}
+function stereoSlots(bytes, blocks, profile, redundancy, stereoVersion) {
+ const tailBytes = blocks % 2 ? Math.max(0, bytes - (blocks - 1) * BLOCK_BYTES) : 0;
+ const samplesPerByte = 8 * RATE / profile.rate;
+ const fullSlot = BLOCK_FIXED + BLOCK_BYTES * samplesPerByte;
+ const tailSlot = BLOCK_FIXED + tailBytes * samplesPerByte;
+ // Replace two rounds of [A/B, C alone] with [A/B, B/C, C/A] only if
+ // three full slots take less time. Every two copies still use distinct lanes.
+ const crossedRounds = stereoVersion !== 4 && blocks >= 3 && blocks % 2 && 2 * tailSlot > fullSlot
+  ? Math.floor(redundancy / 2) : 0;
+ const slots = Math.ceil(blocks / 2) * redundancy - crossedRounds;
+ const pairedSamples = Math.floor(blocks / 2) * fullSlot;
+ const tailSamples = blocks % 2 ? tailSlot : 0;
+ const slotSamples = (pairedSamples + tailSamples) * redundancy - crossedRounds * (2 * tailSlot - fullSlot);
+ return {slots, slotSamples, crossedRounds};
+}
+
 export function layout(bytes,introSamples=0,options={}){
  const {profile,redundancy}=settings(options);
  if(!Number.isSafeInteger(bytes)||bytes<0||bytes>MAX_PAYLOAD)throw Error('E_FORMAT');
  const blocks=Math.max(1,Math.ceil(bytes/BLOCK_BYTES)),fixed=introSamples+RATE*1.75+blocks*redundancy*BLOCK_FIXED;
  if(options.stereoData){
-  const pairs=Math.ceil(blocks/2),fullPairs=Math.floor(blocks/2),lastPairBytes=blocks%2?Math.max(0,bytes-(blocks-1)*BLOCK_BYTES):0;
-  const laneBytes=fullPairs*BLOCK_BYTES+lastPairBytes;
-  const stereoFixed=introSamples+RATE*1.75+pairs*redundancy*BLOCK_FIXED;
-  const samples=stereoFixed+laneBytes*8*RATE/profile.rate*redundancy;
-  return {samples,duration:samples/RATE,wavBytes:44+samples*4,fixedSeconds:stereoFixed/RATE,bytesPerSecond:profile.rate/8/redundancy*2,blocks,copies:redundancy};
+  const {slots,slotSamples,crossedRounds}=stereoSlots(bytes,blocks,profile,redundancy,options.stereoVersion);
+  const stereoFixed=introSamples+RATE*1.75+slots*BLOCK_FIXED;
+  const samples=introSamples+RATE*1.75+slotSamples;
+  return {samples,duration:samples/RATE,wavBytes:44+samples*4,fixedSeconds:stereoFixed/RATE,bytesPerSecond:profile.rate/8/redundancy*2,blocks,copies:redundancy,stereoVersion:crossedRounds?5:4};
  }
  const samples=fixed+bytes*8*RATE/profile.rate*redundancy;
  return {samples,duration:samples/RATE,wavBytes:44+samples*2,fixedSeconds:fixed/RATE,bytesPerSecond:profile.rate/8/redundancy,blocks,copies:redundancy};
@@ -51,21 +79,48 @@ export function capacity(files,sideSeconds,introSamples=0,options={}){
  const budget=Math.max(0,lo-overhead);
  return {...plan,raw,payload,overhead,budget,remaining:budget-raw,remainingSeconds:sideSeconds-plan.duration,percent:plan.duration/sideSeconds*100};
 }
-function blockHeader(payload,chunk,index,copy,options,archiveCRC){
+function blockHeader(payload,chunk,index,copy,options,archiveCRC,version){
  const {profile,redundancy}=settings(options),h=new Uint8Array(BLOCK_HEADER_BYTES),v=new DataView(h.buffer);
- h.set(new TextEncoder().encode(options.stereoData?'TVBLK004':'TVBLK003'));h[8]=PROFILES.indexOf(profile);h[9]=redundancy;h[10]=copy;
- v.setUint32(12,payload.length,true);v.setUint32(16,archiveCRC,true);v.setUint32(20,index,true);v.setUint32(24,Math.max(1,Math.ceil(payload.length/BLOCK_BYTES)),true);v.setUint32(28,chunk.length,true);v.setUint32(32,crc32(chunk),true);v.setUint32(36,crc32(h.subarray(8,36)),true);return h;
+ h.set(BLOCK_MAGIC[version-3]);h[8]=PROFILES.indexOf(profile);h[9]=redundancy;h[10]=copy;
+ v.setUint32(12,payload.length,true);v.setUint32(16,archiveCRC,true);v.setUint32(20,index,true);v.setUint32(24,Math.max(1,Math.ceil(payload.length/BLOCK_BYTES)),true);v.setUint32(28,chunk.length,true);v.setUint32(32,crc32(chunk),true);v.setUint32(36,blockHeaderCRC(h.subarray(8,36),version),true);return h;
 }
 export function blockLocations(bytes,introSamples=0,options={}){
  const {profile,redundancy}=settings(options),count=Math.max(1,Math.ceil(bytes/BLOCK_BYTES)),out=[];let pos=introSamples+RATE*1.5;
  if(options.stereoData){
-  for(let pair=0;pair<count;pair+=2)for(let copy=0;copy<redundancy;copy++){
-   const slotBytes=Math.min(BLOCK_BYTES,bytes-pair*BLOCK_BYTES),slotEnd=pos+BLOCK_FIXED+slotBytes*8*RATE/profile.rate;
-   for(let index=pair;index<Math.min(pair+2,count);index++){
-    const length=Math.min(BLOCK_BYTES,bytes-index*BLOCK_BYTES),data=pos+BLOCK_FIXED,end=data+length*8*RATE/profile.rate;
-    out.push({copy,index,channel:(index+copy)%2,start:pos,header:pos+RATE/20+BLOCK_PREAMBLE*SPB,data,end,length});
-   }pos=slotEnd;
-  }return out;
+  const {crossedRounds}=stereoSlots(bytes,count,profile,redundancy,options.stereoVersion);
+  const pairedEnd=crossedRounds?count-3:count;
+  const appendSlot=entries=>{
+   const data=pos+BLOCK_FIXED;
+   let slotEnd=data;
+   for(const [index,copy,channel] of entries){
+    const length=Math.min(BLOCK_BYTES,bytes-index*BLOCK_BYTES),end=data+length*8*RATE/profile.rate;
+    out.push({copy,index,channel,start:pos,header:pos+RATE/20+BLOCK_PREAMBLE*SPB,data,end,length});
+    slotEnd=Math.max(slotEnd,end);
+   }
+   pos=slotEnd;
+  };
+  const appendPair=(pair,copy)=>{
+   const entries=[[pair,copy,(pair+copy)%2]];
+   if(pair+1<count)entries.push([pair+1,copy,(pair+1+copy)%2]);
+   appendSlot(entries);
+  };
+  for(let pair=0;pair<pairedEnd;pair+=2){
+   for(let copy=0;copy<redundancy;copy++)appendPair(pair,copy);
+  }
+  if(crossedRounds){
+   const a=count-3,b=count-2,c=count-1;
+   for(let round=0;round<crossedRounds;round++){
+    const first=round*2,second=first+1;
+    appendSlot([[a,first,0],[b,first,1]]);
+    appendSlot([[b,second,0],[c,first,1]]);
+    appendSlot([[c,second,0],[a,second,1]]);
+   }
+   if(redundancy%2){
+    appendPair(a,redundancy-1);
+    appendPair(c,redundancy-1);
+   }
+  }
+  return out;
  }
  for(let copy=0;copy<redundancy;copy++)for(let index=0;index<count;index++){
   const length=Math.min(BLOCK_BYTES,bytes-index*BLOCK_BYTES),data=pos+BLOCK_FIXED,end=data+length*8*RATE/profile.rate;
@@ -80,37 +135,181 @@ function synthesize(payload,intro,progress,options,pcm){
  const emit=(bytes,p)=>{const tones=tonesFor(p);for(const byte of bytes)for(let shift=8-p.bits;shift>=0;shift-=p.bits)for(const x of tones[(byte>>shift)&(tones.length-1)])put(x);};
  for(const x of intro)put(x);pos+=RATE/2;for(let i=0;i<RATE;i++)put(.5*Math.sin(2*Math.PI*1200*i/RATE));
  const locations=blockLocations(payload.length,intro.length,options).filter(b=>!options.stereoData||b.channel===(options.lane||0)),archiveCRC=crc32(payload),sync=tonesFor(PROFILES[0]);
- for(let j=0;j<locations.length;j++){const b=locations[j],chunk=payload.subarray(b.index*BLOCK_BYTES,b.index*BLOCK_BYTES+b.length);pos=b.start+RATE/20;for(let k=0;k<BLOCK_PREAMBLE;k++)for(const x of sync[k%2])put(x);emit(blockHeader(payload,chunk,b.index,b.copy,options,archiveCRC),PROFILES[0]);emit(chunk,profile);progress((j+1)/locations.length,{blocks:plan.blocks,copy:b.copy+1,index:b.index+1});}
+ for(let j=0;j<locations.length;j++){const b=locations[j],chunk=payload.subarray(b.index*BLOCK_BYTES,b.index*BLOCK_BYTES+b.length);pos=b.start+RATE/20;for(let k=0;k<BLOCK_PREAMBLE;k++)for(const x of sync[k%2])put(x);emit(blockHeader(payload,chunk,b.index,b.copy,options,archiveCRC,plan.stereoVersion??3),PROFILES[0]);emit(chunk,profile);progress((j+1)/locations.length,{blocks:plan.blocks,copy:b.copy+1,index:b.index+1});}
  return pcm?{wav:out,peaks,duration:plan.duration,blocks:plan.blocks}:out;
 }
 function blockFailure(received,total){const e=Error('E_BLOCKS');e.details={received,total};return e;}
-function decodeBlocks(samples,progress=()=>{},groups=new Map(),archives=null){
- const symbol=detector(PROFILES[0]);let validHeader=false,best={received:0,total:0};
- for(let phase=0;phase<SPB;phase+=SPB/4){let hi=0,lo=0;
-  for(let pos=phase;pos+SPB<=samples.length;pos+=SPB){hi=((hi<<1)|(lo>>>31))>>>0;lo=((lo<<1)|symbol(samples,pos))>>>0;
-   if(hi!==0x5456424c||![0x4b303033,0x4b303034].includes(lo))continue;
-   try{
-    const start=pos+SPB,h=readBytes(samples,start,BLOCK_HEADER_BYTES-8),v=new DataView(h.buffer);
-    if(crc32(h.subarray(0,28))!==v.getUint32(28,true))continue;
-    const profile=PROFILES[h[0]],repeat=h[1],copy=h[2],length=v.getUint32(4,true),archiveCRC=v.getUint32(8,true),index=v.getUint32(12,true),count=v.getUint32(16,true),n=v.getUint32(20,true),crc=v.getUint32(24,true);
-    if(!profile||![1,2,3,5].includes(repeat)||copy>=repeat||h[3]||count!==Math.max(1,Math.ceil(length/BLOCK_BYTES))||index>=count||n!==Math.min(BLOCK_BYTES,length-index*BLOCK_BYTES))continue;
-    validHeader=true;const version=lo===0x4b303034?4:3,key=[version,length,archiveCRC,profile.id,repeat].join('/');
-    let g=groups.get(key);if(!g){g={version,chunks:new Map(),count,length,archiveCRC,profile:profile.id,redundancy:repeat,offset:pos-63*SPB,fromCopies:0};groups.set(key,g);}
-    const dataStart=start+(BLOCK_HEADER_BYTES-8)*8*SPB,step=RATE*profile.bits/profile.rate,end=dataStart+n*8*RATE/profile.rate;
-    if(!g.chunks.has(index)){
-     const offsets=[0];for(let d=step/4;d<=SPB/4;d+=step/4)offsets.push(d,-d);
-     for(const delta of offsets){try{const chunk=readBytes(samples,dataStart+delta,n,profile);if(crc32(chunk)===crc){g.chunks.set(index,chunk);if(copy>0)g.fromCopies++;break;}}catch(e){if(e.message!=='E_TRUNCATED')throw e;}}
-     if(g.chunks.size>best.received)best={received:g.chunks.size,total:count};else if(!best.total)best={received:0,total:count};
-     progress(g.chunks.size/count,{received:g.chunks.size,total:count});
-    }
-    if(g.chunks.size===count){const payload=new Uint8Array(length);for(const [i,chunk]of g.chunks)payload.set(chunk,i*BLOCK_BYTES);if(crc32(payload)!==archiveCRC)throw Object.assign(Error('E_CRC'),{archive:true});const result={payload,offset:g.offset,profile:g.profile,redundancy:g.redundancy,blocks:count,recoveredCopies:g.fromCopies,version:g.version};if(!archives)return result;if(!g.complete){g.complete=true;archives.push(result);}}
-    // Header CRC validates the length; skip the data and search the next sync.
-    pos=Math.max(pos,Math.floor((end-phase)/SPB)*SPB-SPB);hi=0;lo=0;
-   }catch(e){if(e.archive||!['E_TRUNCATED','E_CRC'].includes(e.message))throw e;}
+const BLOCK_HEADER_TAIL = BLOCK_HEADER_BYTES - 8;
+const BLOCK_HEADER_DURATION = BLOCK_HEADER_TAIL * 8 * SPB;
+const BLOCK_SYNC_TONES = {...PROFILES[0], step:SPB, sampleRate:RATE};
+const BLOCK_FORMATS = BLOCK_MAGIC.map((magic, index) => ({
+ version:index+3, magic,
+ profile:BLOCK_SYNC_TONES, preamble:BLOCK_PREAMBLE, byteLength:BLOCK_HEADER_TAIL,
+}));
+
+function parseBlockHeader(bytes, version) {
+ const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+ if (blockHeaderCRC(bytes.subarray(0, 28), version) !== view.getUint32(28, true)) return null;
+ const profile = PROFILES[bytes[0]], repeat = bytes[1], copy = bytes[2];
+ const length = view.getUint32(4, true), archiveCRC = view.getUint32(8, true);
+ const index = view.getUint32(12, true), count = view.getUint32(16, true), n = view.getUint32(20, true);
+ if (!profile || ![1, 2, 3, 5].includes(repeat) || copy >= repeat || bytes[3] ||
+     count !== Math.max(1, Math.ceil(length / BLOCK_BYTES)) || index >= count ||
+     n !== Math.min(BLOCK_BYTES, length - index * BLOCK_BYTES)) return null;
+ const key = [version, length, archiveCRC, profile.id, repeat].join('/');
+ return {version, key, profile, repeat, copy, length, archiveCRC, index, count, n, crc:view.getUint32(24, true), bytes};
+}
+
+function archiveGroup(groups, header) {
+ let group = groups.get(header.key);
+ if (!group) {
+  const {version, count, length, archiveCRC, profile, repeat, offset} = header;
+  group = {version, chunks:new Map(), count, length, archiveCRC, profile:profile.id, redundancy:repeat, offset, fromCopies:0};
+  groups.set(header.key, group);
+ }
+ return group;
+}
+
+function readFixedBlock(samples, {dataStart, n, profile, crc}) {
+ const step = RATE * profile.bits / profile.rate;
+ const offsets = [0];
+ for (let d = step / 4; d <= SPB / 4; d += step / 4) offsets.push(d, -d);
+ for (const delta of offsets) {
+  const start = dataStart + delta;
+  if (start + n * 8 * RATE / profile.rate > samples.length) continue;
+  const chunk = readBytes(samples, start, n, profile);
+  if (crc32(chunk) === crc) return chunk;
+ }
+ return null;
+}
+
+function saveBlock(group, header, chunk, archives, progress) {
+ if (chunk) {
+  group.chunks.set(header.index, chunk);
+  if (header.copy > 0) group.fromCopies++;
+ }
+ progress(group.chunks.size / group.count, {received:group.chunks.size, total:group.count});
+ if (group.complete || group.chunks.size !== group.count) return null;
+ const payload = new Uint8Array(group.length);
+ for (const [index, bytes] of group.chunks) payload.set(bytes, index * BLOCK_BYTES);
+ if (crc32(payload) !== group.archiveCRC) throw Object.assign(Error('E_CRC'), {archive:true});
+ const result = {
+  payload, offset:group.offset, profile:group.profile, redundancy:group.redundancy,
+  blocks:group.count, recoveredCopies:group.fromCopies, version:group.version,
+ };
+ if (archives) {
+  group.complete = true;
+  archives.push(result);
+ }
+ return result;
+}
+
+function rereadBlockHeader(samples, offset, format, matches = () => true) {
+ return recoverTrackedFskHeader(samples, offset, format, bytes => {
+  const header = parseBlockHeader(bytes, format.version);
+  return header && matches(header) ? header : null;
+ });
+}
+
+function trackBlock(samples, header) {
+ const {dataStart, n, profile, bytes, crc} = header;
+ const timing = {...profile, step:RATE * profile.bits / profile.rate, sampleRate:RATE};
+ return readTrackedFskBlock(samples, dataStart, n, timing, BLOCK_SYNC_TONES, bytes, chunk => crc32(chunk) === crc);
+}
+
+function decodeBlocks(samples, progress, groups, archives, anchors) {
+ const symbol = detector(PROFILES[0]);
+ let best = null;
+ for (let phase = 0; phase < SPB; phase += SPB / 4) {
+  let hi = 0, lo = 0;
+  for (let pos = phase; pos + SPB <= samples.length; pos += SPB) {
+   hi = ((hi << 1) | (lo >>> 31)) >>> 0;
+   lo = ((lo << 1) | symbol(samples, pos)) >>> 0;
+   if (hi !== 0x5456424c || lo < 0x4b303033 || lo > 0x4b303035) continue;
+   const start = pos + SPB;
+   if (start + BLOCK_HEADER_DURATION > samples.length) continue;
+   const format = BLOCK_FORMATS[lo - 0x4b303033];
+   const offset = pos - 63 * SPB;
+   const bytes = readBytes(samples, start, BLOCK_HEADER_TAIL);
+   let header = parseBlockHeader(bytes, format.version);
+   if (header) header = {...header, offset, dataStart:start + BLOCK_HEADER_DURATION};
+   else if (anchors) {
+    // The four coarse phases can find the same magic. Reuse its reread result.
+    const bucket = Math.round(offset / SPB);
+    if (!anchors.rereads.has(bucket)) anchors.rereads.set(bucket, rereadBlockHeader(samples, offset, format));
+    header = anchors.rereads.get(bucket);
+   }
+   if (!header) continue;
+
+   const group = archiveGroup(groups, header);
+   if (!best || group.chunks.size > best.chunks.size) best = group;
+   if (anchors && !group.complete) {
+    const key = [header.key, header.index, header.copy].join('/');
+    if (!anchors.blocks.has(key)) anchors.blocks.set(key, header);
+   }
+   if (!group.chunks.has(header.index)) {
+    const chunk = anchors ? trackBlock(samples, header) : readFixedBlock(samples, header);
+    const result = saveBlock(group, header, chunk, archives, progress);
+    if (result && !archives) return result;
+   }
+   // Header CRC validates the length; skip the data and search the next sync.
+   const end = header.dataStart + header.n * 8 * RATE / header.profile.rate;
+   pos = Math.max(pos, Math.floor((end - phase) / SPB) * SPB - SPB);
+   hi = 0;
+   lo = 0;
   }
  }
- if(archives?.length)return archives[0];
- if(validHeader)throw blockFailure(best.received,best.total);throw Error('E_SIGNAL');
+ if (archives?.length) return archives[0];
+ if (best) throw blockFailure(best.chunks.size, best.count);
+ throw Error('E_SIGNAL');
+}
+
+// Use validated headers on this input to estimate where any missed headers
+// should be. Track each lane independently so a swap or capture delay is safe.
+function recoverMissingBlocks(samples, observed, groups, archives, progress) {
+ const byArchive = new Map();
+ for (const header of observed.values()) {
+  if (!byArchive.has(header.key)) byArchive.set(header.key, []);
+  byArchive.get(header.key).push(header);
+ }
+ for (const [key, headers] of byArchive) {
+  const group = groups.get(key);
+  if (group.complete || group.chunks.size === group.count) continue;
+  const stereoData = group.version >= 4;
+  const options = {profile:group.profile, stereoData, stereoVersion:group.version};
+  // Keep the search proportional to the recording even for an implausible
+  // archive length in a CRC-valid header. A single copy is the lower bound.
+  if (layout(group.length, 0, options).samples > samples.length * 1.06 + RATE * 2) continue;
+  const locations = blockLocations(group.length, 0, {...options, redundancy:group.redundancy});
+  const bySlot = new Map(locations.map(slot => [slot.index * group.redundancy + slot.copy, slot]));
+  const anchors = headers.map(header => ({
+   slot:bySlot.get(header.index * group.redundancy + header.copy), received:header.dataStart,
+  })).sort((a, b) => a.slot.data - b.slot.data);
+  const lanes = new Set(anchors.map(anchor => anchor.slot.channel));
+  const known = new Set(anchors.map(anchor => anchor.slot));
+  let next = 0;
+  for (const slot of locations) {
+   if (group.complete) break;
+   if (group.chunks.has(slot.index) || known.has(slot) || !lanes.has(slot.channel)) continue;
+   while (next < anchors.length && anchors[next].slot.data < slot.data) next++;
+   const before = anchors[next - 1], after = anchors[next];
+   const nearest = before ?? after;
+   const estimate = before && after
+    ? before.received + (after.received - before.received) * (slot.data - before.slot.data) / (after.slot.data - before.slot.data)
+    : nearest.received + slot.data - nearest.slot.data;
+   const magicStart = Math.round(estimate - BLOCK_HEADER_BYTES * 8 * SPB);
+   const format = BLOCK_FORMATS[group.version - 3];
+   for (const delta of [0, -235, 235, -470, 470, -705, 705]) {
+    const header = rereadBlockHeader(samples, magicStart + delta, format, candidate =>
+     candidate.key === key && candidate.index === slot.index && candidate.copy === slot.copy);
+    if (!header) continue;
+    const chunk = trackBlock(samples, header);
+    if (!chunk) continue;
+    saveBlock(group, header, chunk, archives, progress);
+    break;
+   }
+  }
+ }
 }
 // Estimate a constant tape-speed offset from a sustained 1200-Hz pilot.
 // Linear regression across zero crossings averages local noise; CRC validates any correction.
@@ -131,37 +330,99 @@ export function retime(samples,speed){
  if(!Number.isFinite(speed)||speed<=0)throw Error('E_FORMAT');const out=new Float32Array(Math.floor(samples.length*speed));
  for(let i=0;i<out.length;i++){const x=i/speed,j=Math.floor(x),f=x-j;out[i]=(samples[j]||0)*(1-f)+(samples[j+1]||0)*f;}return out;
 }
-export function decode(samples,progress=()=>{},options={}){
+function decodeFixed(samples,progress,options){
  const speed=options.autoSpeed===false?1:estimateSpeed(samples),attempts=Math.abs(speed-1)>.00002?[speed,1]:[1];let bestError=null;
  for(const factor of attempts){progress(0,{phase:factor===1?'scanning':'correcting',speed:(factor-1)*100});const audio=factor===1?samples:retime(samples,factor);
-  try{const r=decodeBlocks(audio,progress,options.groups,options.archives);return {...r,offset:r.offset/factor,speedOffset:(factor-1)*100};}catch(e){if(!bestError||(e.message==='E_BLOCKS'&&(bestError.message!=='E_BLOCKS'||e.details.received>bestError.details.received)))bestError=e;if(e.message==='E_BLOCKS')continue;}
+  try{const r=decodeBlocks(audio,progress,options.groups,options.archives);return {...r,offset:r.offset/factor,speedOffset:(factor-1)*100};}catch(e){if(e.archive)throw e;if(!bestError||(e.message==='E_BLOCKS'&&(bestError.message!=='E_BLOCKS'||e.details.received>bestError.details.received)))bestError=e;if(e.message==='E_BLOCKS')continue;}
   try{const r=decodeLegacy(audio,progress);return {...r,offset:r.offset/factor,speedOffset:(factor-1)*100,version:2,blocks:1,recoveredCopies:0};}catch(e){if(bestError?.message!=='E_BLOCKS'&&e.message!=='E_SIGNAL')bestError=e;}
  }throw bestError||Error('E_SIGNAL');
 }
 
-// Channels are scanned independently, including speed estimation; only CRC-valid
-// blocks from the same archive and transport version can be merged.
-export function decodeChannels(channels,progress=()=>{},options={}){
- const groups=new Map();let bestError;
- for(let i=0;i<channels.length;i++){
-  try{return decode(channels[i],(v,d)=>progress((i+v)/channels.length,d),{...options,groups});}
-  catch(e){if(!bestError||e.message==='E_BLOCKS')bestError=e;}
+function decodeWithTracking(channels, progress, groups, archives, firstOnly) {
+ const scans = [];
+ const initial = archives.length;
+ for (let lane = 0; lane < channels.length; lane++) {
+  const anchors = {blocks:new Map(), rereads:new Map()};
+  scans.push(anchors.blocks);
+  const channelProgress = (value, details) => progress((lane + value) / channels.length, details);
+  try {
+   decodeBlocks(channels[lane], channelProgress, groups, archives, anchors);
+  } catch (error) {
+   if (!['E_SIGNAL', 'E_BLOCKS'].includes(error.message)) throw error;
+  }
+  if (firstOnly && archives.length > initial) break;
  }
- if(channels.length===1&&[...groups.values()].some(g=>g.version===4))throw Object.assign(Error('E_STEREO_MONO'),{details:bestError?.details});
- throw bestError||Error('E_SIGNAL');
+ if (!firstOnly || archives.length === initial) {
+  for (let lane = 0; lane < scans.length; lane++) {
+   recoverMissingBlocks(channels[lane], scans[lane], groups, archives, progress);
+   if (firstOnly && archives.length > initial) break;
+  }
+ }
+ for (let i = initial; i < archives.length; i++) archives[i].speedOffset = 0;
+}
+
+function incompleteError(groups, previous) {
+ let best;
+ for (const group of groups.values()) {
+  if (!best || group.chunks.size > best.chunks.size) best = group;
+ }
+ return best ? blockFailure(best.chunks.size, best.count) : previous || Error('E_SIGNAL');
+}
+
+export function decode(samples, progress=()=>{}, options={}) {
+ const groups = new Map();
+ try {
+  return decodeFixed(samples, progress, {...options, groups});
+ } catch (error) {
+  if (!['E_BLOCKS', 'E_SIGNAL'].includes(error.message)) throw error;
+  const archives = [];
+  decodeWithTracking([samples], progress, groups, archives, true);
+  if (archives.length) return archives[0];
+  throw incompleteError(groups, error);
+ }
+}
+
+// Channels are scanned independently; CRC-valid blocks can be shared across
+// lanes, speed attempts, and clock recovery when they name the same archive.
+export function decodeChannels(channels, progress=()=>{}, options={}) {
+ const groups = new Map();
+ let previous;
+ for (let lane = 0; lane < channels.length; lane++) {
+  try {
+   return decodeFixed(channels[lane], (value, details) => progress((lane + value) / channels.length, details), {...options, groups});
+  } catch (error) {
+   if (error.archive) throw error;
+   if (!previous || error.message === 'E_BLOCKS') previous = error;
+  }
+ }
+ const archives = [];
+ decodeWithTracking(channels, progress, groups, archives, true);
+ if (archives.length) return archives[0];
+ const error = incompleteError(groups, previous);
+ if (channels.length === 1 && [...groups.values()].some(group => group.version >= 4)) {
+  throw Object.assign(Error('E_STEREO_MONO'), {details:error.details});
+ }
+ throw error;
 }
 
 // Scan every valid block rather than returning at the first complete archive.
-// Shared groups preserve cross-channel recovery and suppress repeated copies.
-export function decodeAllChannels(channels,progress=()=>{},options={}){
- const groups=new Map(),archives=[];let error;
- for(let i=0;i<channels.length;i++){
-  const before=archives.length;
-  try{const r=decode(channels[i],(v,d)=>progress((i+v)/channels.length,d),{...options,groups,archives});
-   if(!archives.length)archives.push(r);
-   for(let j=before;j<archives.length;j++){archives[j].speedOffset=r.speedOffset;}
-  }catch(e){error=e;}
+export function decodeAllChannels(channels, progress=()=>{}, options={}) {
+ const groups = new Map(), archives = [];
+ let previous;
+ for (let lane = 0; lane < channels.length; lane++) {
+  const before = archives.length;
+  try {
+   const result = decodeFixed(channels[lane], (value, details) => progress((lane + value) / channels.length, details), {...options, groups, archives});
+   if (!archives.length) archives.push(result);
+   for (let i = before; i < archives.length; i++) archives[i].speedOffset = result.speedOffset;
+  } catch (error) {
+   if (error.archive) throw error;
+   previous = error;
+  }
  }
- if(!archives.length)throw error||Error('E_SIGNAL');
- return archives.sort((a,b)=>a.offset-b.offset);
+ if (!archives.length || [...groups.values()].some(group => !group.complete)) {
+  decodeWithTracking(channels, progress, groups, archives, false);
+ }
+ if (!archives.length) throw incompleteError(groups, previous);
+ return archives.sort((a, b) => a.offset - b.offset);
 }

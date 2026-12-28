@@ -51,7 +51,8 @@ test('stereo reference defaults and removal of the Test screen in all languages'
 });
 
 test('static resources and manifests respect the deployment base path',()=>{
- const {basePath,origin}=JSON.parse(read('build-info.json'));
+ const {basePath,origin,assetVersion}=JSON.parse(read('build-info.json'));
+ assert.match(assetVersion,/^[a-f0-9]{16}$/);
  for(const {path} of JSON.parse(read('routes.json'))){
   const html=read(path.slice(1)+'index.html');
   for(const [,url] of html.matchAll(/(?:href|src)="(\/[^"#]*)"/g)){
@@ -61,6 +62,9 @@ test('static resources and manifests respect the deployment base path',()=>{
   }
   const data=JSON.parse(html.match(/id="page-data" type="application\/json">(.*?)<\/script>/s)[1]);
   assert.equal(data.basePath,basePath);
+  assert.equal(data.assetVersion,assetVersion);
+  assert.ok(html.includes(`href="${basePath}/style.css?v=${assetVersion}"`));
+  assert.ok(html.includes(`src="${basePath}/app.js?v=${assetVersion}"`));
  }
  assert.ok(read('style.css').includes(`url('${basePath}/fonts/`));
  assert.equal(JSON.parse(read('site.webmanifest')).start_url,basePath+'/');

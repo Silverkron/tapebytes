@@ -8,15 +8,18 @@
 
 `Captured/imported PCM → optional pilot correction → block detection → archive CRC → file SHA-256 → downloads`
 
-The manifest stores file metadata and SHA-256 hashes. Block-format archives divide the payload into 1,024-byte blocks with robust headers and CRC checks. The current formats are `TVBLK003` for mono/data + reference and `TVBLK004` for dual-channel data. Legacy `TVFSK001` and `TVFSK002` remain readable. These identifiers are compatibility names, not user-facing branding.
+The manifest stores file metadata and SHA-256 hashes. Block-format archives divide the payload into 1,024-byte blocks with robust headers and CRC checks. The block formats are `TVBLK003` for mono or data with reference, `TVBLK004` for paired stereo data and `TVBLK005` for a crossed stereo tail. The decoder also reads legacy `TVFSK001` and `TVFSK002`.
 
 ## Main components
 
 | Source | Responsibility |
 | --- | --- |
 | [codec.js](../src/assets/codec.js) | Profiles, capacity, packing, modulation, CRC and block recovery |
+| [fsk-timing.js](../src/assets/fsk-timing.js) | FSK symbol timing, phase retries and header recovery |
 | [reference.js](../src/assets/reference.js) | Stereo WAVs, reference validation/correction and consecutive-recording handling |
 | [worker.js](../src/assets/worker.js) | Background encoding, decoding and verification jobs |
+| [turbo-modem.js](../src/assets/turbo-modem.js) | Experimental stereo DQPSK, acquisition markers and pilot tracking |
+| [turbo-archive.js](../src/assets/turbo-archive.js) | Lossless compression, volume planning, Reed–Solomon erasure repair and verified assembly |
 | [capture.js](../src/assets/capture.js) | AudioWorklet PCM capture and flush handshake |
 | [app.js](../src/assets/app.js) | Audio graph, controls, visualizers, capture lifecycle and results |
 | [build.mjs](../build.mjs) | Static HTML templates, locale composition and metadata |
@@ -27,7 +30,7 @@ Generated WAVs use 48 kHz PCM. Live capture creates the audio context from the d
 
 The dedicated right-channel signal supplies timing information. The correction checks sustained pilot cycles and waveform quality, then resamples the data along that timing reference. Consecutive recordings separated by sustained quiet pilot gaps are processed separately. Corrupted pilots can still fail validation.
 
-Without the reference, decoding can estimate a constant speed offset from the preamble. This is not equivalent to continuous wow/flutter correction.
+Without the dedicated reference, the decoder first tries the fixed timing path, optionally correcting a constant offset from the opening tone. If blocks are missing, it follows timing from the data tones, retries nearby phases and searches for missing headers at their expected positions. Each recovered block must pass its CRC.
 
 ## Multiple archives and integrity
 

@@ -1,9 +1,33 @@
 import {referenceWav,stereoDataWav,correctReference,REFERENCE_HZ,decodeRecording} from './reference.js';
 import {encode,encodeWav,decode,decodeChannels,wav,pack,unpack,payloadSize,layout,retime,blockLocations} from './codec.js';
+import {turboWavChannels} from './turbo-modem.js';
+import {encodeTurboSide,packTurboArchive,recoverTurboSides,turboVolumePlan,unpackTurboSides} from './turbo-archive.js';
 self.onmessage=async({data:d})=>{
  const report=(stage,value=null,extra={})=>self.postMessage({id:d.id,progress:{stage,value,...extra}});
  try{
   let result;
+  if(d.op==='turbo-prepare'){
+   report('preparing');
+   const archive=await packTurboArchive(d.files);
+   const plan=turboVolumePlan(archive.bytes.length,d.seconds,d.rate);
+   self.postMessage({id:d.id,result:{archive,plan}},[archive.bytes.buffer]);return;
+  }
+  if(d.op==='turbo-encode'){
+   report('encoding',0);
+   const result=encodeTurboSide(d.archive,d.seconds,d.rate,d.side,value=>report('encoding',value));
+   self.postMessage({id:d.id,result},[result.wav]);return;
+  }
+  if(d.op==='turbo-read'){
+   report('scanning');
+   const channels=turboWavChannels(await d.file.arrayBuffer());
+   const sides=channels?recoverTurboSides(channels,value=>report('decoding',value)):[];
+   self.postMessage({id:d.id,result:{turbo:sides}},sides.map(side=>side.bytes.buffer));return;
+  }
+  if(d.op==='turbo-unpack'){
+   report('verifying');
+   const files=await unpackTurboSides(d.sides);
+   self.postMessage({id:d.id,result:files});return;
+  }
   if(d.op==='encode'){
    report('preparing');if(layout(payloadSize(d.files),d.intro?.length||0,d.options).wavBytes*(d.options?.reference?2:1)>0xffffffff)throw Error('E_FORMAT');const p=await pack(d.files);report('encoding',0);
    const encoded=(d.options?.reference?referenceWav:d.options?.stereoData?stereoDataWav:encodeWav)(p.payload,d.intro,v=>report('encoding',v),d.options);
@@ -11,6 +35,10 @@ self.onmessage=async({data:d})=>{
    self.postMessage({id:d.id,result},[encoded.wav,encoded.peaks.buffer]);return;
   }
   if(d.op==='decode'){
+   if(d.pilot){
+    const sides=recoverTurboSides([d.samples,d.pilot],value=>report('decoding',value));
+    if(sides.length){self.postMessage({id:d.id,result:{turbo:sides}},sides.map(side=>side.bytes.buffer));return;}
+   }
    report('scanning');const archives=decodeRecording([d.samples,...(d.pilot?[d.pilot]:[])],(v,detail={})=>report(detail.phase||'decoding',detail.phase?null:v,detail),{reference:!!d.reference,autoSpeed:d.autoSpeed!==false});report('verifying');
    const files=[];for(const archive of archives)files.push(...await unpack(archive.payload));
    const r=archives[0];result={...r,payload:undefined,files,archiveCount:archives.length,reference:!!r.reference};
