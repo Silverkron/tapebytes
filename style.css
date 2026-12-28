@@ -627,3 +627,7 @@ html[data-page=studio] main .studio-record #studio-record-hint{flex:1 1 155px;ma
  .guide-layout{display:block}
  .guide-toc{position:static;margin-block-end:var(--space-section)}
 }
+.guide-figure{margin:24px 0}
+.guide-figure-view{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#101426}
+.guide-figure img{display:block;width:100%;min-width:520px;height:auto}
+.guide-figure figcaption{margin-top:10px;color:var(--muted);font-size:.92em;line-height:1.55}

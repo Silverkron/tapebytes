@@ -39,6 +39,10 @@ La profondità indica quanti bit rappresentano ogni valore di ampiezza. Nel PCM 
 
 Un frame raccoglie i campioni presi nello stesso istante su tutti i canali. In mono un frame a 16 bit occupa due byte. In stereo il valore sinistro e quello destro formano un frame da quattro byte. Nei WAV stereo il flusso interlaccia i canali: prima sinistra e destra del primo istante, poi sinistra e destra del successivo.
 
+![Grafico dei primi 24 campioni del primo simbolo dati nel WAV scaricabile. L’ampiezza sale da zero fino a un picco positivo e poi scende sotto zero.](https://tapebytes.lucasciacca.com/guide-figures/wav-pcm-it.webp)
+
+Ogni punto è un campione reale del file di prova. A 48 kHz passano circa 20,83 µs tra due campioni. La linea aiuta a seguire la forma d’onda tra i valori memorizzati.
+
 ## Come leggere i blocchi RIFF, fmt e data
 
 I primi quattro byte del file generato contengono la sigla RIFF. L’identificatore WAVE segue il campo della lunghezza RIFF. Il blocco fmt descrive la codifica PCM, il numero di canali, la frequenza di campionamento, i byte al secondo, la dimensione del frame e i bit per campione. Il blocco data contiene i campioni, con il byte meno significativo per primo in ciascun numero a 16 bit.

@@ -69,6 +69,10 @@ Come verifica, un archivio impacchettato da quattro milioni di byte viene diviso
 | 4.800 bit/s | 1.742.808 | 3.485.616 |
 | 6.000 bit/s | 2.140.120 | 4.280.240 |
 
+![Due barre mostrano il budget di archivio impacchettato per lato C60. Il profilo da 4.800 bit/s offre circa 1,743 MB, quello da 6.000 bit/s circa 2,140 MB.](https://tapebytes.lucasciacca.com/guide-figures/dqpsk-it.webp)
+
+Il pianificatore stima 1.742.808 o 2.140.120 byte per lato da 30 minuti dopo aver sottratto l’intestazione di volume da 40 byte. Il calcolo riguarda il WAV generato. La resa fisica va verificata sulla piastra.
+
 ## Una prova stereo ripetibile su cassetta
 
 In Codifica apri Prototipo C60 · dati stereo. Scegli Prepara il file di prova da 2 MB per generare il campione deterministico, oppure prepara un file piccolo che puoi scartare. Imposta durata della cassetta e velocità e annota dimensione originale, dimensione impacchettata e durata prevista. Genera i WAV dei lati previsti e decodificali direttamente come prima prova del percorso software.

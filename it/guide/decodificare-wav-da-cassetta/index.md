@@ -56,6 +56,10 @@ Il progresso conta gli indici distinti recuperati per quel gruppo. Per esempio, 
 
 Nel trasporto FSK attuale il decoder seleziona una copia leggibile per ogni blocco. Il CRC scarta i byte alterati e le copie danno più occasioni per leggere lo stesso blocco. Nel trasporto sperimentale DQPSK, la correzione Reed–Solomon può anche ricostruire alcuni blocchi mancanti usando dati di riparazione separati.
 
+![Schema del decoder: acquisizione PCM, preambolo, intestazione, lettura dei toni, CRC del blocco e verifica di archivio e file.](https://tapebytes.lucasciacca.com/guide-figures/decode-audio-it.webp)
+
+Il preambolo e l’intestazione individuano i simboli dati. Il decoder recupera una copia valida di ogni blocco, poi verifica l’archivio ricostruito e lo SHA-256 di ciascun file.
+
 ## Riassemblare l’archivio e verificare ogni file
 
 Quando ci sono tutti i blocchi, TapeBytes dispone i byte in ordine di indice, adatta il risultato alla lunghezza dichiarata dell’archivio e ne controlla il CRC. Il manifest indica nomi, tipi, dimensioni e hash SHA-256 dei file. Il programma estrae il numero di byte dichiarato e calcola un nuovo hash per ciascun file.

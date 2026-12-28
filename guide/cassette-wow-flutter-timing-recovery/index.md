@@ -37,6 +37,10 @@ This calculation describes a reader using a fixed clock for the entire payload. 
 
 The reading window matters because it can contain pieces of two adjacent tones when a boundary slips. If their energies are close, the strongest candidate can change as the window moves a few samples. The problem can look intermittent even when the average playback speed barely changes. The example uses binary FSK. At the same number of bits per second, 4-FSK carries two bits per symbol and uses fewer, longer symbol intervals.
 
+![Line chart where a constant 0.06% speed offset grows from zero to 4.10 ms over a 6.83-second FSK block, equivalent to about five symbols.](https://tapebytes.lucasciacca.com/guide-figures/timing-en.webp)
+
+Calculated example for a 1 KiB payload at binary FSK 1,200 bit/s. The dashed line marks one symbol. The graph isolates a constant offset from the faster variations called wow and flutter.
+
 ## What the opening tone and the 3 kHz reference do
 
 The opening tone provides one estimate of the overall speed difference. TapeBytes can rescale the captured signal using that estimate and then try the fixed timing path. A single ratio is useful when the whole recording is stretched by roughly the same amount. It cannot describe every local fluctuation on a tape.

@@ -2148,6 +2148,10 @@ The 4-FSK 2,400 profile uses 1,200, 2,400, 3,600 and 4,800 Hz for the pairs 00, 
 
 The tones have frequencies measured in hertz, while the symbols are counted per second and the payload rate is counted in bits per second. The encoder creates sample values for each tone and places them consecutively in the chosen channel. The higher tone frequencies also have to survive the frequency response of your deck and tape.
 
+![Flowchart from the 15-byte fixture through a 156-byte archive and one CRC-protected block to FSK and a 4.013-second mono WAV.](https://tapebytes.lucasciacca.com/guide-figures/encode-audio-en.webp)
+
+The downloadable example uses one block at 1,200 bit/s. The 1,200 and 2,400 Hz labels are the two tone frequencies. PCM records the generated waveform at 48 kHz.
+
 ## Where the encoder places the copies
 
 Mono puts the archive on one data channel. Stereo with the reference enabled places the data on the left and a continuous 3 kHz timing tone on the right. Stereo data uses both channels for different data blocks. That last mode can put two blocks on tape at once, provided your playback and recording connections really keep left and right separate.
@@ -2239,6 +2243,10 @@ Nel profilo 4-FSK a 2.400 bit/s i toni di 1.200, 2.400, 3.600 e 4.800 Hz rappres
 
 La frequenza di un tono si misura in hertz, i simboli si contano al secondo e la velocità dei dati si misura in bit/s. L’encoder calcola i valori dei campioni per ogni tono e li dispone uno dopo l’altro nel canale scelto. Sul nastro anche i toni più alti devono rientrare nella banda che la piastra riesce a registrare e riprodurre.
 
+![Diagramma dal file di esempio di 15 byte al WAV mono di 4,013 secondi, passando per un archivio di 156 byte, un blocco con CRC e la modulazione FSK.](https://tapebytes.lucasciacca.com/guide-figures/encode-audio-it.webp)
+
+Il file di prova usa un blocco a 1.200 bit/s. I valori 1.200 e 2.400 Hz indicano le frequenze dei due toni. Il PCM memorizza la forma d’onda a 48 kHz.
+
 ## Dove finiscono i blocchi e le loro copie
 
 La modalità mono usa un solo canale per i dati. In stereo con riferimento i dati sono a sinistra e a destra c’è un tono continuo a 3 kHz che aiuta a seguire la velocità del nastro. In stereo dati i due canali portano blocchi diversi e possono trasmetterne due nello stesso momento. Durante registrazione e acquisizione vanno mantenuti separati.
@@ -2320,6 +2328,10 @@ Sample rate tells you how many amplitude values appear each second on each chann
 Bit depth tells you how many bits store each amplitude measurement. With signed 16-bit PCM, the permitted integer values run from −32,768 to 32,767. The WAV writer scales its internal sample values, rounds to an integer and limits values at the boundaries. Bit depth affects how finely the waveform is represented. It does not determine the number of bits represented by one FSK tone.
 
 A sample frame groups the measurements made at the same instant across all channels. In mono, one 16-bit frame occupies two bytes. In stereo, the left and right measurements form a four-byte frame. When audio is interleaved, the stereo sample sequence is left at time zero, right at time zero, left at the next instant, right at the next instant, and so on.
+
+![Stem plot of the first 24 samples of the first data symbol in the downloadable WAV. The amplitude varies from zero to a positive peak and then goes negative.](https://tapebytes.lucasciacca.com/guide-figures/wav-pcm-en.webp)
+
+Each dot is an actual PCM sample from the example. At 48 kHz, consecutive samples are about 20.83 µs apart. The connecting line helps trace the waveform between the stored samples.
 
 ## How to read the RIFF chunks
 
@@ -2412,6 +2424,10 @@ La frequenza di campionamento indica quanti valori di ampiezza vengono registrat
 La profondità indica quanti bit rappresentano ogni valore di ampiezza. Nel PCM a 16 bit con segno i valori interi vanno da −32.768 a 32.767. Il programma che scrive il WAV ridimensiona i campioni interni, li arrotonda a interi e limita quelli fuori intervallo. La profondità determina il dettaglio con cui si rappresenta la forma d’onda. I bit di dati rappresentati da un tono dipendono invece dalla modulazione.
 
 Un frame raccoglie i campioni presi nello stesso istante su tutti i canali. In mono un frame a 16 bit occupa due byte. In stereo il valore sinistro e quello destro formano un frame da quattro byte. Nei WAV stereo il flusso interlaccia i canali: prima sinistra e destra del primo istante, poi sinistra e destra del successivo.
+
+![Grafico dei primi 24 campioni del primo simbolo dati nel WAV scaricabile. L’ampiezza sale da zero fino a un picco positivo e poi scende sotto zero.](https://tapebytes.lucasciacca.com/guide-figures/wav-pcm-it.webp)
+
+Ogni punto è un campione reale del file di prova. A 48 kHz passano circa 20,83 µs tra due campioni. La linea aiuta a seguire la forma d’onda tra i valori memorizzati.
 
 ## Come leggere i blocchi RIFF, fmt e data
 
@@ -2522,6 +2538,10 @@ The progress number counts unique block indexes recovered from that group. For e
 
 The current FSK transport selects a readable copy for each block. CRC checking can reject changed bytes, and copying gives the decoder more than one chance to read them. In the experimental DQPSK transport, Reed–Solomon repair can additionally reconstruct some missing blocks using separate repair data.
 
+![Decoder flowchart: PCM capture, preamble, block header, tone and timing recovery, block CRC, archive and file verification.](https://tapebytes.lucasciacca.com/guide-figures/decode-audio-en.webp)
+
+The preamble and header locate the data symbols. The decoder accepts a valid copy of each block, then verifies the assembled archive and the SHA-256 of each file.
+
 ## Assemble the archive and check each file
 
 After collecting every block, TapeBytes places the bytes in block-index order, trims the result to the archive length and checks its CRC. The manifest then tells the application the names, types, sizes and SHA-256 hashes of the files. It extracts the specified number of bytes and computes a fresh hash for every file.
@@ -2614,6 +2634,10 @@ Il progresso conta gli indici distinti recuperati per quel gruppo. Per esempio, 
 
 Nel trasporto FSK attuale il decoder seleziona una copia leggibile per ogni blocco. Il CRC scarta i byte alterati e le copie danno più occasioni per leggere lo stesso blocco. Nel trasporto sperimentale DQPSK, la correzione Reed–Solomon può anche ricostruire alcuni blocchi mancanti usando dati di riparazione separati.
 
+![Schema del decoder: acquisizione PCM, preambolo, intestazione, lettura dei toni, CRC del blocco e verifica di archivio e file.](https://tapebytes.lucasciacca.com/guide-figures/decode-audio-it.webp)
+
+Il preambolo e l’intestazione individuano i simboli dati. Il decoder recupera una copia valida di ogni blocco, poi verifica l’archivio ricostruito e lo SHA-256 di ciascun file.
+
 ## Riassemblare l’archivio e verificare ogni file
 
 Quando ci sono tutti i blocchi, TapeBytes dispone i byte in ordine di indice, adatta il risultato alla lunghezza dichiarata dell’archivio e ne controlla il CRC. Il manifest indica nomi, tipi, dimensioni e hash SHA-256 dei file. Il programma estrae il numero di byte dichiarato e calcola un nuovo hash per ciascun file.
@@ -2704,6 +2728,10 @@ For a capacity table, the practical upper bound is the largest archive size whos
 | C90 | 1 | 2 | 297,940 | 595,880 |
 | C90 | 2 | 1 | 1,190,825 | 2,381,650 |
 | C90 | 2 | 2 | 594,944 | 1,189,888 |
+
+![Horizontal bar chart of stereo 4-FSK archive budgets per side. The C60 fits about 0.793 MB with one copy and 0.396 MB with two. The C90 fits about 1.191 MB with one and 0.595 MB with two.](https://tapebytes.lucasciacca.com/guide-figures/capacity-en.webp)
+
+Calculated with the TapeBytes planner for stereo data at 2,400 bit/s per channel and no introduction. The bars show the archive budget, including space for file metadata, before adding any audio introduction.
 
 ## Why the archive budget is below the raw bitrate ceiling
 
@@ -2796,6 +2824,10 @@ Il limite indicato in tabella è la dimensione massima di un archivio che rientr
 | C90 | 2 | 1 | 1.190.825 | 2.381.650 |
 | C90 | 2 | 2 | 594.944 | 1.189.888 |
 
+![Grafico a barre del budget archivio per lato in 4-FSK stereo: C60 0,793 MB con una copia e 0,396 MB con due. C90 1,191 MB con una copia e 0,595 MB con due.](https://tapebytes.lucasciacca.com/guide-figures/capacity-it.webp)
+
+Calcolo del pianificatore TapeBytes per dati stereo a 2.400 bit/s per canale, senza introduzione. Nel budget dell’archivio rientrano anche i metadati dei file.
+
 ## Perché lo spazio utile è inferiore al limite da bitrate
 
 L’encoder FSK raccoglie i file in un archivio e lo divide in blocchi da al massimo 1.024 byte. Ogni blocco ha una pausa iniziale, un preambolo e un’intestazione. Il preambolo e i 40 byte dell’intestazione viaggiano a 300 simboli al secondo in FSK binaria. Con la pausa di 50 ms, passano circa 1,223 secondi prima dei dati di ciascun blocco. Trasmettere i 1.024 byte di un blocco pieno richiede circa 3,413 secondi a 2.400 bit/s.
@@ -2882,6 +2914,10 @@ The tradeoff is the extra decision the receiver must make. A deck can attenuate 
 | 01 | 2,400 Hz |
 | 10 | 3,600 Hz |
 | 11 | 4,800 Hz |
+
+![Waveform for byte 0x1B. Four equal symbol intervals show 00 at 1,200 Hz, 01 at 2,400 Hz, 10 at 3,600 Hz and 11 at 4,800 Hz.](https://tapebytes.lucasciacca.com/guide-figures/fsk-en.webp)
+
+Signal produced by the 4-FSK 2,400 bit/s encoder. Each of the four symbols occupies 40 samples at 48 kHz, about 0.833 ms, and represents two bits.
 
 ## Baud, bit/s, frequencies and samples measure different things
 
@@ -2980,6 +3016,10 @@ Il ricevitore deve distinguere più frequenze. Una piastra può attenuare i toni
 | 10 | 3.600 Hz |
 | 11 | 4.800 Hz |
 
+![Forma d’onda del byte 0x1B. Quattro intervalli uguali rappresentano 00 a 1.200 Hz, 01 a 2.400 Hz, 10 a 3.600 Hz e 11 a 4.800 Hz.](https://tapebytes.lucasciacca.com/guide-figures/fsk-it.webp)
+
+Segnale prodotto dal profilo 4-FSK a 2.400 bit/s. Ogni simbolo occupa 40 campioni a 48 kHz, circa 0,833 ms, e rappresenta due bit.
+
 ## Baud, bit al secondo, frequenza del tono e campioni
 
 I baud misurano il numero di simboli al secondo. Moltiplica la velocità dei simboli per i bit associati a ciascuno: in 4-FSK 2.400, 1.200 baud × 2 bit per simbolo danno 2.400 bit/s. Il tono più alto del profilo è a 4.800 Hz, che misura quanti cicli della forma d’onda passano in un secondo. La frequenza di campionamento del PCM è un’altra grandezza.
@@ -3062,6 +3102,10 @@ Binary FSK sends one bit per symbol. At 1,200 bit/s, each bit takes about 0.833 
 This calculation describes a reader using a fixed clock for the entire payload. A decoder that reacquires timing or follows the incoming signal can limit the accumulated error. To reproduce the arithmetic, divide 8,192 by 1,200, then multiply the duration by 0.0006. To express the result as symbol intervals, multiply the time difference by 1,200. The calculation excludes the preamble and header and gives no measured failure threshold.
 
 The reading window matters because it can contain pieces of two adjacent tones when a boundary slips. If their energies are close, the strongest candidate can change as the window moves a few samples. The problem can look intermittent even when the average playback speed barely changes. The example uses binary FSK. At the same number of bits per second, 4-FSK carries two bits per symbol and uses fewer, longer symbol intervals.
+
+![Line chart where a constant 0.06% speed offset grows from zero to 4.10 ms over a 6.83-second FSK block, equivalent to about five symbols.](https://tapebytes.lucasciacca.com/guide-figures/timing-en.webp)
+
+Calculated example for a 1 KiB payload at binary FSK 1,200 bit/s. The dashed line marks one symbol. The graph isolates a constant offset from the faster variations called wow and flutter.
 
 ## What the opening tone and the 3 kHz reference do
 
@@ -3153,6 +3197,10 @@ La FSK binaria trasmette un bit per simbolo. A 1.200 bit/s ogni bit dura circa 0
 Il conto descrive una lettura che usa un clock fisso per tutto il blocco. Un decoder che si riaggancia o segue il segnale in ingresso può contenere lo scarto. Puoi rifare il calcolo dividendo 8.192 per 1.200 e moltiplicando la durata per 0,0006. Per passare dai secondi al numero d’intervalli, moltiplica il risultato per 1.200. Preambolo e intestazione sono esclusi. La stima serve a capire l’ordine di grandezza dell’errore che si accumula.
 
 Se la finestra di lettura si sposta verso il confine fra due simboli, contiene una parte del tono precedente e una parte del successivo. Lo spostamento di pochi campioni può cambiare quale tono risulta più forte. Questo spiega perché un problema sembri intermittente anche con una velocità media quasi corretta. L’esempio usa la FSK binaria. A parità di bit/s, 4-FSK porta due bit per simbolo e richiede meno simboli al secondo.
+
+![Grafico di uno scarto costante dello 0,06%: da zero a 4,10 ms in un blocco FSK da 6,83 secondi, circa cinque simboli.](https://tapebytes.lucasciacca.com/guide-figures/timing-it.webp)
+
+Esempio calcolato per 1 KiB di dati con FSK binaria a 1.200 bit/s. Il tratteggio marca un simbolo. Il grafico mostra lo scarto costante, separato dalle variazioni di wow e flutter.
 
 ## A cosa servono il tono iniziale e il riferimento a 3 kHz
 
@@ -3272,6 +3320,10 @@ You can reproduce the layout comparison with a packed archive of 2,828 bytes, FS
 | 2 | B₂ | C₁ |
 | 3 | C₂ | A₂ |
 
+![Two stereo schedules for the same three blocks. TVBLK004 leaves one channel idle in each final slot and takes 30.70 seconds overall. TVBLK005 crosses the copies in three paired slots and takes 25.90 seconds.](https://tapebytes.lucasciacca.com/guide-figures/stereo-en.webp)
+
+Both schedules come from the codec for a 2,828-byte archive with two copies at 1,200 bit/s per channel. Blocks A, B and C retain both copies. Only this specific example saves 4.80 seconds.
+
 ## Which channel mode to try first
 
 For a first hardware check, use a small file and the default stereo reference setting. Generate the signal, verify the generated WAV, then record and capture it. This separates a software or configuration issue from an interruption introduced by the recording path. Switch to stereo data if both channels are clean and you want to measure how much more payload fits. Use Mono when you can intentionally record and retrieve only one data channel.
@@ -3366,6 +3418,10 @@ Per rifare il confronto usa un archivio già impacchettato da 2.828 byte, FSK 1.
 | 1 | A₁ | B₁ |
 | 2 | B₂ | C₁ |
 | 3 | C₂ | A₂ |
+
+![Due disposizioni stereo degli stessi tre blocchi. TVBLK004 lascia un canale inattivo negli ultimi intervalli e dura 30,70 secondi. TVBLK005 incrocia le copie in tre intervalli accoppiati e dura 25,90 secondi.](https://tapebytes.lucasciacca.com/guide-figures/stereo-it.webp)
+
+Entrambi gli schemi provengono dal codec per un archivio da 2.828 byte con due copie a 1.200 bit/s per canale. I blocchi A, B e C mantengono entrambe le copie. In questo esempio si risparmiano 4,80 secondi.
 
 ## Quale modalità provare per prima
 
@@ -3466,6 +3522,10 @@ The encoder interleaves up to four groups so nearby positions on the tape can be
 | 5 | 4 | Recovery lacks one valid repair block |
 | 9 | 8 | Recovery exceeds the group’s repair budget |
 
+![Comparison of FSK repetition and DQPSK repair. FSK chooses the intact copy of a block; the Reed–Solomon example reconstructs four absent data packets using surviving parity.](https://tapebytes.lucasciacca.com/guide-figures/redundancy-en.webp)
+
+The example uses a full group of 64 data packets and eight repair packets. Repair succeeds when enough valid parity remains for the erasures in that group. Archive and file checks still follow.
+
 ## A repeatable comparison for your deck
 
 Start with a small synthetic file and keep its original digest. Generate a WAV in the chosen format and decode it directly first. Record it on tape, capture a separate WAV and decode that recording. Record the rate, mode, copy count or repair count and unique blocks. Keep both captures for testing a later change without altering several settings at once.
@@ -3561,6 +3621,10 @@ Il codificatore alterna i blocchi di un massimo di quattro gruppi, in modo che p
 | 5 | almeno 5 | I cinque blocchi si possono ricostruire |
 | 5 | 4 | Manca un blocco di riparazione valido |
 | 9 | 8 | La perdita supera il budget del gruppo |
+
+![Confronto tra ripetizione FSK e riparazione DQPSK. FSK sceglie la copia integra del blocco. Nell’esempio Reed–Solomon la parità ricostruisce quattro pacchetti dati mancanti.](https://tapebytes.lucasciacca.com/guide-figures/redundancy-it.webp)
+
+L’esempio usa un gruppo completo di 64 pacchetti dati e otto pacchetti di riparazione. Per recuperare i pacchetti mancanti deve restare abbastanza parità valida nello stesso gruppo. Seguono comunque i controlli dell’archivio e dei file.
 
 ## Una prova ripetibile per la tua piastra
 
@@ -3658,6 +3722,10 @@ For an exact planning check, four million packed bytes split into two parts of t
 | --- | --- | --- |
 | 4,800 bit/s | 1,742,808 | 3,485,616 |
 | 6,000 bit/s | 2,140,120 | 4,280,240 |
+
+![Two bars show the C60 packed archive budget per side. The 4,800 bit/s profile fits about 1.743 MB and the 6,000 bit/s profile about 2.140 MB.](https://tapebytes.lucasciacca.com/guide-figures/dqpsk-en.webp)
+
+The planner allows 1,742,808 or 2,140,120 bytes per 30-minute side after deducting the 40-byte volume header. This is a calculation for the generated WAV. Physical capacity still needs testing on the target deck.
 
 ## Run a repeatable stereo tape test
 
@@ -3757,6 +3825,10 @@ Come verifica, un archivio impacchettato da quattro milioni di byte viene diviso
 | --- | --- | --- |
 | 4.800 bit/s | 1.742.808 | 3.485.616 |
 | 6.000 bit/s | 2.140.120 | 4.280.240 |
+
+![Due barre mostrano il budget di archivio impacchettato per lato C60. Il profilo da 4.800 bit/s offre circa 1,743 MB, quello da 6.000 bit/s circa 2,140 MB.](https://tapebytes.lucasciacca.com/guide-figures/dqpsk-it.webp)
+
+Il pianificatore stima 1.742.808 o 2.140.120 byte per lato da 30 minuti dopo aver sottratto l’intestazione di volume da 40 byte. Il calcolo riguarda il WAV generato. La resa fisica va verificata sulla piastra.
 
 ## Una prova stereo ripetibile su cassetta
 

@@ -64,6 +64,10 @@ Per rifare il confronto usa un archivio già impacchettato da 2.828 byte, FSK 1.
 | 2 | B₂ | C₁ |
 | 3 | C₂ | A₂ |
 
+![Due disposizioni stereo degli stessi tre blocchi. TVBLK004 lascia un canale inattivo negli ultimi intervalli e dura 30,70 secondi. TVBLK005 incrocia le copie in tre intervalli accoppiati e dura 25,90 secondi.](https://tapebytes.lucasciacca.com/guide-figures/stereo-it.webp)
+
+Entrambi gli schemi provengono dal codec per un archivio da 2.828 byte con due copie a 1.200 bit/s per canale. I blocchi A, B e C mantengono entrambe le copie. In questo esempio si risparmiano 4,80 secondi.
+
 ## Quale modalità provare per prima
 
 Per la prima prova sulla piastra usa un file piccolo e l’impostazione stereo con riferimento. Genera il segnale, verifica il WAV generato e poi registralo e acquisiscilo. Questo distingue un problema di software o impostazioni da un’interruzione introdotta lungo il percorso di registrazione. Passa a stereo dati se hai due canali puliti e vuoi misurare quanto spazio in più ottieni per il contenuto. Usa Mono quando puoi registrare e recuperare un solo canale isolato.

@@ -50,6 +50,10 @@ Nel profilo 4-FSK a 2.400 bit/s i toni di 1.200, 2.400, 3.600 e 4.800 Hz rappres
 
 La frequenza di un tono si misura in hertz, i simboli si contano al secondo e la velocità dei dati si misura in bit/s. L’encoder calcola i valori dei campioni per ogni tono e li dispone uno dopo l’altro nel canale scelto. Sul nastro anche i toni più alti devono rientrare nella banda che la piastra riesce a registrare e riprodurre.
 
+![Diagramma dal file di esempio di 15 byte al WAV mono di 4,013 secondi, passando per un archivio di 156 byte, un blocco con CRC e la modulazione FSK.](https://tapebytes.lucasciacca.com/guide-figures/encode-audio-it.webp)
+
+Il file di prova usa un blocco a 1.200 bit/s. I valori 1.200 e 2.400 Hz indicano le frequenze dei due toni. Il PCM memorizza la forma d’onda a 48 kHz.
+
 ## Dove finiscono i blocchi e le loro copie
 
 La modalità mono usa un solo canale per i dati. In stereo con riferimento i dati sono a sinistra e a destra c’è un tono continuo a 3 kHz che aiuta a seguire la velocità del nastro. In stereo dati i due canali portano blocchi diversi e possono trasmetterne due nello stesso momento. Durante registrazione e acquisizione vanno mantenuti separati.

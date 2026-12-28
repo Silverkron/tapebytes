@@ -68,6 +68,10 @@ Il codificatore alterna i blocchi di un massimo di quattro gruppi, in modo che p
 | 5 | 4 | Manca un blocco di riparazione valido |
 | 9 | 8 | La perdita supera il budget del gruppo |
 
+![Confronto tra ripetizione FSK e riparazione DQPSK. FSK sceglie la copia integra del blocco. Nell’esempio Reed–Solomon la parità ricostruisce quattro pacchetti dati mancanti.](https://tapebytes.lucasciacca.com/guide-figures/redundancy-it.webp)
+
+L’esempio usa un gruppo completo di 64 pacchetti dati e otto pacchetti di riparazione. Per recuperare i pacchetti mancanti deve restare abbastanza parità valida nello stesso gruppo. Seguono comunque i controlli dell’archivio e dei file.
+
 ## Una prova ripetibile per la tua piastra
 
 Parti da un file sintetico piccolo e conserva il digest originale. Genera un WAV nel formato scelto e verifica prima il recupero diretto. Registralo, acquisisci un WAV separato e decodifica quella cattura. Annota bitrate, modalità, numero di copie o blocchi riparati e conteggio di blocchi unici. Conserva i due WAV per ritentare la lettura in seguito senza cambiare più variabili insieme.

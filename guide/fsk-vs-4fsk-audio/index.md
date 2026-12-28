@@ -51,6 +51,10 @@ The tradeoff is the extra decision the receiver must make. A deck can attenuate 
 | 10 | 3,600 Hz |
 | 11 | 4,800 Hz |
 
+![Waveform for byte 0x1B. Four equal symbol intervals show 00 at 1,200 Hz, 01 at 2,400 Hz, 10 at 3,600 Hz and 11 at 4,800 Hz.](https://tapebytes.lucasciacca.com/guide-figures/fsk-en.webp)
+
+Signal produced by the 4-FSK 2,400 bit/s encoder. Each of the four symbols occupies 40 samples at 48 kHz, about 0.833 ms, and represents two bits.
+
 ## Baud, bit/s, frequencies and samples measure different things
 
 Baud counts symbols per second. The data rate is the symbol rate times the number of bits in each symbol. That gives 1,200 baud × 2 bits per symbol = 2,400 bit/s for the 4-FSK 2,400 setting. The highest tone in that setting is 4,800 Hz, which describes waveform cycles per second. Neither of those rates is the PCM sample rate.

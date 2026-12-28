@@ -50,6 +50,10 @@ The 4-FSK 2,400 profile uses 1,200, 2,400, 3,600 and 4,800 Hz for the pairs 00, 
 
 The tones have frequencies measured in hertz, while the symbols are counted per second and the payload rate is counted in bits per second. The encoder creates sample values for each tone and places them consecutively in the chosen channel. The higher tone frequencies also have to survive the frequency response of your deck and tape.
 
+![Flowchart from the 15-byte fixture through a 156-byte archive and one CRC-protected block to FSK and a 4.013-second mono WAV.](https://tapebytes.lucasciacca.com/guide-figures/encode-audio-en.webp)
+
+The downloadable example uses one block at 1,200 bit/s. The 1,200 and 2,400 Hz labels are the two tone frequencies. PCM records the generated waveform at 48 kHz.
+
 ## Where the encoder places the copies
 
 Mono puts the archive on one data channel. Stereo with the reference enabled places the data on the left and a continuous 3 kHz timing tone on the right. Stereo data uses both channels for different data blocks. That last mode can put two blocks on tape at once, provided your playback and recording connections really keep left and right separate.

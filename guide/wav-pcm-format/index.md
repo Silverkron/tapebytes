@@ -39,6 +39,10 @@ Bit depth tells you how many bits store each amplitude measurement. With signed 
 
 A sample frame groups the measurements made at the same instant across all channels. In mono, one 16-bit frame occupies two bytes. In stereo, the left and right measurements form a four-byte frame. When audio is interleaved, the stereo sample sequence is left at time zero, right at time zero, left at the next instant, right at the next instant, and so on.
 
+![Stem plot of the first 24 samples of the first data symbol in the downloadable WAV. The amplitude varies from zero to a positive peak and then goes negative.](https://tapebytes.lucasciacca.com/guide-figures/wav-pcm-en.webp)
+
+Each dot is an actual PCM sample from the example. At 48 kHz, consecutive samples are about 20.83 µs apart. The connecting line helps trace the waveform between the stored samples.
+
 ## How to read the RIFF chunks
 
 The first four bytes of the generated file say RIFF. The WAVE identifier follows the RIFF size field. The fmt chunk describes PCM, the channel count, sample rate, byte rate, frame size and bits per sample. Then the data chunk contains the PCM sample bytes, in little-endian order for each of the 16-bit numbers.

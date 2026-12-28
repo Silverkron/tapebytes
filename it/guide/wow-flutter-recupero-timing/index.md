@@ -37,6 +37,10 @@ Il conto descrive una lettura che usa un clock fisso per tutto il blocco. Un dec
 
 Se la finestra di lettura si sposta verso il confine fra due simboli, contiene una parte del tono precedente e una parte del successivo. Lo spostamento di pochi campioni può cambiare quale tono risulta più forte. Questo spiega perché un problema sembri intermittente anche con una velocità media quasi corretta. L’esempio usa la FSK binaria. A parità di bit/s, 4-FSK porta due bit per simbolo e richiede meno simboli al secondo.
 
+![Grafico di uno scarto costante dello 0,06%: da zero a 4,10 ms in un blocco FSK da 6,83 secondi, circa cinque simboli.](https://tapebytes.lucasciacca.com/guide-figures/timing-it.webp)
+
+Esempio calcolato per 1 KiB di dati con FSK binaria a 1.200 bit/s. Il tratteggio marca un simbolo. Il grafico mostra lo scarto costante, separato dalle variazioni di wow e flutter.
+
 ## A cosa servono il tono iniziale e il riferimento a 3 kHz
 
 Il tono iniziale permette di stimare uno scarto medio di velocità. TapeBytes può ridimensionare la cattura con un solo rapporto e tentare la lettura a passo fisso. Questo aiuta se tutta la registrazione è allungata o accorciata di una proporzione simile. Le oscillazioni locali richiedono informazioni più frequenti.

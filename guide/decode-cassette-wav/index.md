@@ -56,6 +56,10 @@ The progress number counts unique block indexes recovered from that group. For e
 
 The current FSK transport selects a readable copy for each block. CRC checking can reject changed bytes, and copying gives the decoder more than one chance to read them. In the experimental DQPSK transport, Reed–Solomon repair can additionally reconstruct some missing blocks using separate repair data.
 
+![Decoder flowchart: PCM capture, preamble, block header, tone and timing recovery, block CRC, archive and file verification.](https://tapebytes.lucasciacca.com/guide-figures/decode-audio-en.webp)
+
+The preamble and header locate the data symbols. The decoder accepts a valid copy of each block, then verifies the assembled archive and the SHA-256 of each file.
+
 ## Assemble the archive and check each file
 
 After collecting every block, TapeBytes places the bytes in block-index order, trims the result to the archive length and checks its CRC. The manifest then tells the application the names, types, sizes and SHA-256 hashes of the files. It extracts the specified number of bytes and computes a fresh hash for every file.

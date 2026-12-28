@@ -64,6 +64,10 @@ You can reproduce the layout comparison with a packed archive of 2,828 bytes, FS
 | 2 | B₂ | C₁ |
 | 3 | C₂ | A₂ |
 
+![Two stereo schedules for the same three blocks. TVBLK004 leaves one channel idle in each final slot and takes 30.70 seconds overall. TVBLK005 crosses the copies in three paired slots and takes 25.90 seconds.](https://tapebytes.lucasciacca.com/guide-figures/stereo-en.webp)
+
+Both schedules come from the codec for a 2,828-byte archive with two copies at 1,200 bit/s per channel. Blocks A, B and C retain both copies. Only this specific example saves 4.80 seconds.
+
 ## Which channel mode to try first
 
 For a first hardware check, use a small file and the default stereo reference setting. Generate the signal, verify the generated WAV, then record and capture it. This separates a software or configuration issue from an interruption introduced by the recording path. Switch to stereo data if both channels are clean and you want to measure how much more payload fits. Use Mono when you can intentionally record and retrieve only one data channel.

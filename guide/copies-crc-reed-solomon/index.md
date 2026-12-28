@@ -68,6 +68,10 @@ The encoder interleaves up to four groups so nearby positions on the tape can be
 | 5 | 4 | Recovery lacks one valid repair block |
 | 9 | 8 | Recovery exceeds the group’s repair budget |
 
+![Comparison of FSK repetition and DQPSK repair. FSK chooses the intact copy of a block; the Reed–Solomon example reconstructs four absent data packets using surviving parity.](https://tapebytes.lucasciacca.com/guide-figures/redundancy-en.webp)
+
+The example uses a full group of 64 data packets and eight repair packets. Repair succeeds when enough valid parity remains for the erasures in that group. Archive and file checks still follow.
+
 ## A repeatable comparison for your deck
 
 Start with a small synthetic file and keep its original digest. Generate a WAV in the chosen format and decode it directly first. Record it on tape, capture a separate WAV and decode that recording. Record the rate, mode, copy count or repair count and unique blocks. Keep both captures for testing a later change without altering several settings at once.

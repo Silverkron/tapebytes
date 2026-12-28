@@ -55,6 +55,10 @@ For a capacity table, the practical upper bound is the largest archive size whos
 | C90 | 2 | 1 | 1,190,825 | 2,381,650 |
 | C90 | 2 | 2 | 594,944 | 1,189,888 |
 
+![Horizontal bar chart of stereo 4-FSK archive budgets per side. The C60 fits about 0.793 MB with one copy and 0.396 MB with two. The C90 fits about 1.191 MB with one and 0.595 MB with two.](https://tapebytes.lucasciacca.com/guide-figures/capacity-en.webp)
+
+Calculated with the TapeBytes planner for stereo data at 2,400 bit/s per channel and no introduction. The bars show the archive budget, including space for file metadata, before adding any audio introduction.
+
 ## Why the archive budget is below the raw bitrate ceiling
 
 The FSK encoder packages the files into an archive and divides it into blocks of up to 1,024 bytes. Each block needs an initial gap, a preamble and a header. TapeBytes sends the preamble and 40-byte block header at 300 symbols per second using binary FSK. Together with the 50 ms gap, that is about 1.223 seconds before the data in each block. A full block of 1,024 data bytes takes about 3.413 seconds at 2,400 bit/s.

@@ -69,6 +69,10 @@ For an exact planning check, four million packed bytes split into two parts of t
 | 4,800 bit/s | 1,742,808 | 3,485,616 |
 | 6,000 bit/s | 2,140,120 | 4,280,240 |
 
+![Two bars show the C60 packed archive budget per side. The 4,800 bit/s profile fits about 1.743 MB and the 6,000 bit/s profile about 2.140 MB.](https://tapebytes.lucasciacca.com/guide-figures/dqpsk-en.webp)
+
+The planner allows 1,742,808 or 2,140,120 bytes per 30-minute side after deducting the 40-byte volume header. This is a calculation for the generated WAV. Physical capacity still needs testing on the target deck.
+
 ## Run a repeatable stereo tape test
 
 In Encode, open C60 prototype · stereo data and choose Prepare 2 MB test file to create the built-in deterministic test input, or prepare a small file you can discard. Choose the tape duration and rate and note the original size, packed size and planned duration. Generate each available side WAV and decode those generated files first to check the software path.

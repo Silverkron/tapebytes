@@ -51,6 +51,10 @@ Il ricevitore deve distinguere più frequenze. Una piastra può attenuare i toni
 | 10 | 3.600 Hz |
 | 11 | 4.800 Hz |
 
+![Forma d’onda del byte 0x1B. Quattro intervalli uguali rappresentano 00 a 1.200 Hz, 01 a 2.400 Hz, 10 a 3.600 Hz e 11 a 4.800 Hz.](https://tapebytes.lucasciacca.com/guide-figures/fsk-it.webp)
+
+Segnale prodotto dal profilo 4-FSK a 2.400 bit/s. Ogni simbolo occupa 40 campioni a 48 kHz, circa 0,833 ms, e rappresenta due bit.
+
 ## Baud, bit al secondo, frequenza del tono e campioni
 
 I baud misurano il numero di simboli al secondo. Moltiplica la velocità dei simboli per i bit associati a ciascuno: in 4-FSK 2.400, 1.200 baud × 2 bit per simbolo danno 2.400 bit/s. Il tono più alto del profilo è a 4.800 Hz, che misura quanti cicli della forma d’onda passano in un secondo. La frequenza di campionamento del PCM è un’altra grandezza.

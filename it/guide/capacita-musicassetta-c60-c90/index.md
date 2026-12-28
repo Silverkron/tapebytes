@@ -55,6 +55,10 @@ Il limite indicato in tabella è la dimensione massima di un archivio che rientr
 | C90 | 2 | 1 | 1.190.825 | 2.381.650 |
 | C90 | 2 | 2 | 594.944 | 1.189.888 |
 
+![Grafico a barre del budget archivio per lato in 4-FSK stereo: C60 0,793 MB con una copia e 0,396 MB con due. C90 1,191 MB con una copia e 0,595 MB con due.](https://tapebytes.lucasciacca.com/guide-figures/capacity-it.webp)
+
+Calcolo del pianificatore TapeBytes per dati stereo a 2.400 bit/s per canale, senza introduzione. Nel budget dell’archivio rientrano anche i metadati dei file.
+
 ## Perché lo spazio utile è inferiore al limite da bitrate
 
 L’encoder FSK raccoglie i file in un archivio e lo divide in blocchi da al massimo 1.024 byte. Ogni blocco ha una pausa iniziale, un preambolo e un’intestazione. Il preambolo e i 40 byte dell’intestazione viaggiano a 300 simboli al secondo in FSK binaria. Con la pausa di 50 ms, passano circa 1,223 secondi prima dei dati di ciascun blocco. Trasmettere i 1.024 byte di un blocco pieno richiede circa 3,413 secondi a 2.400 bit/s.
